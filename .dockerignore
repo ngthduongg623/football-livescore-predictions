@@ -1,0 +1,16 @@
+.git
+.dockerignore
+Dockerfile*
+.env*
+**/.env*
+**/*.log*
+**/node_modules
+**/.next
+**/dist
+**/build
+**/target
+**/coverage
+**/playwright-report
+**/test-results
+.idea
+.vscode

@@ -1,0 +1,73 @@
+{
+  "scenarioId": "goal-review",
+  "version": "1",
+  "name": "Bàn thắng bị hủy",
+  "durationSeconds": 200,
+  "matches": [
+    {
+      "id": "sim-1",
+      "league": {
+        "id": "sim-l",
+        "name": "Cúp giao hữu"
+      },
+      "seasonId": "sim-s",
+      "stageId": "sim-stage",
+      "round": "1",
+      "home": {
+        "id": "sim-a",
+        "name": "Hà Nội"
+      },
+      "away": {
+        "id": "sim-b",
+        "name": "Hải Phòng"
+      },
+      "kickoffAt": null,
+      "scheduledDate": null,
+      "penalties": null
+    },
+    {
+      "id": "sim-2",
+      "league": {
+        "id": "sim-l",
+        "name": "Cúp giao hữu"
+      },
+      "seasonId": "sim-s",
+      "stageId": "sim-stage",
+      "round": "1",
+      "home": {
+        "id": "sim-c",
+        "name": "Cần Thơ"
+      },
+      "away": {
+        "id": "sim-d",
+        "name": "Đồng Nai"
+      },
+      "kickoffAt": null,
+      "scheduledDate": null,
+      "penalties": null
+    }
+  ],
+  "frames": [
+    {"second":0,"revision":1,"states":[{"id":"sim-1","minute":null,"status":"FIRST_HALF","score":{"home":0,"away":0},"events":[]},{"id":"sim-2","minute":45,"status":"HALF_TIME","score":{"home":0,"away":0},"events":[]}]},
+    {"second":10,"revision":2,"states":[{"id":"sim-1","minute":0,"status":"FIRST_HALF","score":{"home":0,"away":0},"events":[]},{"id":"sim-2","minute":46,"status":"SECOND_HALF","score":{"home":0,"away":0},"events":[]}]},
+    {"second":20,"revision":3,"states":[{"id":"sim-1","minute":2,"status":"FIRST_HALF","score":{"home":0,"away":0},"events":[]},{"id":"sim-2","minute":48,"status":"SECOND_HALF","score":{"home":0,"away":0},"events":[]}]},
+    {"second":30,"revision":4,"states":[{"id":"sim-1","minute":4,"status":"FIRST_HALF","score":{"home":0,"away":0},"events":[]},{"id":"sim-2","minute":49,"status":"SECOND_HALF","score":{"home":0,"away":0},"events":[]}]},
+    {"second":40,"revision":5,"states":[{"id":"sim-1","minute":6,"status":"FIRST_HALF","score":{"home":0,"away":0},"events":[]},{"id":"sim-2","minute":51,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":50,"revision":6,"states":[{"id":"sim-1","minute":9,"status":"FIRST_HALF","score":{"home":0,"away":0},"events":[]},{"id":"sim-2","minute":52,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":60,"revision":7,"states":[{"id":"sim-1","minute":11,"status":"FIRST_HALF","score":{"home":1,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":false}]},{"id":"sim-2","minute":55,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":70,"revision":8,"states":[{"id":"sim-1","minute":12,"status":"FIRST_HALF","score":{"home":0,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true}]},{"id":"sim-2","minute":56,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":80,"revision":9,"states":[{"id":"sim-1","minute":19,"status":"FIRST_HALF","score":{"home":0,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true}]},{"id":"sim-2","minute":57,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":90,"revision":10,"states":[{"id":"sim-1","minute":28,"status":"FIRST_HALF","score":{"home":0,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true}]},{"id":"sim-2","minute":59,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":100,"revision":11,"states":[{"id":"sim-1","minute":45,"status":"HALF_TIME","score":{"home":0,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true}]},{"id":"sim-2","minute":61,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":110,"revision":12,"states":[{"id":"sim-1","minute":45,"status":"HALF_TIME","score":{"home":0,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true}]},{"id":"sim-2","minute":65,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":120,"revision":13,"states":[{"id":"sim-1","minute":46,"status":"SECOND_HALF","score":{"home":0,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true}]},{"id":"sim-2","minute":65,"status":"SUSPENDED","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":130,"revision":14,"states":[{"id":"sim-1","minute":51,"status":"SECOND_HALF","score":{"home":0,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true}]},{"id":"sim-2","minute":67,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":140,"revision":15,"states":[{"id":"sim-1","minute":56,"status":"SECOND_HALF","score":{"home":0,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true}]},{"id":"sim-2","minute":69,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":150,"revision":16,"states":[{"id":"sim-1","minute":62,"status":"SECOND_HALF","score":{"home":1,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true},{"id":"sim-e2","period":"SECOND_HALF","minute":62,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":false}]},{"id":"sim-2","minute":71,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":160,"revision":17,"states":[{"id":"sim-1","minute":67,"status":"SECOND_HALF","score":{"home":1,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true},{"id":"sim-e2","period":"SECOND_HALF","minute":62,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":false}]},{"id":"sim-2","minute":75,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":170,"revision":18,"states":[{"id":"sim-1","minute":75,"status":"SECOND_HALF","score":{"home":1,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true},{"id":"sim-e2","period":"SECOND_HALF","minute":62,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":false}]},{"id":"sim-2","minute":79,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":180,"revision":19,"states":[{"id":"sim-1","minute":80,"status":"SECOND_HALF","score":{"home":1,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true},{"id":"sim-e2","period":"SECOND_HALF","minute":62,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":false}]},{"id":"sim-2","minute":83,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":190,"revision":20,"states":[{"id":"sim-1","minute":88,"status":"SECOND_HALF","score":{"home":1,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true},{"id":"sim-e2","period":"SECOND_HALF","minute":62,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":false}]},{"id":"sim-2","minute":87,"status":"SECOND_HALF","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]},
+    {"second":200,"revision":21,"states":[{"id":"sim-1","minute":90,"status":"FINISHED","score":{"home":1,"away":0},"events":[{"id":"sim-e1","period":"FIRST_HALF","minute":11,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":true},{"id":"sim-e2","period":"SECOND_HALF","minute":62,"addedMinute":0,"kind":"GOAL","teamId":"sim-a","player":null,"relatedPlayer":null,"revoked":false}]},{"id":"sim-2","minute":90,"status":"FINISHED","score":{"home":0,"away":1},"events":[{"id":"sim-e3","period":"SECOND_HALF","minute":51,"addedMinute":0,"kind":"GOAL","teamId":"sim-d","player":null,"relatedPlayer":null,"revoked":false}]}]}
+  ]
+}

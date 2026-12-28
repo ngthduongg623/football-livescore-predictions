@@ -1,0 +1,30 @@
+.env*
+!.env.example
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# Java / Maven
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+.gradle/
+build/
+
+# Next.js / npm / Playwright
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/

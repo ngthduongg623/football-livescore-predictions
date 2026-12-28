@@ -1,0 +1,266 @@
+{
+  "status": {
+    "requests": {
+      "current": 0,
+      "limit_day": 200
+    }
+  },
+  "leagues": [
+    {
+      "league": {
+        "id": 39,
+        "name": "Premier League"
+      },
+      "country": {
+        "name": "England"
+      },
+      "seasons": [
+        {
+          "year": 2025,
+          "current": false,
+          "start": "2025-08-01",
+          "end": "2026-05-30",
+          "coverage": {
+            "standings": true
+          }
+        },
+        {
+          "year": 2026,
+          "current": true,
+          "start": "2026-08-01",
+          "end": "2027-05-30",
+          "coverage": {
+            "standings": true
+          }
+        }
+      ]
+    },
+    {
+      "league": {
+        "id": 140,
+        "name": "La Liga"
+      },
+      "country": {
+        "name": "Spain"
+      },
+      "seasons": [
+        {
+          "year": 2025,
+          "current": false,
+          "start": "2025-08-01",
+          "end": "2026-05-30",
+          "coverage": {
+            "standings": true
+          }
+        },
+        {
+          "year": 2026,
+          "current": true,
+          "start": "2026-08-01",
+          "end": "2027-05-30",
+          "coverage": {
+            "standings": true
+          }
+        }
+      ]
+    },
+    {
+      "league": {
+        "id": 135,
+        "name": "Serie A"
+      },
+      "country": {
+        "name": "Italy"
+      },
+      "seasons": [
+        {
+          "year": 2025,
+          "current": false,
+          "start": "2025-08-01",
+          "end": "2026-05-30",
+          "coverage": {
+            "standings": true
+          }
+        },
+        {
+          "year": 2026,
+          "current": true,
+          "start": "2026-08-01",
+          "end": "2027-05-30",
+          "coverage": {
+            "standings": true
+          }
+        }
+      ]
+    },
+    {
+      "league": {
+        "id": 78,
+        "name": "Bundesliga"
+      },
+      "country": {
+        "name": "Germany"
+      },
+      "seasons": [
+        {
+          "year": 2025,
+          "current": false,
+          "start": "2025-08-01",
+          "end": "2026-05-30",
+          "coverage": {
+            "standings": true
+          }
+        },
+        {
+          "year": 2026,
+          "current": true,
+          "start": "2026-08-01",
+          "end": "2027-05-30",
+          "coverage": {
+            "standings": true
+          }
+        }
+      ]
+    },
+    {
+      "league": {
+        "id": 61,
+        "name": "Ligue 1"
+      },
+      "country": {
+        "name": "France"
+      },
+      "seasons": [
+        {
+          "year": 2025,
+          "current": false,
+          "start": "2025-08-01",
+          "end": "2026-05-30",
+          "coverage": {
+            "standings": true
+          }
+        },
+        {
+          "year": 2026,
+          "current": true,
+          "start": "2026-08-01",
+          "end": "2027-05-30",
+          "coverage": {
+            "standings": true
+          }
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "league": { "id": "LEAGUE", "season": "YEAR" },
+      "fixture": {
+        "id": 10,
+        "date": "YEAR-09-10T18:30:00+00:00",
+        "status": {
+          "short": "FT"
+        }
+      },
+      "teams": {
+        "home": {
+          "id": 1
+        },
+        "away": {
+          "id": 2
+        }
+      },
+      "goals": {
+        "home": 0,
+        "away": 1
+      }
+    }
+  ],
+  "standings": [
+    {
+      "league": {
+        "id": "LEAGUE",
+        "season": "YEAR",
+        "standings": [
+          [
+            {
+              "rank": 1,
+              "team": {
+                "id": 2
+              },
+              "points": 3,
+              "all": {
+                "played": 1
+              },
+              "update": "2026-09-10T18:30:00Z"
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "fixtures/events": [
+    {
+      "time": {
+        "elapsed": 5
+      },
+      "type": "Goal"
+    }
+  ],
+  "fixtures/statistics": [
+    {
+      "team": {
+        "id": 1
+      },
+      "statistics": [
+        {
+          "type": "Total Shots",
+          "value": 1
+        },
+        {
+          "type": "Shots on Goal",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "team": {
+        "id": 2
+      },
+      "statistics": [
+        {
+          "type": "Total Shots",
+          "value": 2
+        },
+        {
+          "type": "Shots on Goal",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "players": [
+    {
+      "player": {
+        "id": 42
+      },
+      "statistics": [
+        {
+          "team": {
+            "id": 1
+          },
+          "league": {
+            "id": "LEAGUE",
+            "season": "YEAR"
+          },
+          "games": {
+            "appearences": 1
+          },
+          "goals": {
+            "total": 0
+          }
+        }
+      ]
+    }
+  ]
+}

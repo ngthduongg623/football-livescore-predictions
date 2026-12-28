@@ -83,7 +83,11 @@ class MatchDetailIT {
         long id = db.queryForObject("select id from fixture where external_id=51",Long.class);
         long season = db.queryForObject("select season_id from fixture where id=?",Long.class,id);
         String path = "/api/v1/matches/"+id;
-        for (var scope : new String[]{"catalog","fixtures:"+season}) {
+        long prior=db.queryForObject("""
+            insert into season(league_id,start_year,label,starts_on,ends_on,is_current)
+            select league_id,2025,'2025','2025-08-01','2026-05-31',false from season where id=? returning id
+            """,Long.class,season);
+        for (var scope : new String[]{"catalog","fixtures:"+season,"fixtures:"+prior}) {
             long run = publisher.begin(scope);
             publisher.stage(run,1,1,"[]");
             publisher.publish(run,null,pages->{});
@@ -133,6 +137,35 @@ class MatchDetailIT {
         importer.refresh();
         api.perform(get(path)).andExpect(jsonPath("$.meta.stale").value(false))
             .andExpect(jsonPath("$.data.events[1].kind").value("YELLOW_CARD"));
+        // The old event response is already in flight when the fixture score changes.
+        db.update("update publication set confirmed_at=now()-interval '25 hours' where scope=?","details:"+id);
+        String correction="""
+            {"response":[{"fixture":{"id":51,"date":"2026-12-28T18:00:00Z","status":{"short":"FT"}},
+             "league":{"id":39,"season":2026},"teams":{"home":{"id":10},"away":{"id":11}},
+             "goals":{"home":0,"away":0}}]}
+            """;
+        when(source.get("fixtures",Map.of("league",39,"season",2026))).thenReturn(json.readTree(correction));
+        when(source.get("fixtures/statistics",params)).thenAnswer(call->{
+            new FixtureImporter(db,source,publisher).refresh(true);
+            return json.readTree(stats);
+        }).thenThrow(new IllegalStateException("SOURCE_UNAVAILABLE")).thenReturn(json.readTree(stats));
+        assertEquals("FIXTURE_CHANGED",assertThrows(IllegalStateException.class,importer::refresh).getMessage());
+        var schedule=new ScheduleRepository(db,new org.springframework.mock.env.MockEnvironment());
+        var listed=schedule.read(java.time.LocalDate.of(2026,12,28),java.time.ZoneOffset.UTC,null).data().getFirst();
+        assertEquals(String.valueOf(id),listed.id());
+        assertEquals(new ScheduleRepository.Score(0,0),listed.score());
+        api.perform(get(path)).andExpect(status().isServiceUnavailable());
+        assertThrows(IllegalStateException.class,importer::refresh);
+        api.perform(get(path)).andExpect(status().isServiceUnavailable());
+        when(source.get("fixtures/events",params)).thenReturn(json.readTree(events.replace(
+            "\"type\":\"Goal\"","\"type\":\"Var\",\"detail\":\"Goal cancelled\"")));
+        importer.refresh();
+        api.perform(get(path)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.score.home").value(0))
+            .andExpect(jsonPath("$.data.score.away").value(0))
+            .andExpect(jsonPath("$.data.events[0].revoked").value(true))
+            .andExpect(jsonPath("$.meta.stale").value(false));
+        assertEquals(listed,repository.read(id).data().match());
         db.update("insert into team(provider,external_id,name) values('api-football',12,'Replacement')");
         db.update("insert into participation select ?,id from team where external_id=12",season);
         db.update("update fixture set away_id=(select id from team where external_id=12) where id=?",id);

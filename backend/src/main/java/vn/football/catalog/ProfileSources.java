@@ -21,9 +21,11 @@ class ProfileSources {
     private final JdbcTemplate db;
     final String provider;
     private final boolean demo;
+    private final boolean archive;
 
     ProfileSources(JdbcTemplate db,Environment env) {
         this.db=db;
+        archive=env.matchesProfiles("free");
         demo=env.matchesProfiles("demo");
         provider=demo?"demo":ImportPublisher.PROVIDER;
     }
@@ -52,7 +54,7 @@ class ProfileSources {
                 boolean missing=rs.getInt(1)!=scopes.size();
                 if (seasons.isEmpty() || !rs.getBoolean(4) || (missing && !allowMissingPlayers)
                         || fixtures && rs.getInt(5)!=(demo?1:seasons.size())) throw new Failure(503);
-                return new Meta(demo?"DEMO":"REAL",rs.getTimestamp(2).toInstant(),missing || rs.getBoolean(3));
+                return new Meta(demo?"DEMO":archive?"FREE":"REAL",rs.getTimestamp(2).toInstant(),missing || rs.getBoolean(3));
             },provider,scopes.toArray(String[]::new));
     }
 }

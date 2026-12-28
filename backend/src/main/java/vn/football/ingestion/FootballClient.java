@@ -40,6 +40,9 @@ public class FootballClient {
             .baseUrl("https://v3.football.api-sports.io").build();
     }
 
+    public boolean archive() { return false; }
+    public boolean hasDetails(long fixture) { return true; }
+
     public synchronized int remaining() {
         var today = LocalDate.now(ZoneOffset.UTC);
         if (!today.equals(day)) {
@@ -87,7 +90,10 @@ public class FootballClient {
                 if (body == null || !body.has("response")) throw new IllegalStateException("INVALID_RESPONSE");
                 JsonNode errors = body.path("errors");
                 if ((errors.isContainer() && !errors.isEmpty()) || errors.isString() && !errors.asString().isBlank()) {
-                    if (errors.has("requests") || errors.has("rateLimit")) pause(null);
+                    if (errors.has("requests") || errors.has("rateLimit")) {
+                        pause(null);
+                        throw new IllegalStateException("QUOTA");
+                    }
                     if (errors.has("plan")) throw new IllegalStateException("PLAN_RESTRICTION");
                     throw new IllegalStateException("PROVIDER_ERROR");
                 }

@@ -157,10 +157,30 @@ class ScheduleIT {
         }
         day("2026-12-29",zone.getId()).andExpect(jsonPath("$.data[0].penalties.home").value(4))
             .andExpect(jsonPath("$.data[0].score.home").value(1));
+        long current=Long.parseLong(match.seasonId());
+        var scope="fixtures:"+current;
+        var confirmed=db.queryForObject("select confirmed_at from publication where scope=?",java.sql.Timestamp.class,scope);
+        db.update("update participation set active=false where season_id=? and team_id=(select id from team where external_id=11)",current);
+        db.update("insert into team(provider,external_id,name) values('api-football',12,'Replacement')");
+        db.update("insert into participation select ?,id from team where external_id=12",current);
+        for (String invalid:List.of(moved,corrected)) {
+            when(source.get("fixtures",params)).thenReturn(json.readTree(invalid));
+            assertThrows(IllegalStateException.class,()->importer.refresh(true));
+            assertEquals(confirmed,db.queryForObject("select confirmed_at from publication where scope=?",java.sql.Timestamp.class,scope));
+            var previous=repository.read(date.plusDays(1),zone,null);
+            assertTrue(previous.meta().stale());
+            assertEquals(match,previous.data().getFirst());
+        }
+        var valid=moved.replace("11}","12}");
+        when(source.get("fixtures",params)).thenReturn(json.readTree(valid));
+        importer.refresh(true);
+        var recovered=repository.read(date.plusDays(1),zone,null);
+        assertFalse(recovered.meta().stale());
+        assertEquals("Replacement",recovered.data().getFirst().away().name());
         assertAll(
             ()->postponed.andExpect(jsonPath("$.data[0].penalties").value(nullValue())),
             ()->unknown.andExpect(jsonPath("$.data[0].penalties").value(nullValue())),
-            ()->verifyRollover(db,publisher,source,importer,moved,match.league().id()));
+            ()->verifyRollover(db,publisher,source,importer,valid,match.league().id()));
     }
 
     private void verifyRollover(JdbcTemplate db, ImportPublisher publisher, FootballClient source,

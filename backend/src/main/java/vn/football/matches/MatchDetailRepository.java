@@ -25,9 +25,11 @@ public class MatchDetailRepository {
     private static final Stats EMPTY = new Stats(null,null,null,null,null,null);
     private final JdbcTemplate db;
     private final boolean demo;
+    private final boolean archive;
 
     public MatchDetailRepository(JdbcTemplate db, Environment environment) {
         this.db = db;
+        archive=environment.matchesProfiles("free");
         demo = environment.matchesProfiles("demo");
     }
 
@@ -80,9 +82,13 @@ public class MatchDetailRepository {
                 bool_or(p.scope=?) has_details
             from publication p where p.provider=? and p.scope in ('catalog',?,?)
             """,(rs,n)->{
-                if (rs.getInt("required")!=2 || ("FINISHED".equals(match.status()) && !rs.getBoolean("has_details")))
+                if (rs.getInt("required")!=2) throw new Failure(503);
+                // A corrected result invalidates the previous publication until reconciliation.
+                if ("FINISHED".equals(match.status()) && !rs.getBoolean("has_details")) {
+                    if (archive) return new ApiResponse.Meta("FREE",rs.getTimestamp("confirmed").toInstant(),true);
                     throw new Failure(503);
-                return new ApiResponse.Meta(demo?"DEMO":"REAL",rs.getTimestamp("confirmed").toInstant(),
+                }
+                return new ApiResponse.Meta(demo?"DEMO":archive?"FREE":"REAL",rs.getTimestamp("confirmed").toInstant(),
                     rs.getBoolean("stale"));
             },schedule,details,provider,schedule,details);
     }

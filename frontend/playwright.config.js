@@ -8,7 +8,7 @@ export default defineConfig({
     baseURL,
     browserName: 'chromium',
   },
-  webServer: {
+  webServer: process.env.E2E_DOCKER ? undefined : {
     command: 'npm run start',
     url: baseURL,
     timeout: 120_000,

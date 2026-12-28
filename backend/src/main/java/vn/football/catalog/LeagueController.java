@@ -15,15 +15,23 @@ import vn.football.ingestion.ImportPublisher;
 public class LeagueController {
     private final JdbcTemplate db;
     private final boolean demo;
+    private final boolean free;
 
     public LeagueController(JdbcTemplate db, Environment environment) {
         this.db = db;
+        this.free=environment.matchesProfiles("free");
         this.demo = environment.matchesProfiles("demo");
     }
 
     record Stage(String id, String name, String groupCode, boolean hasTable) {}
     record Season(String id, String label, boolean current, List<Stage> stages) {}
     record League(String id, String name, String country, List<Season> seasons) {}
+
+    @GetMapping("/api/v1/health")
+    public Map<String,String> health() {
+        db.queryForObject("select 1",Integer.class);
+        return Map.of("status","UP","mode",demo?"DEMO":free?"FREE":"REAL");
+    }
 
     @GetMapping("/api/v1/leagues")
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -34,7 +42,7 @@ public class LeagueController {
                 select from import_run r where r.provider=p.provider and r.scope=p.scope
                 and r.id>p.import_id and r.status='FAILED'
             ) as stale from publication p where provider=? and scope='catalog'
-            """, (rs, i) -> new ApiResponse.Meta(demo ? "DEMO" : "REAL",
+            """, (rs, i) -> new ApiResponse.Meta(demo ? "DEMO" : free ? "FREE" : "REAL",
                 rs.getTimestamp(1).toInstant(), rs.getBoolean(2)), provider);
         if (meta.isEmpty()) throw new Failure(503);
         Map<String, League> leagues = new LinkedHashMap<>();

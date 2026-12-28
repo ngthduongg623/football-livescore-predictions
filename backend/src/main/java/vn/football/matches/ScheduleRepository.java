@@ -24,9 +24,11 @@ public class ScheduleRepository {
 
     private final JdbcTemplate db;
     private final boolean demo;
+    private final boolean archive;
 
     public ScheduleRepository(JdbcTemplate db, Environment environment) {
         this.db = db;
+        this.archive=environment.matchesProfiles("free");
         this.demo = environment.matchesProfiles("demo");
     }
 
@@ -111,7 +113,7 @@ public class ScheduleRepository {
             order by l.name,l.id,f.kickoff_at nulls last,f.id
             """, (rs,n) -> match(rs),provider,seasons.toArray(Long[]::new),
             Timestamp.from(date.atStartOfDay(zone).toInstant()),Timestamp.from(date.plusDays(1).atStartOfDay(zone).toInstant()),date);
-        return new ApiResponse<>(matches,new ApiResponse.Meta(demo ? "DEMO":"REAL",confirmed,stale));
+        return new ApiResponse<>(matches,new ApiResponse.Meta(demo ? "DEMO":archive?"FREE":"REAL",confirmed,stale));
     }
 
     static List<DateRange> merge(List<DateRange> ranges) {

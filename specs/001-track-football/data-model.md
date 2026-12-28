@@ -23,10 +23,10 @@ Phân biệt thời điểm nguồn công bố và thời điểm lấy dữ li�
 | season | id, league_id, start_year, starts_on, ends_on, label, is_current, coverage | Ngày bắt đầu và kết thúc theo nguồn, starts_on ≤ ends_on. Duy nhất (league_id, start_year), tối đa một mùa hiện tại cho mỗi giải |
 | stage | id, season_id, name, group_code, has_table | Duy nhất (season_id, name, group_code), dùng mã chung cho vòng không chia bảng |
 | team | id, provider, external_id, name | Cho phép trùng tên |
-| participation | season_id, team_id | Khóa ghép, xác nhận đội có mặt trong mùa |
+| participation | season_id, team_id, active | Khóa ghép theo mùa và đội. Giữ dòng lịch sử, chỉ xác nhận dữ liệu mới của đội đang tham dự |
 | player | id, provider, external_id, name | Cùng cầu thủ giữ một id qua chuyển nhượng |
 | player_season_team | player_id, season_id, team_id, position, appearances, goals, assists | Khóa ba trường đầu, tham chiếu participation. Số liệu của đúng đội |
-| fixture | id, provider, external_id, season_id, stage_id, round, home_id, away_id, kickoff_at, scheduled_date, schedule_zone, status, home_goals, away_goals, home_pen, away_pen, finished_at | Hai đội khác nhau và thuộc mùa, giai đoạn thuộc mùa. Giữ ngày dự kiến khi chưa có giờ |
+| fixture | id, provider, external_id, season_id, stage_id, round, home_id, away_id, kickoff_at, scheduled_date, schedule_zone, status, home_goals, away_goals, home_pen, away_pen, finished_at, detail_revision | Hai đội khác nhau và thuộc mùa, giai đoạn thuộc mùa. Giữ ngày dự kiến khi chưa có giờ |
 | match_event | fixture_id, event_key, period, minute, added_minute, ordinal, kind, team_id, player_id, related_player_id, revoked | Duy nhất (fixture_id, event_key). Người liên quan có thể thiếu, đội là một trong hai bên |
 | match_stats | fixture_id, team_id, possession_pct, shots, shots_on_target, corners, yellow_cards, red_cards | Một dòng mỗi đội mỗi trận, thống kê toàn trận |
 | table_snapshot | id, stage_id, published_at, confirmed_at, import_id | Một bản gồm toàn bộ các đội cùng giai đoạn và thời điểm |
@@ -35,6 +35,13 @@ Phân biệt thời điểm nguồn công bố và thời điểm lấy dữ li�
 
 ### Quy tắc nhập và công bố
 
+- Kiểm tra đội đang tham dự trong giao dịch công bố lịch, cầu thủ và bảng,
+  kể cả khi nội dung trùng lần trước. Từ chối bản sai và giữ mốc xác nhận cũ.
+- Khi đổi đội, mùa, giai đoạn, đính chính tỷ số cuối hoặc rời trạng thái hoàn tất,
+  tăng `detail_revision` và vô hiệu hóa chi tiết cũ trong cùng giao dịch.
+  Chỉ công bố phản hồi chi tiết nếu phiên bản còn khớp sau khi khóa trận.
+- Với cầu thủ, lần nhập bị ngắt do hết lượt có `error_code=QUOTA` và giữ
+  thứ tự ưu tiên ở đợt sau. Lỗi dữ liệu cục bộ chuyển xuống cuối lượt.
 - Tải đủ trang vào vùng tạm gắn với lần nhập. Kiểm tra cấu trúc, đội và mùa
   trước khi công bố. Chỉ một tác vụ đồng bộ cho cùng phạm vi tại một thời điểm.
   Khóa theo phạm vi khi ghi, so sánh thế hệ nhập với lần đã công bố, bỏ bản cũ.

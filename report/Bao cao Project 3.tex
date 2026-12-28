@@ -1,0 +1,258 @@
+\documentclass[12pt,a4paper]{report}
+
+% ── Font & Language ──────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+
+% ── Layout ───────────────────────────────────────────────────
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[
+top=3cm, bottom=3cm,
+left=3cm, right=2cm
+]{geometry}
+\usepackage{setspace}
+\usepackage{makecell}
+\onehalfspacing
+
+% ── Headings / TOC ───────────────────────────────────────────
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage[titles]{tocloft}
+
+% Format \chapter heading
+\titleformat{\chapter}[block]
+{\centering\Large\bfseries}
+{Chương \thechapter.\ }
+{0pt}{\Large\bfseries}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+
+% ── Tables ───────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell}
+
+% ── Graphics ─────────────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\graphicspath{{figures/}}          % Đặt ảnh vào thư mục figures/
+\usepackage{placeins}
+% ── Hyperlinks ───────────────────────────────────────────────
+\usepackage[
+colorlinks=true,
+linkcolor=black,
+urlcolor=blue
+]{hyperref}
+
+% ── Enumeration ──────────────────────────────────────────────
+\usepackage{enumitem}
+
+% ── Misc ─────────────────────────────────────────────────────
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Lệnh placeholder cho hình ảnh chưa có file thực
+\newcommand{\placeholder}[2][8cm]{%
+	\begin{center}
+		\fbox{\begin{minipage}{#1}
+				\centering\vspace{1.5cm}
+				\textit{[Hình: #2]}
+				\vspace{1.5cm}
+		\end{minipage}}
+	\end{center}
+}
+
+% ============================================================
+\begin{document}
+	
+	% ==================== TRANG BÌA ====================
+	\hypersetup{pageanchor=false}
+	\begin{titlepage}
+		\begin{center}
+			\textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI} \\[6pt]
+			\textbf{TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG} \\[6pt]
+			-----o0o-----
+			
+			\vspace{2cm}
+			\begin{figure}[h!]
+				\centering
+				\includegraphics[width=4cm]{logo bkhn-rgb-01 (1)}
+			\end{figure}
+			\vspace{2cm}
+			
+			{\Large\bfseries BÁO CÁO CUỐI KỲ}\\[18pt]
+			{\large\bfseries ĐỀ TÀI: HỆ THỐNG THEO DÕI VÀ CẬP NHẬT KẾT QUẢ BÓNG ĐÁ} \\
+			\vspace{1cm}
+			
+			{\normalsize\bfseries Học phần: Project III} \\[6pt]
+			{\normalsize\bfseries Mã học phần: IT3940} \\
+			\vspace{1cm}
+			
+			\begin{tabular}{ll}
+				Giáo viên hướng dẫn: & TS. Ngô Văn Linh \\
+				Sinh viên thực hiện: & Nguyễn Thanh Dương \\
+				Mã sinh viên: & 20235060 \\
+				Lớp khóa học: & Khoa học máy tính 01-K68 \\	
+			\end{tabular}
+			
+			\vfill
+			{\itshape Hà Nội, tháng 12 năm 2026}
+		\end{center}
+	\end{titlepage}
+
+\clearpage
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\pagestyle{plain}
+\setcounter{tocdepth}{1}
+\chapter*{Tóm tắt}
+\phantomsection
+\addcontentsline{toc}{chapter}{Tóm tắt}
+
+Để theo dõi một đội bóng qua nhiều vòng đấu, người xem thường bắt đầu từ lịch thi đấu, sau đó tra cứu kết quả, diễn biến và vị trí của đội trên bảng xếp hạng. Khi trận đấu diễn ra ở múi giờ khác hoặc cầu thủ chuyển đội giữa mùa, việc xác định đúng ngày thi đấu và phạm vi thống kê là điều kiện cần để đọc đúng kết quả.
+
+Đề tài xây dựng một ứng dụng web tiếng Việt cho phép người xem tra cứu thông tin bóng đá mà không cần đăng nhập. Phạm vi dữ liệu gồm năm giải vô địch quốc gia châu Âu, mỗi giải gồm mùa hiện tại và mùa liền trước. Từ lịch thi đấu, người xem có thể mở một trận để xem các sự kiện theo trình tự thời gian và so sánh số liệu của hai đội. Bảng xếp hạng, hồ sơ cầu thủ và kết quả gần đây của từng đội cung cấp thêm thông tin để đánh giá thành tích theo mùa.
+
+Hệ thống đồng bộ dữ liệu từ API-Football theo từng đợt và lưu trữ trong PostgreSQL. Phần máy chủ sử dụng Spring Boot, phần giao diện sử dụng React và Next.js. Để khảo sát quá trình cập nhật tỷ số ngay cả khi không có trận đấu diễn ra, đề tài sử dụng các kịch bản mô phỏng có thể chạy lại. Mỗi lần chạy có trạng thái riêng, tách biệt với dữ liệu thi đấu thực tế.
+
+Việc đánh giá tập trung vào độ chính xác của dữ liệu so với nguồn công bố, thời gian người dùng cần để hoàn thành các tác vụ tra cứu và khả năng duy trì sự nhất quán giữa danh sách trận và trang chi tiết khi có đính chính hoặc gián đoạn kết nối.
+
+\clearpage
+\tableofcontents
+\clearpage
+\chapter*{Danh mục thuật ngữ và từ viết tắt}
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục thuật ngữ và từ viết tắt}
+\noindent\begin{tabularx}{\textwidth}{@{}p{3.7cm}X@{}}
+\toprule
+\textbf{Thuật ngữ} & \textbf{Giải thích} \\
+\midrule
+API & Application Programming Interface, giao diện lập trình ứng dụng cho phép các phần mềm trao đổi dữ liệu. \\
+API-Football & Dịch vụ cung cấp dữ liệu về giải đấu, trận đấu, đội bóng và cầu thủ cho hệ thống. \\
+BXH & Bảng xếp hạng, thể hiện thứ tự và thành tích các đội tại thời điểm công bố. \\
+Đồng bộ dữ liệu & Quá trình lấy dữ liệu từ nguồn cung cấp và cập nhật bản lưu của hệ thống. \\
+Kịch bản mô phỏng & Trạng thái ban đầu của các trận mẫu cùng chuỗi cập nhật theo thứ tự xác định. \\
+Bản tin & Một lần thông báo thay đổi về tỷ số, trạng thái hoặc diễn biến của trận đấu. \\
+Phiên bản & Số thứ tự dùng để xác định bản tin nào mới hơn trong cùng một lần chạy mô phỏng. \\
+Mốc xác nhận & Thời điểm gần nhất hệ thống xác nhận được trạng thái trận, kể cả khi tỷ số giữ nguyên. \\
+Phong độ & Thành tích thắng, hòa, thua của một đội trong tối đa năm trận hoàn tất gần nhất ở giải và mùa đã chọn. \\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{fancy}
+\setlength{\headheight}{18pt}
+\chapter{Tổng quan đề tài}
+\section{Đặt vấn đề}
+Một trận đấu bắt đầu lúc 23 giờ 50 phút theo giờ địa phương của người xem có thể kết thúc vào ngày hôm sau. Khi tra cứu vào sáng hôm sau, người xem cần biết trận thuộc lịch ngày nào. Nếu trận bị hoãn, người xem còn cần phân biệt giờ thi đấu dự kiến với giờ đã được xác nhận lại. Vì vậy, việc tổ chức lịch đòi hỏi một quy tắc thống nhất về múi giờ, ngày bắt đầu và trạng thái trận đấu.
+
+Trong quá trình thi đấu, thông tin đã hiển thị cũng có thể thay đổi. Chẳng hạn, một đội được ghi nhận dẫn trước 1--0 nhưng bàn thắng sau đó bị hủy. Nếu danh sách trận đã trở về 0--0 trong khi trang chi tiết vẫn tính bàn thắng, người xem sẽ nhận được hai kết quả khác nhau cho cùng một trận. Tình huống này đặt ra yêu cầu cập nhật đồng thời tỷ số và sự kiện liên quan, kể cả khi bản tin cũ đến muộn.
+
+Sau trận đấu, người xem có thể muốn biết vì sao một đội tung ra nhiều cú sút nhưng ghi được ít bàn. Số cú sút trúng đích giúp người xem phân biệt số lần dứt điểm với số lần đưa bóng trúng mục tiêu. Để nhận định liệu kết quả vừa qua có phù hợp với phong độ của đội hay không, người xem còn cần kết quả các vòng gần đây và vị trí của đội trên BXH. Những nhu cầu này đặt ra bài toán liên kết dữ liệu của từng trận với thành tích của đội trong cả mùa giải.
+
+\section{Mục tiêu của đề tài}
+Mục tiêu chung là xây dựng hệ thống giúp người xem tra cứu kết quả bóng đá và theo dõi quá trình thay đổi tỷ số trên giao diện tiếng Việt. Đề tài tập trung vào ba mục tiêu cụ thể.
+\begin{enumerate}[leftmargin=*]
+\item Rút ngắn quá trình tìm trận bằng cách tổ chức lịch theo ngày và giải, đồng thời giữ lại lựa chọn của người xem khi chuyển giữa danh sách và chi tiết.
+\item Cung cấp cơ sở để so sánh hai đội qua diễn biến, thống kê trận đấu, thứ hạng và phong độ trong cùng mùa giải.
+\item Cho phép tái hiện các tình huống thay đổi tỷ số, hủy bàn thắng và gián đoạn cập nhật để kiểm tra tính nhất quán của thông tin hiển thị.
+\end{enumerate}
+
+\section{Đối tượng và phạm vi}
+Đối tượng sử dụng chính là người xem bóng đá có nhu cầu tra lịch, xem kết quả hoặc tìm hiểu thành tích của đội bóng và cầu thủ. Người xem sử dụng trình duyệt web và có thể truy cập trực tiếp các chức năng tra cứu.
+
+Phạm vi dữ liệu gồm Premier League (Anh), La Liga (Tây Ban Nha), Serie A (Ý), Bundesliga (Đức) và Ligue 1 (Pháp). Với mỗi giải, hệ thống xét mùa hiện tại và mùa liền trước của chính giải đó. Việc đối chiếu dữ liệu vì thế cần bao quát mười tổ hợp giải và mùa.
+
+Phiên bản đầu sử dụng lịch, kết quả và thống kê từ nguồn thực tế. Chức năng theo dõi trực tiếp sử dụng dữ liệu mô phỏng. Việc lưu đội và trận yêu thích trên thiết bị được dành cho giai đoạn sau. Các chức năng dự đoán tỷ số, chấm điểm cầu thủ, gửi thông báo đẩy và nhập duyệt kết quả thủ công nằm ngoài phạm vi phiên bản đầu.
+
+\section{Phương pháp thực hiện}
+Đề tài xuất phát từ các tác vụ người xem thực hiện trước, trong và sau trận đấu. Với mỗi tác vụ, quá trình phân tích xác định thông tin đầu vào, kết quả cần hiển thị và các tình huống dễ gây nhầm lẫn. Từ đó, các yêu cầu được chuyển thành tiêu chí có thể kiểm tra bằng dữ liệu hoặc bằng thao tác trên giao diện.
+
+Đối với dữ liệu thực tế, phương pháp đánh giá là đối chiếu từng mẫu với nguồn công bố theo đúng giải và mùa. Đối với quá trình cập nhật, việc chạy lại cùng một kịch bản cho phép kiểm tra nhiều lần một chuỗi sự kiện trong cùng điều kiện ban đầu. Cách tổ chức này giúp kiểm tra cả những tình huống khó chủ động quan sát trong một trận thực tế, chẳng hạn bản tin ghi bàn đến muộn sau khi bàn thắng đã bị hủy.
+
+\chapter{Phân tích yêu cầu}
+\section{Tác nhân và nhu cầu sử dụng}
+Người xem là tác nhân chính của hệ thống. Trước trận, người xem cần xác định giờ thi đấu theo múi giờ của mình. Khi theo dõi một trận mô phỏng, người xem cần biết tỷ số hiện tại và thời điểm thông tin được xác nhận. Sau trận, người xem cần tra cứu diễn biến, so sánh thống kê và xem thành tích của đội trong mùa giải.
+
+API-Football là hệ thống bên ngoài cung cấp dữ liệu cho quá trình đồng bộ. Người xem tra cứu dữ liệu đã được hệ thống tiếp nhận và kiểm tra. Hai hoạt động này diễn ra độc lập, do đó thời điểm người xem mở trang có thể khác thời điểm nguồn công bố dữ liệu.
+
+\section{Yêu cầu chức năng}
+\subsection{Tra cứu lịch thi đấu và kết quả}
+Khi mở lịch, hệ thống chọn ngày hiện tại theo múi giờ thiết bị và ghi rõ múi giờ đang sử dụng. Người xem có thể đổi ngày, chọn một giải hoặc xem tất cả các giải. Hệ thống nhóm các trận theo giải và sắp xếp từng nhóm theo giờ bắt đầu tăng dần. Mỗi trận hiển thị hai đội, giờ bắt đầu nếu đã xác định, trạng thái bằng chữ và tỷ số khi có kết quả.
+
+Người xem có thể mở chi tiết trận từ lịch hoặc hồ sơ đội. Khi quay lại, hệ thống khôi phục ngày, giải, bộ lọc và vị trí cuộn nếu trận vẫn còn trong danh sách. Nếu trận không còn thỏa mãn điều kiện lọc, hệ thống giữ bộ lọc và đưa người xem về đầu danh sách.
+
+\subsection{Theo dõi trận đấu mô phỏng}
+Từ màn hình lịch, kể cả ngày không có trận, người xem có thể chọn một kịch bản và bắt đầu hoặc chạy lại từ đầu. Hệ thống phải ghi rõ “Mô phỏng” trên cả danh sách và trang chi tiết. Người xem có thể chuyển giữa tất cả các trận và các trận đang diễn ra. Nhóm đang diễn ra bao gồm cả thời gian nghỉ giữa hiệp, hiệp phụ và loạt luân lưu chưa kết thúc.
+
+Hệ thống chỉ hiển thị phút thi đấu hiện tại khi kịch bản cung cấp thông tin này. Mỗi lần chạy phải bắt đầu từ trạng thái ban đầu của kịch bản và có lịch sử riêng. Kết quả mô phỏng không được làm thay đổi lịch, kết quả, BXH, phong độ hoặc thống kê thực tế.
+
+\subsection{Xem diễn biến và so sánh hai đội}
+Trang chi tiết trình bày các bàn thắng, bàn bị hủy, thẻ phạt và lượt thay người theo trình tự thời gian. Mỗi sự kiện cần ghi rõ đội, cầu thủ liên quan khi có thông tin và phút xảy ra sự kiện, kể cả phút bù giờ như $90+3$. Nếu trận đấu được phân định bằng luân lưu, hệ thống hiển thị riêng hai kết quả, chẳng hạn “1--1, luân lưu 4--3”.
+
+Các chỉ số của hai đội được đặt cạnh nhau theo từng hàng, gồm tỷ lệ kiểm soát bóng (\%), tổng số cú sút, số cú sút trúng đích, số quả phạt góc, số thẻ vàng và số thẻ đỏ. Mỗi giá trị thiếu phải được ghi là “Chưa có dữ liệu”. Nếu nguồn xác nhận một đội không có cú sút trúng đích nào, ô tương ứng phải hiển thị số 0.
+
+\subsection{Tra cứu bảng xếp hạng}
+Người xem chọn giải, mùa và bảng đấu nếu có. Hệ thống hiển thị thời điểm cập nhật cùng thứ hạng, tên đội, số trận đã đấu, số trận thắng, hòa, thua, số bàn thắng, bàn thua, hiệu số và điểm của từng đội. Thứ tự và điểm phải theo BXH chính thức gần nhất để phản ánh đúng quy tắc phân hạng khi bằng điểm và các quyết định trừ điểm. Với giai đoạn chỉ thi đấu loại trực tiếp, hệ thống cần giải thích lý do không có BXH.
+
+\subsection{Tìm kiếm và tra cứu hồ sơ}
+Người xem có thể nhập một phần tên giải, đội hoặc cầu thủ mà không cần phân biệt chữ hoa và chữ thường. Mỗi kết quả phải ghi loại đối tượng và dẫn tới trang tương ứng. Với cầu thủ trùng tên, thông tin đội và vị trí thi đấu giúp người xem lựa chọn đúng hồ sơ khi nguồn có cung cấp.
+
+Hồ sơ đội hiển thị tên đội, giải, mùa, đội hình, lịch sắp tới, kết quả và phong độ. Từ đội hình, người xem có thể mở hồ sơ cầu thủ để xem vị trí thi đấu, đội bóng, số lần ra sân, số bàn thắng và số kiến tạo. Nếu cầu thủ thi đấu cho nhiều đội trong cùng một giải và mùa, người xem phải chọn được từng đội để tra cứu riêng thành tích. Các chỉ số thiếu tuân theo cùng quy tắc với thống kê trận đấu.
+
+\section{Quy tắc nghiệp vụ}
+\subsection{Xác định ngày và trạng thái trận đấu}
+Phạm vi lịch của mỗi giải kéo dài liên tục từ đầu mùa liền trước đến cuối mùa hiện tại, bao gồm kỳ nghỉ và các ngày thi đấu thực tế sau khi quy đổi múi giờ. Khi xem tất cả các giải, một ngày hợp lệ nếu thuộc phạm vi của ít nhất một giải. Trận kéo dài qua nửa đêm vẫn thuộc ngày bắt đầu. Khi có lịch mới, trận được chuyển sang ngày bắt đầu mới.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}p{5cm}X@{}}
+\toprule
+\textbf{Tình huống} & \textbf{Cách xử lý} \\
+\midrule
+Ngày ngoài phạm vi & Thông báo “Ngày nằm ngoài phạm vi dữ liệu” và cho phép đổi ngày. \\
+Ngày hợp lệ, tải thành công nhưng không có trận phù hợp & Hiển thị “Không có trận phù hợp” và cho phép xóa bộ lọc. \\
+Lần tải đầu thất bại hoặc chưa xác định được phạm vi & Thông báo lỗi và cung cấp thao tác thử lại. \\
+Trận hoãn chưa có lịch mới & Giữ trận ở ngày dự kiến với nhãn “Hoãn”. \\
+Trận bị hủy hoặc tạm dừng & Ghi rõ từng trạng thái và loại trận khỏi tập kết quả đã hoàn tất. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Xác định phong độ của đội bóng}
+Hệ thống lọc các trận đã hoàn tất của đội trong giải và mùa đang xem, sắp xếp từ mới đến cũ rồi lấy tối đa năm trận đầu tiên. Kết quả được xét theo góc nhìn của đội đang tra cứu, kể cả khi đội đá trên sân khách. Nếu trận được quyết định bằng luân lưu, kết quả luân lưu xác định đội thắng và đội thua.
+
+Ví dụ, một đội mới thi đấu ba trận, trong đó trận gần nhất thắng luân lưu, trận trước hòa và trận đầu thua. Hồ sơ phải ghi “3 trận gần nhất” với một trận thắng, một trận hòa và một trận thua. Nếu chưa có trận hoàn tất, hệ thống hiển thị “Chưa có trận hoàn tất” và để trống phần tổng hợp.
+
+\subsection{Xử lý bản tin đính chính}
+Trong mỗi lần chạy mô phỏng, hệ thống căn cứ vào thứ tự phiên bản để bỏ qua bản tin cũ và loại bỏ bản tin trùng. Giả sử phiên bản 8 ghi nhận bàn mở tỷ số và phiên bản 9 hủy bàn thắng đó. Sau khi nhận phiên bản 9, cả danh sách lẫn chi tiết phải hiển thị tỷ số 0--0 và diễn biến phải phản ánh quyết định hủy bàn. Nếu phiên bản 8 được gửi lại, tỷ số vẫn phải là 0--0.
+
+\section{Yêu cầu phi chức năng}
+\begin{description}[style=nextline,leftmargin=1em]
+\item[Thời gian cập nhật] Khi kết nối bình thường, cả danh sách và trang chi tiết mô phỏng phải phản ánh thay đổi trong tối đa 30 giây kể từ lúc hệ thống nhận bản tin hợp lệ.
+\item[Khả năng phục hồi] Hệ thống phải cảnh báo ngay khi phát hiện mất kết nối hoặc khi quá 120 giây chưa xác nhận lại trạng thái. Trong thời gian gián đoạn, hệ thống giữ dữ liệu và mốc xác nhận gần nhất nếu có, sau đó tự đồng bộ khi kết nối phục hồi.
+\item[Tính nhất quán] Hai màn hình phải phản ánh cùng trạng thái trận sau khi cập nhật. Khi chạy lại một kịch bản, trạng thái ban đầu và thứ tự sự kiện phải giống lần chạy trước.
+\item[Khả năng sử dụng] Giao diện sử dụng tiếng Việt, cho phép tra cứu không cần đăng nhập và thể hiện trạng thái trận bằng chữ. Người xem phải phân biệt được dữ liệu thiếu, kết quả bằng 0 và lỗi tải dữ liệu.
+\end{description}
+
+\section{Tiêu chí nghiệm thu}
+Các ngưỡng dưới đây là mục tiêu để đánh giá phiên bản đầu. Việc kiểm tra thao tác sử dụng bộ mẫu cố định, còn việc xác minh dữ liệu thực tế được tiến hành riêng cho từng giải và mùa.
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Tra cứu lịch.} Ít nhất 9 trong 10 người dùng thử tìm đúng giờ hoặc kết quả của trận được chỉ định trong 30 giây mà không cần trợ giúp. Mỗi tổ hợp giải và mùa phải tra được lịch và có ít nhất một kết quả khớp với nguồn công bố.
+\item \textbf{Cập nhật tỷ số.} Chạy cùng kịch bản hai lần từ ngày trống và kiểm tra tính độc lập với dữ liệu thật. Cả 20 bản tin hợp lệ trong phép thử đều phải đáp ứng giới hạn 30 giây trên hai màn hình. Không bản tin cũ nào được ghi đè kết quả đã đính chính.
+\item \textbf{Gián đoạn cập nhật.} Kiểm tra riêng ba tình huống mất kết nối, quá hạn xác nhận và phục hồi. Cảnh báo và mốc xác nhận phải phù hợp với từng trạng thái.
+\item \textbf{So sánh thống kê.} Ít nhất 8 trong 10 người dùng thử xác định đúng đội sút trúng đích nhiều hơn và phân biệt được số 0 với chỉ số thiếu trong một phút. Với mỗi tổ hợp giải và mùa, đối chiếu diễn biến, tổng số cú sút và số cú sút trúng đích của cả hai đội trên cùng một trận đã kết thúc.
+\item \textbf{Tra cứu BXH.} Kết quả phải khớp với bảng đối chiếu trong cả bốn trường hợp bằng điểm, trừ điểm, đổi mùa và đổi bảng. Kiểm tra chuyển mùa ở cả năm giải và dùng bộ mẫu riêng cho trường hợp đổi bảng.
+\item \textbf{Tra cứu hồ sơ.} Ít nhất 8 trong 10 người dùng thử tìm đúng cầu thủ trùng tên, đọc đúng số bàn theo đội và xác định đúng số trận thắng gần đây của đội trong hai phút. Với mỗi tổ hợp giải và mùa, đối chiếu số lần ra sân và số bàn thắng của ít nhất một cầu thủ với nguồn thực tế.
+\end{enumerate}
+\end{document}

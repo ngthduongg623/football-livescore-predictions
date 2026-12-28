@@ -28,6 +28,7 @@ class ImportIT {
         var source = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
         Flyway.configure().dataSource(source).load().migrate();
         var db = new JdbcTemplate(source);
+        db.update("delete from sync_cursor where provider=?",ImportPublisher.PROVIDER);
         var budget=new java.util.concurrent.atomic.AtomicInteger();
         var client=new FootballClient(RestClient.create(),"test",2) {
             @Override public int remaining() { return budget.get(); }
@@ -168,18 +169,21 @@ class ImportIT {
         class Limited extends FootballClient {
             int remaining=2;
             int brokenLeague;
+            int member=123;
+            String name="Test";
             Limited() { super(RestClient.create(),"test",2); }
             @Override public int remaining() { return remaining; }
             @Override public JsonNode get(String path,Map<String,?> parameters) {
-                assertTrue(remaining-- > 0,"exceeded quota");
+                if (remaining==0) throw new IllegalStateException("QUOTA");
+                remaining--;
                 int league=(int)parameters.get("league");
                 int page=(int)parameters.get("page");
                 if (brokenLeague==0) brokenLeague=league;
-                int team=league==brokenLeague && page==2 ? 999 : 123;
+                int team=league==brokenLeague && page==2 ? 999 : member;
                 return json.readTree("""
-                    {"paging":{"current":%d,"total":2},"response":[{"player":{"id":%d,"name":"Test"},
+                    {"paging":{"current":%d,"total":2},"response":[{"player":{"id":%d,"name":"%s"},
                     "statistics":[{"league":{"id":%d,"season":2027},"team":{"id":%d}}]}]}
-                    """.formatted(page,page+40,league,team));
+                    """.formatted(page,page+40,name,league,team));
             }
         }
         var limited=new Limited();
@@ -191,6 +195,43 @@ class ImportIT {
             assertEquals(i,db.queryForObject("select count(*) from publication where scope like 'players:%'",Integer.class));
             assertEquals(i*2,db.queryForObject("select count(*) from player where external_id in (41,42)",Integer.class));
         }
+        limited.brokenLeague=-1;
+        db.update("delete from publication where scope like 'players:%'");
+        assertAll(()->{
+            for (int cycle=0;cycle<2;cycle++) {
+                limited.remaining=9;
+                var importer=new vn.football.catalog.PlayerImporter(db,limited,publisher,json);
+                var batch=new SyncScheduler(limited,java.util.List.of(
+                    new SyncScheduler.Job(SyncScheduler.Scope.PLAYERS,()->importer.refresh(true))),true);
+                batch.restoreCursor(db);
+                batch.runDue(Instant.EPOCH.plusSeconds(cycle*86400L));
+                assertEquals(0,limited.remaining);
+                assertEquals(4+cycle,db.queryForObject("select count(*) from publication where scope like 'players:%'",Integer.class));
+                assertEquals(0,db.queryForObject("""
+                    select count(*) from publication p join import_run r on r.id=p.import_id
+                    where p.scope like 'players:%' and r.page_cursor<>2
+                    """,Integer.class));
+            }
+        },()->{
+            var importer=new vn.football.catalog.PlayerImporter(db,limited,publisher,json);
+            limited.remaining=10;
+            importer.refresh(true);
+            var season=db.queryForObject("select min(id) from season where is_current",Long.class);
+            String scope="players:"+season;
+            var confirmed=db.queryForObject("select confirmed_at from publication where scope=?",java.sql.Timestamp.class,scope);
+            db.update("update participation set active=false where season_id=? and team_id=(select id from team where external_id=123)",season);
+            for (String name:java.util.List.of("Test","Changed")) {
+                limited.name=name;
+                limited.remaining=10;
+                assertThrows(IllegalStateException.class,()->importer.refresh(true));
+                assertEquals(confirmed,db.queryForObject("select confirmed_at from publication where scope=?",java.sql.Timestamp.class,scope));
+                assertEquals(2,db.queryForObject("select count(*) from player_season_team b join team t on b.team_id=t.id where b.season_id=? and t.external_id=123",Integer.class,season));
+            }
+            limited.member=125;
+            limited.remaining=10;
+            importer.refresh(true);
+            assertEquals(2,db.queryForObject("select count(*) from player_season_team b join team t on b.team_id=t.id where b.season_id=? and t.external_id=125",Integer.class,season));
+        });
         client.failed = true;
         assertThrows(java.time.DateTimeException.class, catalog::refresh);
         assertTrue(api.leagues().meta().stale());

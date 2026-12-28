@@ -107,12 +107,16 @@ class StandingsIT {
         db.update("insert into team(provider,external_id,name) values('api-football',13,'Three')");
         db.update("insert into participation(season_id,team_id) select ?,id from team where external_id=13",season);
         var confirmed=repository.read(league,season,null).data();
+        var outdated=repository.read(league,season,null);
+        assertTrue(outdated.meta().stale());
+        assertEquals(confirmed.confirmedAt(),outdated.data().confirmedAt());
+        assertFalse(outdated.data().rows().getLast().team().active());
         when(client.get(eq("standings"),anyMap())).thenReturn(complete,json.readTree(body.formatted(second)),
             json.readTree(body.formatted(row.replace("12}","13}")+","+second)));
         assertThrows(IllegalStateException.class,()->importer.refresh(true));
         var rejected=repository.read(league,season,null);
         assertTrue(rejected.meta().stale());
-        assertEquals(confirmed,rejected.data());
+        assertEquals(outdated.data(),rejected.data());
         assertThrows(IllegalStateException.class,()->importer.refresh(true));
         assertEquals("Two",repository.read(league,season,null).data().rows().getLast().team().name());
         importer.refresh(true);
@@ -120,6 +124,26 @@ class StandingsIT {
         assertFalse(recovered.meta().stale());
         var replacement=recovered.data().rows().getLast().team();
         assertEquals("Three",replacement.name());
+        assertTrue(replacement.active());
+        db.update("insert into team(provider,external_id,name) values('api-football',14,'Playoff')");
+        db.update("insert into participation select ?,id from team where external_id=14",season);
+        var games=json.readTree("""
+            {"response":[
+              {"fixture":{"id":71,"date":"2026-12-01T18:00:00Z","status":{"short":"NS"}},
+               "league":{"id":39,"season":2026,"round":"Regular Season - 1"},"teams":{"home":{"id":11},"away":{"id":13}}},
+              {"fixture":{"id":72,"date":"2026-12-02T18:00:00Z","status":{"short":"NS"}},
+               "league":{"id":39,"season":2026,"round":"Relegation Round"},"teams":{"home":{"id":14},"away":{"id":13}}}]}
+            """);
+        when(client.get(eq("fixtures"),anyMap())).thenReturn(games);
+        new vn.football.matches.FixtureImporter(db,client,publisher).refresh(true);
+        long regular=Long.parseLong(recovered.data().stageId());
+        long playoff=db.queryForObject("select stage_id from fixture where external_id=72",Long.class);
+        assertNotEquals(regular,playoff);
+        assertFalse(repository.read(league,season,playoff).data().hasTable());
+        importer.refresh(true);
+        assertEquals(2,repository.read(league,season,regular).data().rows().size());
+        when(client.get(eq("standings"),anyMap())).thenReturn(json.readTree(body.formatted(second)));
+        assertThrows(IllegalStateException.class,()->importer.refresh(true));
         assertEquals(13L,db.queryForObject("select external_id from team where id=?",Long.class,Long.parseLong(replacement.id())));
     }
 }

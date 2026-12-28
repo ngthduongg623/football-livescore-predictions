@@ -20,7 +20,7 @@ public class MatchDetailImporter {
     }
 
     private record Fixture(long id, long external, long home, long away, long homeExternal, long awayExternal,
-                           long season, long stage) {
+                           long season, long stage, long revision) {
         long team(JsonNode item) {
             long team = item.at("/team/id").asLong();
             if (team == homeExternal) return home;
@@ -32,7 +32,7 @@ public class MatchDetailImporter {
     // Due dates are per fixture, independent of scheduler restarts.
     public void refresh() {
         var due = db.query("""
-            select f.id,f.external_id,h.id,a.id,h.external_id,a.external_id,f.season_id,f.stage_id
+            select f.id,f.external_id,h.id,a.id,h.external_id,a.external_id,f.season_id,f.stage_id,f.detail_revision
             from fixture f join team h on h.id=f.home_id join team a on a.id=f.away_id
             join season s on s.id=f.season_id
             join season c on c.league_id=s.league_id and c.is_current
@@ -43,11 +43,12 @@ public class MatchDetailImporter {
                   not exists(select from match_event e where e.fixture_id=f.id)
                   or (select count(*) from match_stats m where m.fixture_id=f.id
                     and num_nulls(m.possession_pct,m.shots,m.shots_on_target,m.corners,m.yellow_cards,m.red_cards)=0)<2)))
-            order by p.confirmed_at nulls first,f.kickoff_at desc nulls last,f.id
+            order by (p.import_id is null and f.detail_revision>0) desc,
+                     p.confirmed_at nulls first,f.kickoff_at desc nulls last,f.id
             """, (rs,n)->new Fixture(rs.getLong(1),rs.getLong(2),rs.getLong(3),rs.getLong(4),
-                rs.getLong(5),rs.getLong(6),rs.getLong(7),rs.getLong(8)),ImportPublisher.PROVIDER);
+                rs.getLong(5),rs.getLong(6),rs.getLong(7),rs.getLong(8),rs.getLong(9)),ImportPublisher.PROVIDER);
         FootballClient.syncIndependent(source,due,fixture -> {
-            if (source.remaining()>=2) refresh(fixture);
+            if (source.remaining()>=2 && (!source.archive() || source.hasDetails(fixture.external()))) refresh(fixture);
         });
     }
 
@@ -58,13 +59,15 @@ public class MatchDetailImporter {
             publisher.stage(run,1,2,events.toString());
             var statistics = read("statistics",fixture.external());
             publisher.stage(run,2,2,statistics.toString());
-            publisher.publish(run,null,pages->{
+            publisher.publishChecked(run,null,()->{
                 if (db.queryForList("""
                     select id from fixture where id=? and status='FINISHED' and home_id=? and away_id=?
-                    and season_id=? and stage_id=? for update
-                    """,Long.class,fixture.id(),fixture.home(),fixture.away(),fixture.season(),fixture.stage()).isEmpty()) {
+                    and season_id=? and stage_id=? and detail_revision=? for update
+                    """,Long.class,fixture.id(),fixture.home(),fixture.away(),fixture.season(),fixture.stage(),fixture.revision()).isEmpty()) {
                     throw new IllegalStateException("FIXTURE_CHANGED");
                 }
+            },(pages,duplicate)->{
+                if (duplicate) return;
                 db.update("delete from match_event where fixture_id=?",fixture.id());
                 db.update("delete from match_stats where fixture_id=?",fixture.id());
                 int ordinal = 0;

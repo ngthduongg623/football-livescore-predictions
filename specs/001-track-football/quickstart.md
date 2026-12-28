@@ -1,5 +1,91 @@
 # Hướng dẫn kiểm chứng sau khi triển khai
 
+## Chạy demo bằng Docker Compose
+
+Mở Docker Desktop và PowerShell tại thư mục gốc repo. Nếu chưa có `.env`,
+sao chép từ `.env.example` rồi đặt `POSTGRES_PASSWORD`. Giữ nguyên thông tin
+đăng nhập nếu volume đã có dữ liệu. Dừng các tiến trình phát triển trước khi chạy.
+
+```powershell
+docker compose up -d --build --wait
+docker compose ps
+```
+
+Mở [lịch mẫu](http://localhost:3000/?date=2026-12-28) hoặc
+[mô phỏng](http://localhost:3000/simulations). Kiểm tra
+[API giải đấu](http://localhost:3000/api/v1/leagues) qua cùng cổng.
+Chế độ này chỉ cần Docker Compose. Next.js chuyển tiếp API đến
+`backend:8080` trong mạng Docker. Spring Boot dùng hồ sơ demo với
+`db:5432/football_demo`. Chỉ cổng 3000 được mở trên máy.
+
+Xem nhật ký bằng `docker compose logs --tail 100`. Dùng `docker compose down`
+để dừng hoặc chuyển sang chạy cục bộ và giữ lại volume dữ liệu.
+
+## Dữ liệu lịch sử Free trên Docker
+
+Chạy từ gốc repo. Đặt `API_FOOTBALL_KEY` trong `.env` cùng cấu hình PostgreSQL.
+Không đưa tệp này vào Git, trình duyệt, nhật ký hoặc ảnh Docker. Chỉ dịch vụ
+tải trong chế độ Free và backend Real được cấp khóa qua Docker secrets.
+Giữ volume PostgreSQL khi chuyển chế độ. Các lệnh dưới đây dùng PowerShell.
+
+```powershell
+docker compose -f compose.yaml -f compose.free.yaml run --rm --no-deps download
+docker compose -f compose.yaml -f compose.free.yaml up -d --build --wait
+docker compose ps
+```
+
+Nếu đã có bộ đệm `.football-free`, có thể bỏ bước tải. Có thể tải bằng
+Node.js 24 trên máy bằng lệnh `node --env-file=.env backend/free.mjs`.
+Sau khi bổ sung dữ liệu cho dịch vụ đang chạy, khởi động lại backend bằng
+`docker compose -f compose.yaml -f compose.free.yaml restart backend`.
+Không chạy đồng thời nhiều bộ tải cùng khóa. Bộ tải đọc /status, giới hạn
+100 lượt/ngày theo số lượt đã dùng, giãn cách các lần gọi và dùng lại các
+phản hồi đã lưu. Nếu hết lượt, chạy lại sau khi hạn mức được cấp lại.
+
+Mở [lịch Free](http://localhost:3000/?date=2024-08-17) hoặc
+[mùa trước](http://localhost:3000/?date=2023-08-12). Dữ liệu là ảnh chụp
+hai mùa 2023/24 và 2024/25. Mặc định dùng ngày có trận theo giờ Việt Nam.
+Với từng cặp, bộ tải chọn trận FT đầu tiên để lấy diễn biến và thống kê.
+Các trận chưa có chi tiết chỉ có thông tin trận, không quy đổi số thiếu thành 0.
+Mẫu cầu thủ Premier League dùng để kiểm tra quyền, không công bố đội hình một phần.
+Xem `.football-free/access.json` để phân biệt dữ liệu đã tải, bị chặn và chưa thử.
+Chạy `node --test backend/free.test.mjs` để kiểm tra ngân sách. Với Chromium đã cài,
+từ frontend chạy `node tests/free-smoke.mjs` để kiểm tra dịch vụ đang chạy.
+
+```powershell
+docker compose -f compose.yaml -f compose.free.yaml run --rm --no-deps -e SPRING_PROFILES_ACTIVE=free,coverage backend
+```
+
+Đọc `backend/target/reports/free-coverage.json`. Free dùng schema
+`free_archive` của football và không được tính là đạt nghiệm thu chuẩn.
+Lệnh kiểm tra nghiêm ngặt trả mã khác 0 cho dữ liệu lịch sử.
+`/api/v1/health` xác nhận kết nối dịch vụ và trả mode, độc lập với việc
+danh mục đã được công bố hay chưa. Khi danh mục chưa sẵn sàng, /leagues trả 503.
+
+## Chế độ Real trên Docker
+
+```powershell
+docker compose -f compose.yaml -f compose.real.yaml build
+docker compose up -d --wait db
+docker compose -f compose.yaml -f compose.real.yaml run --rm --no-deps -e SPRING_PROFILES_ACTIVE=coverage backend
+if ($LASTEXITCODE -eq 0) {
+    $env:REAL_SYNC_ENABLED='true'
+    try {
+        docker compose -f compose.yaml -f compose.real.yaml up -d --wait
+    } finally {
+        Remove-Item Env:REAL_SYNC_ENABLED
+    }
+}
+```
+
+Kiểm tra `backend/target/reports/coverage-report.json` cho mùa hiện tại
+và liền trước. Nếu chỉ chạy Compose Real, đồng bộ bị tắt theo mặc định.
+Đồng bộ theo đợt dùng schema public của football. Chạy lại lệnh demo để trở
+về football_demo. Không xóa volume. Khi chạy kiểm thử Playwright trực tiếp với
+Docker demo, đặt `$env:E2E_DOCKER='1'` trước lệnh E2E và bỏ biến sau khi chạy.
+
+## Phát triển cục bộ
+
 Khởi đầu mỗi cửa sổ PowerShell tại thư mục gốc repo. Cần JDK 21,
 Node.js 24.15+ dòng 24, npm, Docker với Compose và trình duyệt Chromium của
 Playwright. Dùng cơ sở dữ liệu kiểm thử riêng để kiểm tra dữ liệu mẫu.
@@ -28,7 +114,7 @@ vào `/docker-entrypoint-initdb.d` để tạo `football_demo`. Nếu cổng 543
 đặt `POSTGRES_PORT` trong `.env` để Compose và Spring Boot cùng dùng cổng mới.
 
 ```powershell
-docker compose up -d --wait db
+docker compose -f compose.yaml -f compose.local.yaml up -d --wait db
 $dbUser = docker compose exec -T db printenv POSTGRES_USER
 docker compose exec -T db psql -U $dbUser -d football -Atc 'SHOW server_version_num'
 docker compose exec -T db psql -U $dbUser -d football_demo -Atc 'SELECT current_database()'

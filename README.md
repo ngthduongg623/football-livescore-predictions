@@ -1,0 +1,122 @@
+# Football Livescore & Predictions
+
+A Vietnamese-language web app for following football across the Premier League, La Liga, Serie A, Bundesliga, and Ligue 1. Browse fixtures by date in Vietnam time, open a match to see its score, events, and statistics, or explore league standings, teams, and players.
+
+The current release focuses on match tracking. You can replay scripted match scenarios to see how the score changes, including what happens when a goal is overturned. Simulations run separately from recorded results and do not generate predictions.
+
+## Run the demo
+
+You only need Docker with Docker Compose v2 and an available port 3000. The demo uses sample data and requires no API key. Run the following PowerShell commands from the repository root.
+
+1. Create the local configuration if it does not already exist.
+
+   ```powershell
+   if (-not (Test-Path -LiteralPath .env)) {
+       Copy-Item -LiteralPath .env.example -Destination .env
+   }
+   ```
+
+2. Open `.env`, set a non-empty `POSTGRES_PASSWORD`, and keep `POSTGRES_DB=football`. If you already have a PostgreSQL volume, use its existing credentials. Keep `.env` out of version control.
+
+3. Build and start the services.
+
+   ```powershell
+   docker compose up -d --build --wait
+   docker compose ps
+   ```
+
+4. Open the [sample fixtures for December 28, 2026](http://localhost:3000/?date=2026-12-28). The sample dataset covers specific dates, so today's schedule may be empty. Try [match simulations](http://localhost:3000/simulations) to watch a scenario unfold.
+
+To stop the services and keep the database, run `docker compose down`.
+
+## How it works
+
+The browser connects to Next.js on [localhost:3000](http://localhost:3000). Next.js forwards requests under `/api/v1` to Spring Boot at `backend:8080` on the Docker network. Spring Boot reads from PostgreSQL 19 and applies Flyway migrations at startup. Only port 3000 is published in the default configuration.
+
+| Directory | Contents |
+| --- | --- |
+| [frontend/](frontend/) | Next.js 16 and React 19 pages, components, and browser tests |
+| [backend/](backend/) | Spring Boot REST API, data imports, migrations, and Java tests |
+| [db/init/](db/init/) | PostgreSQL initialization scripts for a new volume |
+| [specs/001-track-football/](specs/001-track-football/) | [Feature specification](specs/001-track-football/spec.md), [API contract](specs/001-track-football/contracts/api.md), and [data model](specs/001-track-football/data-model.md) |
+
+## Choose a data source
+
+| Mode | Data | PostgreSQL location |
+| --- | --- | --- |
+| Demo (default) | Bundled sample fixtures with external sync disabled | `football_demo` database |
+| Free | Cached API-Football snapshots for 2023/24 and 2024/25 | `football` database, `free_archive` schema |
+| Real | API-Football data for the current and previous seasons, subject to provider access | `football` database, `public` schema |
+
+Stop the current stack with `docker compose down` before switching modes. Keep the `football_pg19` volume. To return to Demo, repeat the demo startup command.
+
+### Historical data (Free)
+
+Add `API_FOOTBALL_KEY` to the root `.env` for the download. Skip the first command if you already have a populated `.football-free/` cache.
+
+```powershell
+docker compose -f compose.yaml -f compose.free.yaml run --rm --no-deps download
+docker compose -f compose.yaml -f compose.free.yaml up -d --build --wait
+```
+
+Open [August 17, 2024](http://localhost:3000/?date=2024-08-17) or [August 12, 2023](http://localhost:3000/?date=2023-08-12). Events and statistics are available for selected matches only. Check `.football-free/access.json` for download status. If the daily quota runs out, rerun the download after it resets, then restart the backend to import the new files.
+
+```powershell
+docker compose -f compose.yaml -f compose.free.yaml restart backend
+```
+
+### Provider sync (Real)
+
+Set `API_FOOTBALL_KEY` in the root `.env`. Keep the key out of frontend configuration. Real mode leaves synchronization disabled by default. Follow the [Real mode instructions](specs/001-track-football/quickstart.md#chế-độ-real-trên-docker) to check provider coverage and enable sync after the check passes. The report is written to `backend/target/reports/coverage-report.json`.
+
+## Local development
+
+Install JDK 21, Node.js 24.15 or later within the 24.x series, npm, and Docker Compose. Prepare `.env` as described above and stop the Docker demo to free port 3000.
+
+In one PowerShell terminal, start PostgreSQL and run the API with demo data.
+
+```powershell
+docker compose -f compose.yaml -f compose.local.yaml up -d --wait db
+Set-Location backend
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local,demo"
+```
+
+In a second terminal, start from the repository root.
+
+```powershell
+Set-Location frontend
+npm ci
+npm run dev
+```
+
+The development server forwards API requests to `localhost:8080`. If PostgreSQL port 5432 is busy, set `POSTGRES_PORT` in `.env` before starting the database and API.
+
+## Tests
+
+Run these commands from the indicated directories. Keep Docker running for backend integration tests.
+
+| Check | Directory | Command |
+| --- | --- | --- |
+| Backend unit and integration tests | `backend/` | `.\mvnw.cmd verify` |
+| Archive downloader | Repository root | `node --test backend/free.test.mjs` |
+| Frontend unit tests | `frontend/` | `npm run test:unit` |
+| Production frontend build | `frontend/` | `npm run build` |
+
+For browser tests against the running Docker demo, run the following from `frontend/` after `npm ci`. The `E2E_DOCKER` flag tells Playwright to reuse the server on port 3000.
+
+```powershell
+npx playwright install chromium
+$env:E2E_DOCKER = '1'
+try {
+    npm run test:e2e -- --workers=1
+} finally {
+    Remove-Item Env:E2E_DOCKER
+}
+```
+
+## Troubleshooting
+
+- **The app starts but leagues are missing.** Check [service health and active mode](http://localhost:3000/api/v1/health), then [the league catalog](http://localhost:3000/api/v1/leagues). Health can pass while the catalog still returns HTTP 503 during import.
+- **A container fails to start.** Run `docker compose logs --tail 100` and check the database credentials and port availability. PostgreSQL runs `db/init/` only when it initializes an empty volume.
+
+See the [Vietnamese verification guide](specs/001-track-football/quickstart.md) for additional setup commands and manual test scenarios.

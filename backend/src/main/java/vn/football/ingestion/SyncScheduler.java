@@ -148,7 +148,10 @@ public class SyncScheduler {
                 log.warn("Sync failed scope={} type={} remaining={}", job.scope(),
                     failure.getClass().getSimpleName(), client.remaining());
                 var retry=now.plus(Duration.ofHours(1));
-                boolean exhausted="QUOTA".equals(failure.getMessage()) || client.remaining()<=0;
+                // A local rejection on the last request also stops this batch, but only
+                // a provider quota interruption preserves the season's turn in PlayerImporter.
+                boolean quota="QUOTA".equals(failure.getMessage());
+                boolean exhausted=quota || client.remaining()<=0;
                 if (exhausted || FootballClient.stopsSync(failure)) {
                     retryAfter=retry;
                     resumeAt(exhausted && job.scope()!=Scope.CATALOG ? index+1 : index);

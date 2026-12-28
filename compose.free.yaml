@@ -1,0 +1,26 @@
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: free
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/football?currentSchema=free_archive
+      SPRING_FLYWAY_SCHEMAS: free_archive
+      SPRING_FLYWAY_DEFAULT_SCHEMA: free_archive
+      FOOTBALL_REPORT_DIR: /reports
+    volumes:
+      - ./.football-free:/archive:ro
+      - ./backend/target/reports:/reports
+  download:
+    profiles: [tools]
+    image: node:24-bookworm-slim
+    user: node
+    working_dir: /job
+    environment:
+      FREE_DIR: /archive
+    secrets: [API_FOOTBALL_KEY]
+    volumes:
+      - ./backend/free.mjs:/job/free.mjs:ro
+      - ./.football-free:/archive
+    command: ["node","free.mjs"]
+secrets:
+  API_FOOTBALL_KEY:
+    environment: API_FOOTBALL_KEY

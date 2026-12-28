@@ -51,6 +51,14 @@ public class ImportPublisher {
         });
     }
 
+    // Call inside publishChecked so a catalog refresh cannot retire these teams mid-publication.
+    public java.util.Set<Long> activeTeamIds(long season) {
+        return new java.util.HashSet<>(db.queryForList("""
+            select t.external_id from participation p join team t on p.team_id=t.id
+            where p.season_id=? and p.active and t.provider=? for share of p
+            """,Long.class,season,PROVIDER));
+    }
+
     public void publish(long run, Instant sourceUpdated, Consumer<List<String>> apply) {
         publishChecked(run,sourceUpdated,(pages,duplicate) -> {
             if (!duplicate) apply.accept(pages);
@@ -60,7 +68,14 @@ public class ImportPublisher {
     // Check dependencies inside the publication transaction even when the payload is unchanged.
     public void publishChecked(long run, Instant sourceUpdated,
                                java.util.function.BiConsumer<List<String>,Boolean> checkAndApply) {
+        publishChecked(run,sourceUpdated,()->{},checkAndApply);
+    }
+
+    // Lock the owning fixture before the publication, in the same order as an update to its score.
+    public void publishChecked(long run,Instant sourceUpdated,Runnable lockContext,
+                               java.util.function.BiConsumer<List<String>,Boolean> checkAndApply) {
         transaction.executeWithoutResult(status -> {
+            lockContext.run();
             var scope = db.queryForList("""
                 select scope from import_run where id=? and status='RUNNING' and lease_until>clock_timestamp()
                 and page_cursor=total_pages for update
@@ -109,9 +124,14 @@ public class ImportPublisher {
     }
 
     public void fail(long run) {
+        fail(run,null);
+    }
+
+    public void fail(long run,RuntimeException failure) {
+        boolean quota=failure!=null && "QUOTA".equals(failure.getMessage());
         db.update("""
-            update import_run set status='FAILED',error_code='IMPORT_FAILED',completed_at=now()
+            update import_run set status='FAILED',error_code=?,completed_at=now()
             where id=? and status='RUNNING'
-            """, run);
+            """, quota?"QUOTA":"IMPORT_FAILED",run);
     }
 }

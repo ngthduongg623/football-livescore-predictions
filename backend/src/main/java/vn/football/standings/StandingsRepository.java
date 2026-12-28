@@ -12,7 +12,7 @@ import vn.football.ingestion.ImportPublisher;
 
 @Repository
 public class StandingsRepository {
-    record Team(String id,String name) {}
+    record Team(String id,String name,boolean active) {}
     record Row(int rank,Team team,int played,int won,int drawn,int lost,int goalsFor,int goalsAgainst,
                int goalDifference,int points) {}
     record Table(String seasonId,String stageId,boolean hasTable,Instant publishedAt,Instant confirmedAt,List<Row> rows) {}
@@ -28,7 +28,7 @@ public class StandingsRepository {
         this.db=db;
         boolean demo=env.matchesProfiles("demo");
         provider=demo ? "demo" : ImportPublisher.PROVIDER;
-        mode=demo ? "DEMO" : "REAL";
+        mode=demo ? "DEMO" : env.matchesProfiles("free")?"FREE":"REAL";
     }
 
     private Publication publication(String scope) {
@@ -67,13 +67,17 @@ public class StandingsRepository {
             """,(rs,n)->new Snapshot(rs.getLong(1),rs.getTimestamp(2).toInstant()),
             stage.id(),provider,"standings:"+stage.id()).stream().findFirst().orElseThrow(()->new Failure(503));
         var rows=db.query("""
-            select b.rank,t.id,t.name,b.played,b.won,b.drawn,b.lost,b.goals_for,b.goals_against,b.goal_difference,b.points
-            from table_row b join team t on t.id=b.team_id where b.snapshot_id=? order by b.rank
-            """,(rs,n)->new Row(rs.getInt(1),new Team(rs.getString(2),rs.getString(3)),rs.getInt(4),
-            rs.getInt(5),rs.getInt(6),rs.getInt(7),rs.getInt(8),rs.getInt(9),rs.getInt(10),rs.getInt(11)),snapshot.id());
+            select b.rank,t.id,t.name,b.played,b.won,b.drawn,b.lost,b.goals_for,b.goals_against,b.goal_difference,b.points,
+                   p.active
+            from table_row b join team t on t.id=b.team_id
+            join participation p on p.team_id=t.id and p.season_id=?
+            where b.snapshot_id=? order by b.rank
+            """,(rs,n)->new Row(rs.getInt(1),new Team(rs.getString(2),rs.getString(3),rs.getBoolean("active")),rs.getInt(4),
+            rs.getInt(5),rs.getInt(6),rs.getInt(7),rs.getInt(8),rs.getInt(9),rs.getInt(10),rs.getInt(11)),season,snapshot.id());
         if (rows.isEmpty()) throw new Failure(503);
         Instant confirmed=catalog.confirmed().isBefore(source.confirmed()) ? catalog.confirmed() : source.confirmed();
         return new ApiResponse<>(new Table(seasonKey,stageKey,true,snapshot.published(),source.confirmed(),rows),
-            new ApiResponse.Meta(mode,confirmed,catalog.stale() || source.stale()));
+            new ApiResponse.Meta(mode,confirmed,catalog.stale() || source.stale()
+                || rows.stream().anyMatch(row -> !row.team().active())));
     }
 }

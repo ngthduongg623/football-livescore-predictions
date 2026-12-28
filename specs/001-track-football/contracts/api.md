@@ -4,6 +4,13 @@ Spring Boot phục vụ `GET /api/v1` qua cùng nguồn với Next.js. Tất c�
 dưới có tiền tố `/api/v1`. Không cần đăng nhập. Hợp đồng này quy định giao tiếp
 giữa giao diện và dịch vụ. [Mô hình và tập trạng thái](../data-model.md)
 
+## Chế độ Docker
+
+GET /api/v1/health trả status và mode khi kết nối được cơ sở dữ liệu, độc lập với danh mục.
+FREE là dữ liệu lịch sử tách khỏi REAL. is_current trong schema Free chỉ mùa mới hơn
+của cặp lịch sử. Khi chưa tải chi tiết, FREE trả kết quả với stale=true,
+danh sách diễn biến rỗng và thống kê null. DEMO, REAL và SIMULATION giữ quy tắc cũ.
+
 ## Quy ước
 
 - JSON UTF-8, tên trường camelCase, mã định danh là chuỗi. Thời điểm ISO 8601 UTC,
@@ -48,6 +55,11 @@ giữa giao diện và dịch vụ. [Mô hình và tập trạng thái](../data-
   relatedPlayer, revoked. Sắp theo hiệp, phút, bù giờ và thứ tự nguồn. Hai cầu
   thủ là Ref hoặc null. stats có home và away, mỗi bên có possessionPct, shots,
   shotsOnTarget, corners, yellowCards, redCards. Thiếu cả bên thì trả các giá trị null.
+- Khi tỷ số cuối được đính chính, lịch trả kết quả mới. Chi tiết trả 503 kèm
+  quyền thử lại cho đến khi có diễn biến và thống kê được xác nhận cho lần sửa đó.
+- Trong bảng xếp hạng, `team.active` cho biết đội còn tham dự mùa đang chọn.
+  Nếu có đội ngừng tham dự, trả `meta.stale=true`, giữ thứ hạng và thời điểm
+  xác nhận bảng đã công bố cho đến khi nhận được bảng hợp lệ mới.
 - Mỗi dòng bảng có rank, team, played, won, drawn, lost, goalsFor, goalsAgainst,
   goalDifference, points. Bỏ qua stageId khi chỉ có một lựa chọn, yêu cầu chọn
   khi có nhiều giai đoạn. Giai đoạn loại trực tiếp trả hasTable=false và rows rỗng.

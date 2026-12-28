@@ -15,6 +15,22 @@ class CoverageTest {
     private final JsonMapper json = new JsonMapper();
 
     private CoverageRunner.Report run(String failure) {
+        return runner(failure).check();
+    }
+
+    @Test void writesSuccessAndFailureReports(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        for (String reason:java.util.List.of("","blocked")) {
+            var runner=runner(reason);
+            org.springframework.test.util.ReflectionTestUtils.setField(runner,"reportDir",dir.toString());
+            if (reason.isEmpty()) runner.run(null);
+            else assertThrows(IllegalStateException.class,()->runner.run(null));
+            var result=json.readTree(dir.resolve("coverage-report.json").toFile());
+            assertEquals(reason.isEmpty(),result.path("passed").asBoolean());
+            assertEquals(10,result.path("rows").size());
+        }
+    }
+
+    private CoverageRunner runner(String failure) {
         var builder = RestClient.builder().baseUrl("https://provider.test");
         var server = MockRestServiceServer.bindTo(builder).build();
         var fixtures = json.readTree(getClass().getResourceAsStream("/provider/coverage.json"));
@@ -33,6 +49,9 @@ class CoverageTest {
                         .replace("\"goals\":", "\"score\":{\"fulltime\":{\"home\":1,\"away\":1},"
                             + (failure.equals("pen") ? "\"penalty\"" : "\"missing\"")
                             + ":{\"home\":3,\"away\":4}},\"goals\":");
+                    case "badTail" -> body.substring(0,body.length()-1)+","+body.substring(1)
+                        .replace("\"id\":10","\"id\":11").replace("09-10T","02-30T");
+                    case "duplicate" -> body.substring(0,body.length()-1)+","+body.substring(1);
                     case "empty" -> "[]";
                     case "scheduled" -> body.replace("\"FT\"", "\"NS\"");
                     case "date" -> body.replace("09-10T", "02-30T");
@@ -78,12 +97,15 @@ class CoverageTest {
                     ? "{\"access\":\"denied\"}" : "[]";
                 int total = key.equals("players") ? 4 : 1;
                 int page = key.equals("players") ? Integer.parseInt(query.split("page=")[1].split("&")[0]) : 1;
-                return withSuccess("{\"errors\":" + errors + ",\"paging\":{\"current\":" + page +
+                if (key.equals("fixtures") && failure.equals("pages")) total=2;
+                if (key.equals("fixtures") && failure.equals("cursor")) page=2;
+                String extra=key.equals("fixtures") && failure.equals("count") ? "\"results\":2," : "";
+                return withSuccess("{"+extra+"\"errors\":" + errors + ",\"paging\":{\"current\":" + page +
                     ",\"total\":" + total + "},\"response\":" + body + "}",
                     org.springframework.http.MediaType.APPLICATION_JSON).createResponse(request);
             });
         var client = new FootballClient(builder.build(), "test", failure.equals("quota") ? 1 : 200);
-        return new CoverageRunner(client, json).check();
+        return new CoverageRunner(client, json);
     }
 
     @Test
@@ -119,6 +141,9 @@ class CoverageTest {
 
     @ParameterizedTest
     @CsvSource({
+        "badTail,INVALID_FIXTURE_DATE",
+        "duplicate,DUPLICATE_FIXTURE", "pages,INCOMPLETE_FIXTURES", "cursor,INCOMPLETE_FIXTURES",
+        "count,INCOMPLETE_FIXTURES",
         "gap,NO_PREVIOUS_SEASON", "same,INVALID_TEAMS", "noTeam,INVALID_TEAMS",
         "empty,MISSING_SCHEDULE", "scheduled,MISSING_RESULT", "date,INVALID_FIXTURE_DATE", "undated,MISSING_FIXTURE_DATE",
         "unknownTeam,INVALID_EVENT_TEAM", "missingTeam,INVALID_EVENT_TEAM",
@@ -159,6 +184,19 @@ class CoverageTest {
             assertEquals(1,json.valueToTree(row.get("goals")).path("home").asInt());
             assertEquals(4,json.valueToTree(row.get("penalties")).path("away").asInt());
         }
+    }
+
+    @Test
+    void relegationSecondLegKeepsMatchGoals() {
+        var body=json.readTree("""
+            {"response":[{"fixture":{"id":92,"date":"2024-05-27T18:30:00Z","status":{"short":"PEN"}},
+             "league":{"id":78,"season":2023,"round":"Relegation Round"},
+             "teams":{"home":{"id":158},"away":{"id":176}},"goals":{"home":0,"away":3},
+             "score":{"fulltime":{"home":0,"away":3},"extratime":{"home":0,"away":0},
+             "penalty":{"home":5,"away":6}}}]}
+            """);
+        var result=vn.football.matches.FixtureImporter.validatedRows(body,78,2023).getFirst().score();
+        assertEquals(new vn.football.matches.FixtureImporter.Result(0,3,5,6),result);
     }
 
     @Test

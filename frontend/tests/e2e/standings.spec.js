@@ -103,3 +103,35 @@ test('same league on the same day keeps separate season links', async ({ page, r
       .toHaveAttribute('href', '/leagues/' + league.id + '?seasonId=' + season.id)
   }
 })
+
+test('retired team stays ranked without a broken link until replacement is confirmed', async ({ page }) => {
+  let state = 'changed'
+  await page.route('**/standings?*', async (route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    if (state !== 'recovered') {
+      body.data.rows[0].team = { id: '999999', name: 'Đội cũ', active: false }
+      body.meta.stale = true
+    }
+    await route.fulfill({ response, json: body })
+  })
+  await page.goto('/?date=2026-12-28')
+  await page.getByRole('link', { name: 'Giải mẫu Bắc' }).click()
+  const first = page.locator('tbody tr').first()
+  for (const value of ['changed', 'rejected']) {
+    state = value
+    if (value === 'rejected') await page.reload()
+    await expect(first).toContainText('Đội cũ')
+    await expect(first.locator('a')).toHaveCount(0)
+    await expect(first).toContainText('Không còn tham dự')
+    await expect(first.locator('td').first()).toHaveText('1')
+    await expect(first.locator('td').last()).toHaveText('10')
+    await expect(page.getByText(/Xác nhận lúc/)).toBeVisible()
+  }
+  const season = await page.getByLabel('Mùa giải').inputValue()
+  state = 'recovered'
+  await page.reload()
+  await first.getByRole('link', { name: 'Hà Nội' }).click()
+  await expect(page.getByRole('heading', { name: 'Hà Nội', exact: true })).toBeVisible()
+  expect(new URL(page.url()).searchParams.get('seasonId')).toBe(season)
+})

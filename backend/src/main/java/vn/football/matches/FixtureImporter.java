@@ -2,6 +2,8 @@ package vn.football.matches;
 
 import java.time.OffsetDateTime;
 import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -37,22 +39,76 @@ public class FixtureImporter {
             long run = publisher.begin("fixtures:" + season.id());
             try {
                 var response = client.get("fixtures", Map.of("league",season.league(),"season",season.year()));
-                var rows = response.path("response");
-                if (!rows.isArray() || rows.isEmpty() || response.at("/paging/total").asInt(1) != 1
-                        || response.path("results").asInt(rows.size()) != rows.size()) {
-                    throw new IllegalStateException("INCOMPLETE_FIXTURES");
-                }
-                var ids=new HashSet<Long>();
-                for (var row:rows) {
-                    if (!ids.add(row.at("/fixture/id").asLong())) throw new IllegalStateException("DUPLICATE_FIXTURE");
-                }
-                publisher.stage(run,1,1,rows.toString());
-                publisher.publish(run,null,pages -> rows.forEach(row -> save(season,row)));
+                var rows=validatedRows(response,season.league(),season.year());
+                publisher.stage(run,1,1,response.path("response").toString());
+                publisher.publishChecked(run,null,(pages,duplicate) -> {
+                    var active=publisher.activeTeamIds(season.id());
+                    for (var row:rows) {
+                        if (!active.contains(row.home()) || !active.contains(row.away()))
+                            throw new IllegalStateException("INACTIVE_TEAM");
+                    }
+                    Long playoff=null;
+                    if (rows.stream().anyMatch(FixtureRow::playoff)) {
+                        playoff=db.queryForObject("""
+                            insert into stage(season_id,name,has_table) values(?,'Relegation Round',false)
+                            on conflict(season_id,name,group_code) do update set has_table=false returning id
+                            """,Long.class,season.id());
+                    }
+                    if (!duplicate || playoff!=null) for (var row:rows)
+                        save(season,row,row.playoff()?playoff:season.stage());
+                });
             } catch (RuntimeException e) {
                 publisher.fail(run);
                 throw e;
             }
         });
+    }
+
+    public record FixtureRow(long id,long home,long away,String code,String round,OffsetDateTime date,Result score) {
+        boolean playoff() { return round!=null && round.startsWith("Relegation Round"); }
+    }
+
+    public static List<FixtureRow> validatedRows(JsonNode body,int league,int year) {
+        var rows=body.path("response");
+        var paging=body.path("paging");
+        if (!rows.isArray() || (body.has("paging") && (!singlePage(paging.path("current"))
+                || !singlePage(paging.path("total")))) || (body.has("results")
+                && (!body.path("results").isIntegralNumber() || body.path("results").asLong()!=rows.size()))) {
+            throw new IllegalStateException("INCOMPLETE_FIXTURES");
+        }
+        if (rows.isEmpty()) throw new IllegalStateException("MISSING_SCHEDULE");
+        var ids=new HashSet<Long>();
+        var parsed=new ArrayList<FixtureRow>();
+        for (var row:rows) {
+            var id=row.at("/fixture/id");
+            if (!id.isIntegralNumber() || !id.canConvertToLong() || id.asLong()<=0)
+                throw new IllegalStateException("INVALID_FIXTURE_ID");
+            if (!ids.add(id.asLong())) throw new IllegalStateException("DUPLICATE_FIXTURE");
+            if (identifier(row.at("/league/id"))!=league || identifier(row.at("/league/season"))!=year)
+                throw new IllegalStateException("WRONG_FIXTURE");
+            long home=identifier(row.at("/teams/home/id")), away=identifier(row.at("/teams/away/id"));
+            if (home<=0 || away<=0 || home==away) throw new IllegalStateException("INVALID_TEAMS");
+            var date=row.at("/fixture/date");
+            if (!date.isString() || date.asString().isBlank()) throw new IllegalStateException("MISSING_FIXTURE_DATE");
+            OffsetDateTime kickoff;
+            try {
+                kickoff=OffsetDateTime.parse(date.asString());
+            } catch (java.time.format.DateTimeParseException invalid) {
+                throw new IllegalStateException("INVALID_FIXTURE_DATE",invalid);
+            }
+            String code=row.at("/fixture/status/short").asString("");
+            parsed.add(new FixtureRow(id.asLong(),home,away,code,row.at("/league/round").asString(null),
+                kickoff,result(row,code)));
+        }
+        return parsed;
+    }
+
+    private static long identifier(JsonNode node) {
+        return node.isIntegralNumber() && node.canConvertToLong() ? node.asLong() : -1;
+    }
+
+    private static boolean singlePage(JsonNode value) {
+        return value.isIntegralNumber() && value.asLong()==1;
     }
 
     static String status(String code) {
@@ -80,29 +136,30 @@ public class FixtureImporter {
 
     public record Result(Integer home,Integer away,Integer homePen,Integer awayPen) {}
 
-    public static Result result(JsonNode row) {
-        String code=row.at("/fixture/status/short").asString("");
+    private static Result result(JsonNode row,String code) {
         var score=row.path("goals");
         var extra=row.at("/score/extratime");
-        if (code.equals("PEN")) score=extra.hasNonNull("home") ? extra : row.at("/score/fulltime");
+        // A two-leg tie can be level on aggregate even when this match is not.
+        boolean aggregate=code.equals("PEN") && row.at("/league/round").asString("").startsWith("Relegation Round");
+        if (code.equals("PEN") && !aggregate) score=extra.hasNonNull("home") ? extra : row.at("/score/fulltime");
         var penalties=code.equals("P") || code.equals("PEN") ? row.at("/score/penalty") : null;
         Integer home=goals(score,"home"), away=goals(score,"away");
         Integer ph=penalties==null?null:goals(penalties,"home");
         Integer pa=penalties==null?null:goals(penalties,"away");
+        if (code.equals("FT") || code.equals("AET")) {
+            if (home==null) throw new IllegalStateException("MISSING_HOME_GOALS");
+            if (away==null) throw new IllegalStateException("MISSING_AWAY_GOALS");
+        }
         if ("FINISHED".equals(status(code)) && (home==null || away==null ||
-                (code.equals("PEN") && (!home.equals(away) || ph==null || pa==null || ph.equals(pa))))) {
+                (code.equals("PEN") && ((!aggregate && !home.equals(away)) || ph==null || pa==null || ph.equals(pa))))) {
             throw new IllegalStateException("INVALID_FINAL_SCORE");
         }
         return new Result(home,away,ph,pa);
     }
 
-    void save(Season season, JsonNode row) {
-        long id = row.at("/fixture/id").asLong();
-        if (id<=0 || row.at("/league/id").asInt()!=season.league()
-                || row.at("/league/season").asInt()!=season.year()) throw new IllegalStateException("WRONG_FIXTURE");
-        String code = row.at("/fixture/status/short").asString("");
-        var date = OffsetDateTime.parse(row.at("/fixture/date").asString());
-        var result=result(row);
+    private void save(Season season, FixtureRow row,long stage) {
+        var date=row.date();
+        var result=row.score();
         int changed = db.update("""
             insert into fixture(provider,external_id,season_id,stage_id,round,home_id,away_id,kickoff_at,
                 scheduled_date,schedule_zone,status,home_goals,away_goals,home_pen,away_pen)
@@ -113,10 +170,10 @@ public class FixtureImporter {
                 scheduled_date=excluded.scheduled_date,schedule_zone=excluded.schedule_zone,status=excluded.status,
                 home_goals=excluded.home_goals,away_goals=excluded.away_goals,
                 home_pen=excluded.home_pen,away_pen=excluded.away_pen
-            """, ImportPublisher.PROVIDER,id,season.id(),season.stage(),row.at("/league/round").asString(null),
-            code.equals("TBD") ? null : date,date.toLocalDate(),date.getOffset().toString(),status(code),
+            """, ImportPublisher.PROVIDER,row.id(),season.id(),stage,row.round(),
+            row.code().equals("TBD") ? null : date,date.toLocalDate(),date.getOffset().toString(),status(row.code()),
             result.home(),result.away(),result.homePen(),result.awayPen(),
-            ImportPublisher.PROVIDER,row.at("/teams/home/id").asLong(),row.at("/teams/away/id").asLong());
+            ImportPublisher.PROVIDER,row.home(),row.away());
         if (changed!=1) throw new IllegalStateException("UNKNOWN_TEAM");
     }
 }

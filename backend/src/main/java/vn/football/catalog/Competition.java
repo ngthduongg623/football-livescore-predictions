@@ -26,6 +26,13 @@ public record Competition(int id, String name, String country) {
                 && country.equals(row.at("/country/name").asString()))
             .findFirst().orElseThrow(() -> new IllegalStateException("LEAGUE_MISMATCH"));
         var seasons = league.path("seasons").valueStream().toList();
+        if (client.archive()) {
+            return List.of(2024,2023).stream().map(year->{
+                var s=parse(seasons.stream().filter(x->x.path("year").asInt()==year)
+                    .findFirst().orElseThrow(()->new IllegalStateException("NO_ARCHIVE_SEASON")));
+                return new Season(year,s.start(),s.end(),year==2024,s.coverage());
+            }).toList();
+        }
         var current = seasons.stream().filter(row -> row.path("current").asBoolean()).toList();
         if (current.size() != 1) throw new IllegalStateException("NO_CURRENT_SEASON");
         var latest = parse(current.getFirst());

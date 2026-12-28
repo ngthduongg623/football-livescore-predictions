@@ -29,9 +29,10 @@ public class PlayerImporter {
             join season c on c.league_id=l.id and c.is_current
             join season s on s.league_id=l.id and s.start_year=c.start_year-?
             where l.provider=?
-            -- Rotate by attempts, including rejected imports, across batch restarts.
+            -- A partial quota stop keeps its place. Local data errors rotate to the back.
             order by (select max(r.id) from import_run r
-                where r.provider=l.provider and r.scope='players:'||s.id) nulls first,l.id
+                where r.provider=l.provider and r.scope='players:'||s.id
+                  and r.error_code is distinct from 'QUOTA') nulls first,l.id
             """,(rs,n)->new Season(rs.getLong(1),rs.getInt(2),rs.getInt(3)),current?0:1,ImportPublisher.PROVIDER);
         FootballClient.syncIndependent(client,seasons,this::refresh);
     }
@@ -43,12 +44,19 @@ public class PlayerImporter {
                 var rows=validatedPage(body);
                 publisher.stage(run,body.at("/paging/current").asInt(),body.at("/paging/total").asInt(),rows.toString());
             });
-            publisher.publish(run,null,pages->{
-                db.update("delete from player_season_team where season_id=?",s.id);
-                for (var page:pages) for (var row:json.readTree(page)) save(s,row);
+            publisher.publishChecked(run,null,(pages,duplicate)->{
+                var active=publisher.activeTeamIds(s.id);
+                if (!duplicate) db.update("delete from player_season_team where season_id=?",s.id);
+                for (var page:pages) for (var row:json.readTree(page)) {
+                    for (var line:row.path("statistics")) {
+                        if (inSeason(s,line) && !active.contains(line.at("/team/id").asLong()))
+                            throw new IllegalStateException("INACTIVE_TEAM");
+                    }
+                    if (!duplicate) save(s,row);
+                }
             });
         } catch (RuntimeException failure) {
-            publisher.fail(run);
+            publisher.fail(run,failure);
             throw failure;
         }
     }
@@ -72,6 +80,10 @@ public class PlayerImporter {
         return value.asInt();
     }
 
+    private static boolean inSeason(Season s,JsonNode line) {
+        return line.at("/league/id").asInt()==s.league && line.at("/league/season").asInt()==s.year;
+    }
+
     private void save(Season s,JsonNode row) {
         var player=row.path("player");
         long id=db.queryForObject("""
@@ -80,7 +92,7 @@ public class PlayerImporter {
             """,Long.class,ImportPublisher.PROVIDER,player.path("id").asLong(),player.path("name").asString());
         boolean found=false;
         for (var line:row.path("statistics")) {
-            if (line.at("/league/id").asInt()!=s.league || line.at("/league/season").asInt()!=s.year) continue;
+            if (!inSeason(s,line)) continue;
             var position=line.at("/games/position");
             int count=db.update("""
                 insert into player_season_team(player_id,season_id,team_id,position,appearances,goals,assists)

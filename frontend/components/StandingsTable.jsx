@@ -17,6 +17,8 @@ const columns = [
 ]
 
 export function stageLabel(stage) {
+  if (stage.name === 'Relegation Round') return 'Vòng trụ hạng'
+  if (stage.name === 'Regular Season') return 'Mùa chính'
   return ['ALL', 'KO'].includes(stage.groupCode) ? stage.name : 'Bảng ' + stage.groupCode
 }
 
@@ -47,7 +49,7 @@ export default function StandingsTable({ league, season, stage, data, meta }) {
       <h2>{title}</h2>
       {meta.stale && <p role="status">Dữ liệu có thể đã cũ. Đang hiển thị bảng đã xác nhận gần nhất.</p>}
       {!data.hasTable ? (
-        <p role="status">Giai đoạn loại trực tiếp không có bảng xếp hạng.</p>
+        <p role="status">{stageLabel(stage)} không có bảng xếp hạng.</p>
       ) : (
         <>
           <div className="rank-scroll" role="region" aria-label="Bảng xếp hạng" tabIndex={0}>
@@ -70,15 +72,19 @@ export default function StandingsTable({ league, season, stage, data, meta }) {
                       <span>{row.rank}</span>
                     </td>
                     <th scope="row">
-                      <Link
-                        id={'rank-' + row.team.id}
-                        href={
-                          '/teams/' + row.team.id + '?seasonId=' + season.id + '&stageId=' + stage.id
-                        }
-                        onClick={() => rememberTeam(row.team.id)}
-                      >
-                        {row.team.name}
-                      </Link>
+                      {row.team.active === false ? (
+                        <span>{row.team.name} · Không còn tham dự</span>
+                      ) : (
+                        <Link
+                          id={'rank-' + row.team.id}
+                          href={
+                            '/teams/' + row.team.id + '?seasonId=' + season.id + '&stageId=' + stage.id
+                          }
+                          onClick={() => rememberTeam(row.team.id)}
+                        >
+                          {row.team.name}
+                        </Link>
+                      )}
                     </th>
                     {columns.map(([key]) => (
                       <td key={key}>

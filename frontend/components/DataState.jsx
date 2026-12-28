@@ -28,6 +28,9 @@ export default function DataState({ loading, error, meta, empty, onRetry, childr
       {error && (
         <div role="alert">
           <p>{error.message}</p>
+          {error.code === 'DATA_UNAVAILABLE' && (
+            <p>Chưa có bản dữ liệu đã xác nhận. Hãy kiểm tra quyền truy cập mùa và trạng thái đồng bộ.</p>
+          )}
           {error.supportedRanges?.map((range) => (
             <p key={range.from}>
               {range.from} – {range.to}

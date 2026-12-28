@@ -1,6 +1,7 @@
 'use client'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
+import { useEffect, useState } from 'react'
 
 export function Ball() {
   return (
@@ -16,6 +17,10 @@ export function Ball() {
 
 export default function Shell({ sim = false, back = '/', zone, children }) {
   const path = usePathname()
+  const [mode, setMode] = useState('')
+  useEffect(() => {
+    if (!sim) fetch('/api/v1/health').then(r => r.json()).then(x => setMode(x.mode)).catch(() => {})
+  }, [sim])
   return (
     <>
       <a
@@ -68,6 +73,14 @@ export default function Shell({ sim = false, back = '/', zone, children }) {
         </div>
       </header>
       <main className="wrap" id="main" tabIndex={-1}>
+        {!sim && mode === 'FREE' && (
+          <aside className="panel" style={{ padding: '1rem' }}>
+            <strong>Dữ liệu thật · Free · 2023/24 và 2024/25</strong>
+            <p>Lịch sử giải đấu. Chỉ một số trận có diễn biến và thống kê. Chưa có đội hình đầy đủ.</p>
+            <a href="/?date=2023-08-12">Mùa 2023/24</a> · <a href="/?date=2024-08-17">Mùa 2024/25</a>
+          </aside>
+        )}
+        {!sim && mode === 'REAL' && <strong>Dữ liệu thật</strong>}
         {children}
       </main>
     </>

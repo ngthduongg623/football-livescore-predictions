@@ -1,4 +1,6 @@
 .git
+.football-free
+report/
 .dockerignore
 Dockerfile*
 .env*

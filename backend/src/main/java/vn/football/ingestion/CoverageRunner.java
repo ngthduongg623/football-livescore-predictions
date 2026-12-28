@@ -3,7 +3,6 @@ package vn.football.ingestion;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
-import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import org.springframework.boot.ApplicationArguments;
@@ -20,6 +19,8 @@ import vn.football.standings.StandingsImporter;
 @Component
 @Profile("coverage & !demo")
 public class CoverageRunner implements ApplicationRunner {
+    @org.springframework.beans.factory.annotation.Value("${football.report-dir:target}")
+    private String reportDir="target";
     private final FootballClient client;
     private final JsonMapper json;
 
@@ -33,7 +34,7 @@ public class CoverageRunner implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) throws Exception {
         Report report = check();
-        var file = Path.of("target", "coverage-report.json");
+        var file = Path.of(reportDir,client.archive()?"free-coverage.json":"coverage-report.json");
         Files.createDirectories(file.getParent());
         json.writerWithDefaultPrettyPrinter().writeValue(file.toFile(), report);
         if (!report.passed()) {
@@ -66,7 +67,7 @@ public class CoverageRunner implements ApplicationRunner {
                 rows.add(row);
                 row.put("league", competition.name());
                 row.put("leagueId", competition.id());
-                row.put("period", index == 0 ? "current" : "previous");
+                row.put("period", client.archive() ? "archive" : index == 0 ? "current" : "previous");
                 row.put("checkedAt", Instant.now().toString());
                 if (problem != null) {
                     row.put("error", problem);
@@ -82,7 +83,7 @@ public class CoverageRunner implements ApplicationRunner {
                 }
             }
         }
-        return new Report(rows.size() == 10 && rows.stream().noneMatch(r -> r.containsKey("error")), rows);
+        return new Report(!client.archive() && rows.size() == 10 && rows.stream().noneMatch(r -> r.containsKey("error")), rows);
     }
 
     private String reason(RuntimeException e) {
@@ -104,7 +105,8 @@ public class CoverageRunner implements ApplicationRunner {
         var leader=standings.valueStream().filter(r -> r.path("rank").asInt()==1)
             .findFirst().orElseThrow(() -> new IllegalStateException("MISSING_STANDINGS"));
         row.put("standingsAt", leader.get("update"));
-        inspectFixtures(client.get("fixtures", params).path("response"), league, year, row);
+        var fixtures=FixtureImporter.validatedRows(client.get("fixtures",params),league,year);
+        inspectFixtures(fixtures,row);
         if (row.containsKey("error")) return;
         var first = playerPage(league, year, 1);
         int total = first.at("/paging/total").asInt();
@@ -131,46 +133,16 @@ public class CoverageRunner implements ApplicationRunner {
         return value.isIntegralNumber() && value.canConvertToInt() ? value.asInt() : -1;
     }
 
-    private void inspectFixtures(JsonNode fixtures, int league, int year, Map<String,Object> row) {
+    private void inspectFixtures(List<FixtureImporter.FixtureRow> fixtures, Map<String,Object> row) {
         Set<String> issues = new LinkedHashSet<>();
-        boolean scheduled = false;
         for (var match : fixtures) {
-            if (!matches(match.path("league"), league, year)) continue;
-            scheduled = true;
-            if (!Set.of("FT","AET","PEN").contains(match.at("/fixture/status/short").asString(""))) continue;
-            int id = count(match.at("/fixture/id"));
-            int homeId = count(match.at("/teams/home/id"));
-            int awayId = count(match.at("/teams/away/id"));
+            if (!Set.of("FT","AET","PEN").contains(match.code())) continue;
+            int id=Math.toIntExact(match.id());
+            int homeId=Math.toIntExact(match.home());
+            int awayId=Math.toIntExact(match.away());
             Set<String> invalid = new LinkedHashSet<>();
-            if (id <= 0) invalid.add("INVALID_FIXTURE_ID");
-            if (homeId <= 0 || awayId <= 0 || homeId == awayId) invalid.add("INVALID_TEAMS");
-            var date = match.at("/fixture/date");
-            Instant kickoff = null;
-            if (!date.isString() || date.asString().isBlank()) {
-                invalid.add("MISSING_FIXTURE_DATE");
-            } else {
-                try {
-                    kickoff = OffsetDateTime.parse(date.asString()).toInstant();
-                } catch (DateTimeParseException e) {
-                    invalid.add("INVALID_FIXTURE_DATE");
-                }
-            }
-            if (!"PEN".equals(match.at("/fixture/status/short").asString())) {
-                if (count(match.at("/goals/home")) < 0) invalid.add("MISSING_HOME_GOALS");
-                if (count(match.at("/goals/away")) < 0) invalid.add("MISSING_AWAY_GOALS");
-            }
-            FixtureImporter.Result score;
-            try {
-                score=FixtureImporter.result(match);
-            } catch (IllegalStateException invalidScore) {
-                issues.addAll(invalid);
-                issues.add(invalidScore.getMessage());
-                continue;
-            }
-            if (!invalid.isEmpty()) {
-                issues.addAll(invalid);
-                continue;
-            }
+            var score=match.score();
+            if (client.archive() && !client.hasDetails(id)) continue;
             var events = client.get("fixtures/events", Map.of("fixture", id)).path("response");
             if (!events.isArray() || events.isEmpty()) invalid.add("MISSING_EVENTS");
             for (var event : events) {
@@ -192,7 +164,7 @@ public class CoverageRunner implements ApplicationRunner {
                 continue;
             }
             row.put("fixtureId", id);
-            row.put("fixtureDate", kickoff.toString());
+            row.put("fixtureDate", match.date().toInstant().toString());
             row.put("homeId", homeId);
             row.put("awayId", awayId);
             row.put("goals",Map.of("home",score.home(),"away",score.away()));
@@ -202,7 +174,7 @@ public class CoverageRunner implements ApplicationRunner {
             row.put("away", away);
             return;
         }
-        if (issues.isEmpty()) issues.add(scheduled ? "MISSING_RESULT" : "MISSING_SCHEDULE");
+        if (issues.isEmpty()) issues.add("MISSING_RESULT");
         reportIssues(row, issues);
     }
 

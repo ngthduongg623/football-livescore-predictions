@@ -65,9 +65,16 @@ export default function Schedule() {
   const [retry, setRetry] = useState(0)
   useEffect(() => {
     const read = () => setFilters(readFilters())
-    read()
+    let active = true
+    if (new URLSearchParams(location.search).has('date')) read()
+    else fetch('/api/v1/health').then(r => r.json()).then(({ mode }) => {
+      if (active) setFilters(mode === 'FREE' ? { ...readFilters(), date: '2024-08-17' } : readFilters())
+    }).catch(() => { if (active) read() })
     window.addEventListener('popstate', read)
-    return () => window.removeEventListener('popstate', read)
+    return () => {
+      active = false
+      window.removeEventListener('popstate', read)
+    }
   }, [])
   useEffect(() => {
     if (!filters) return
@@ -153,6 +160,9 @@ export default function Schedule() {
           return Array.from(groups, ([seasonId, group]) => {
             const anchor = 'league-' + league.id + '-' + seasonId
             const season = league.seasons?.find((s) => s.id === seasonId)
+            const playoff = season?.stages.find((stage) =>
+              stage.name === 'Relegation Round' && group.every((m) => m.stageId === stage.id),
+            )
             return (
               <section className="panel" key={anchor}>
                 <h2>
@@ -161,11 +171,11 @@ export default function Schedule() {
                   </span>
                   <Link
                     id={anchor}
-                    href={'/leagues/' + league.id + '?seasonId=' + seasonId}
+                    href={'/leagues/' + league.id + '?seasonId=' + seasonId + (playoff ? '&stageId=' + playoff.id : '')}
                     title="Xem bảng xếp hạng"
                     onClick={() => rememberPosition({}, anchor)}
                   >
-                    {league.name}
+                    {league.name}{playoff && ' · Vòng trụ hạng'}
                     {groups.size > 1 && ' · ' + (season?.label ?? seasonId)}{' '}
                     <span aria-hidden="true">›</span>
                   </Link>

@@ -356,3 +356,39 @@ Maven verify đạt 45/45 kiểm thử đơn vị và 10/10 tích hợp trên Po
 Next.js dựng thành công, Vitest đạt 11/11 và Playwright Chromium đạt 31/31.
 Các ca nguồn dùng phản hồi cố định. T120 và T121 vẫn chờ đối chiếu nguồn thật
 và kết quả đo của 10 người theo [biên bản nghiệm thu](acceptance.md).
+
+## Phase 15: Convergence
+
+- [X] T122 F55 · CRITICAL — Kiểm tra participation.active theo đúng mùa trong giao dịch công bố của FixtureImporter.java và PlayerImporter.java, kể cả khi ImportPublisher nhận lại cùng nội dung. Sau khi danh mục đổi A–B thành A–C, dùng ScheduleIT và ImportIT thử dữ liệu mới và bản lặp có B. Không xác nhận mới dữ liệu sai phạm vi, giữ bản lịch sử và mốc xác nhận cũ, cảnh báo khi lỗi rồi phục hồi với A–C per Constitution I, T024, T055, T112, FR-001, FR-012 (contradicts)
+- [X] T123 F56 · HIGH — Xử lý bảng đã công bố còn chứa đội ngừng tham dự trong StandingsRepository.java và frontend/components/StandingsTable.jsx. Giữ thứ hạng và mốc xác nhận, báo rõ tình trạng khi danh mục đã thay đổi, tránh dẫn đến hồ sơ trả 400. Trong StandingsIT và Playwright kiểm tra ngay sau đổi A–B thành A–C, khi nhận lại A–B và khi có bảng A–C. Mở hồ sơ C đúng mùa qua liên kết thực tế per T114, FR-008, FR-010, US3/AC3 (partial)
+- [X] T124 F57 · HIGH — Dùng chung kiểm tra cấu trúc, phân trang, số dòng và định danh toàn bộ phản hồi fixtures giữa CoverageRunner.java và FixtureImporter.java trước khi chọn trận mẫu. Bổ sung CoverageTest với dòng đầu đủ dữ liệu, dòng cuối trùng fixture.id, thiếu trang hoặc sai results. Báo lỗi đúng cặp giải và mùa, giữ khả năng chọn trận khác khi chỉ thiếu thống kê tùy trận per T016, T115, T116, plan luồng xử lý 3 (partial)
+- [X] T125 F58 · HIGH — Phân biệt lần nhập cầu thủ bị ngắt vì hết lượt với lỗi dữ liệu cục bộ trong PlayerImporter.java, ImportPublisher.java và SyncScheduler.java. Bảo đảm phạm vi bị ngắt có cơ hội chạy đủ ở đợt sau. Trong ImportIT khởi động lại nhiều đợt với 5 giải, 2 trang mỗi giải và 9 lượt mỗi đợt. Xác nhận cả 5 giải cuối cùng được công bố, không vượt hạn mức, không công bố trang lẻ và giữ ca lỗi trang cuối của T117 per T055, T109, T117, plan luồng xử lý 2 (partial)
+- [X] T126 F59 · HIGH — Xử lý đính chính tỷ số khi trận vẫn FINISHED và hai đội không đổi trong FixtureImporter.java, MatchDetailImporter.java và MatchDetailRepository.java. Ngăn diễn biến cũ được trình bày như đã xác nhận theo tỷ số mới, ưu tiên đồng bộ lại chi tiết và kiểm tra cả lần tải đang chạy. Trong MatchDetailIT thử đổi 1–0 thành 0–0, tải chi tiết lỗi rồi phục hồi với bàn bị hủy, đối chiếu lịch và chi tiết per T038, T039, T104, FR-006, US2/AC1 (partial)
+
+**Kiểm chứng T122–T126 ngày 28/12/2026** — Các ca hồi quy đã tái hiện lỗi trên mã cũ.
+Maven verify đạt 50/50 kiểm thử đơn vị và 10/10 tích hợp với PostgreSQL 19.0.
+Migration V9 chạy từ trống và nâng cấp football_demo từ V8. Next.js dựng thành công,
+Vitest đạt 11/11 và Playwright Chromium đạt 32/32. Tổng cộng 103/103.
+Các ca đổi đội, hạn mức và đính chính dùng phản hồi cố định. Sau đính chính,
+chi tiết trả 503 cho đến khi xác nhận lại dữ liệu phù hợp. T120 và T121 vẫn mở.
+
+## Phase 16: Convergence
+
+Đối chiếu Docker và API-Football Free ngày 28/12/2026. Mùa lịch sử dùng cho tra cứu riêng. T120 và T121 vẫn mở theo phạm vi nghiệm thu hiện hành.
+
+- [X] T127 F60 · CRITICAL — Phân biệt Regular Season và Relegation Round trong CatalogImporter.java, FixtureImporter.java và StandingsImporter.java. Với Bundesliga và Ligue 1 năm bắt đầu 2024, API trả 308 trận, 19 đội trong mùa và 18 dòng bảng chính. Kiểm tra thành viên theo giai đoạn, giữ đội đá vòng trụ hạng trong lịch, không ép đội đó vào bảng chính. Thử bảng đủ 18, thiếu một đội chính, đổi đội, lọc giai đoạn và giữ các bảo vệ T114, T122–T123 per Constitution I, FR-001, FR-008, T024, T046 (contradicts)
+- [X] T128 F61 · HIGH — Bổ sung cấu hình Compose riêng để chạy dịch vụ dữ liệu thật và kiểm tra nguồn với PostgreSQL football. Giữ demo mặc định trên football_demo và chỉ truyền API_FOOTBALL_KEY cho tiến trình backend cần dùng. Cập nhật quickstart.md, kiểm tra chuyển chế độ không mất volume, migration từ V8 lên V9, truy vấn qua Next.js và nhãn REAL, DEMO, SIMULATION per yêu cầu Docker, T003–T005, plan luồng 1–3 (partial)
+- [X] T129 F62 · HIGH — Cho phép CoverageRunner ghi báo cáo ra thư mục cấu hình được và gắn thư mục có quyền ghi cho UID 10001 trong Docker. Chạy coverage một lần, kiểm tra đọc được báo cáo từ máy chủ cả khi thành công lẫn PLAN_RESTRICTION, giữ mã thoát đúng và không xuất khóa per T016, T062, T128 (partial)
+- [X] T130 F63 · HIGH — Thêm lựa chọn dữ liệu lịch sử Free riêng cho Competition.java, CatalogImporter.java, CoverageRunner.java và lịch. Kiểm tra quyền trước khi chọn hai mùa hỗ trợ, thử 2023/24 và 2024/25 của cả năm giải. Cho mở ngày có trận, ghi rõ mùa lịch sử, tách phạm vi khỏi mùa hiện tại và không dùng lịch sử để đánh dấu đạt T120. Kiểm tra chuyển lại phạm vi chuẩn per yêu cầu Free, FR-001, T017, T029, T120 (partial)
+- [X] T131 F64 · HIGH — Báo riêng quyền lịch, bảng, chi tiết và cầu thủ trong chế độ Free. Thử Premier League 2024/25 với trang 1 có 20 cầu thủ và trang 57 bị chặn. Cho nhập các phạm vi đã xác minh độc lập theo ngân sách ngày, giữ bản cầu thủ đầy đủ cũ hoặc báo thiếu, không công bố đội hình dở dang. Kiểm thử hết lượt, khởi động lại và xác nhận quy trình nghiệm thu chuẩn vẫn yêu cầu đủ trang per yêu cầu Free, T055, T118, T120, T125 (partial)
+- [X] T132 F65 · HIGH — Tách kiểm tra sức khỏe dịch vụ trong compose.yaml khỏi dữ liệu /api/v1/leagues. Kiểm tra kết nối Next.js tới backend khi chưa có publication, giữ 503 cho tuyến nghiệp vụ chưa sẵn sàng, hiển thị lý do và thao tác thử lại. Kiểm thử Docker từ cơ sở dữ liệu trống, thiếu quyền mùa và sau khi nhập thành công per yêu cầu Docker, T004, T014, T029, T128 (partial)
+
+**Kiểm chứng Phase 16 ngày 29/12/2026** — Maven verify 52 đơn vị và 10 tích hợp,
+Vitest 11, Playwright Docker demo 32 và bộ tải Free 2, tổng 107/107. Chromium
+kiểm tra thêm nút thử lại của Real khi chưa có danh mục và giao diện Free gồm
+hai mùa, bảng chính, vòng trụ hạng, chi tiết trận và hồ sơ đội.
+Docker Free có 3.512 trận, 10 bảng chính, 10 trận có 164 sự kiện và 20 dòng
+thống kê đội. Premier League 2024/25 bị chặn trang cầu thủ 57/57. Kiểm tra
+Real giới hạn 3 lượt để thử đường lỗi PLAN_RESTRICTION và QUOTA. Báo cáo
+đạt được thử bằng nguồn cố định. T120 và T121 chưa nghiệm thu.
+Xem [hướng dẫn Docker](quickstart.md).

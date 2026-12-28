@@ -1,0 +1,15 @@
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: real
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/football
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/
+      FOOTBALL_REPORT_DIR: /reports
+      FOOTBALL_INGESTION_ENABLED: ${REAL_SYNC_ENABLED:-false}
+      FOOTBALL_BATCH: "true"
+    secrets: [API_FOOTBALL_KEY]
+    volumes:
+      - ./backend/target/reports:/reports
+secrets:
+  API_FOOTBALL_KEY:
+    environment: API_FOOTBALL_KEY

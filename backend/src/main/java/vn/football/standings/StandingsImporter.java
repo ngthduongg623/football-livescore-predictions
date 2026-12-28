@@ -88,8 +88,13 @@ public class StandingsImporter {
         Map<Long,Long> teams=new HashMap<>();
         db.query("""
             select t.external_id,t.id from participation p join team t on p.team_id=t.id
-            where p.season_id=? and p.active and t.provider=? for share of p
-            """,rs->{ teams.put(rs.getLong(1),rs.getLong(2)); },stage.season(),ImportPublisher.PROVIDER);
+            where p.season_id=? and p.active and t.provider=?
+              and (not exists(select from fixture f join stage g on g.id=f.stage_id
+                     where f.season_id=p.season_id and g.name='Relegation Round'
+                       and t.id in (f.home_id,f.away_id))
+                   or exists(select from fixture f where f.stage_id=? and t.id in (f.home_id,f.away_id)))
+            for share of p
+            """,rs->{ teams.put(rs.getLong(1),rs.getLong(2)); },stage.season(),ImportPublisher.PROVIDER,stage.id());
         if (teams.size()!=rows.size()) throw new IllegalStateException("INCOMPLETE_STANDINGS");
         var participants=new HashSet<>(teams.keySet());
         for (var row:rows) {

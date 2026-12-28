@@ -1,3 +1,4 @@
+.football-free/
 .env*
 !.env.example
 *.log

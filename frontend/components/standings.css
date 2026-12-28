@@ -1,0 +1,99 @@
+.rank-filters {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 24px 0;
+}
+.rank-filters label {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  min-width: 130px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.rank-filters select {
+  min-width: 0;
+  width: 100%;
+  color: white;
+  font-size: 15px;
+}
+.ranking h2 {
+  border-bottom: 1px solid var(--line);
+}
+.rank-scroll {
+  overflow: auto;
+}
+.ranking table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+.ranking th,
+.ranking td {
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ranking thead th {
+  color: var(--dim);
+  font-size: 13px;
+}
+.ranking th:nth-child(2) {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  min-width: 140px;
+}
+.ranking tbody tr:first-child td:first-child span {
+  background: var(--lime);
+  color: var(--bg);
+}
+.ranking td:first-child span {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  background: var(--line);
+  font-weight: bold;
+}
+.ranking td:last-child {
+  color: var(--lime);
+  font-size: 18px;
+  font-weight: bold;
+  background: #baff5908;
+}
+.rank-times,
+.rank-key {
+  display: flex;
+  gap: 8px 28px;
+  flex-wrap: wrap;
+  padding: 16px 24px;
+  color: var(--dim);
+  font-size: 13px;
+  margin: 0;
+}
+.rank-times time {
+  color: white;
+}
+.rank-key {
+  padding-top: 0;
+}
+@media (max-width: 620px) {
+  .rank-filters label:first-child {
+    flex-basis: 100%;
+  }
+  .ranking th,
+  .ranking td {
+    padding: 12px 8px;
+  }
+  .ranking th:nth-child(2) {
+    min-width: 104px;
+  }
+  .rank-times,
+  .rank-key {
+    padding-inline: 14px;
+  }
+}

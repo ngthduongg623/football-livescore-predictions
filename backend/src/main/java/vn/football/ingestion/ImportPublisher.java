@@ -52,6 +52,14 @@ public class ImportPublisher {
     }
 
     public void publish(long run, Instant sourceUpdated, Consumer<List<String>> apply) {
+        publishChecked(run,sourceUpdated,(pages,duplicate) -> {
+            if (!duplicate) apply.accept(pages);
+        });
+    }
+
+    // Check dependencies inside the publication transaction even when the payload is unchanged.
+    public void publishChecked(long run, Instant sourceUpdated,
+                               java.util.function.BiConsumer<List<String>,Boolean> checkAndApply) {
         transaction.executeWithoutResult(status -> {
             var scope = db.queryForList("""
                 select scope from import_run where id=? and status='RUNNING' and lease_until>clock_timestamp()
@@ -71,7 +79,7 @@ public class ImportPublisher {
                 }
                 duplicate = pages.equals(pages((Long) last.get("import_id")));
             }
-            if (!duplicate) apply.accept(pages);
+            checkAndApply.accept(pages,duplicate);
             int updated = db.update("""
                 update import_run set status='SUCCEEDED', completed_at=clock_timestamp()
                 where id=? and lease_until>clock_timestamp()

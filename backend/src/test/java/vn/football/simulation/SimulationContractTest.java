@@ -44,4 +44,15 @@ class SimulationContractTest {
         snapshot("goal-review","1","bad",0).andExpect(status().isBadRequest());
         for (int sec : new int[]{-1,201}) snapshot("goal-review","1",RUN,sec).andExpect(status().isBadRequest());
     }
+
+    @Test void statisticsFollowTheConfirmedFrame() throws Exception {
+        snapshot("goal-review","1",RUN,70)
+            .andExpect(jsonPath("$.data[0].stats.home.shots").value(2))
+            .andExpect(jsonPath("$.data[0].stats.home.shotsOnTarget").value(1))
+            .andExpect(jsonPath("$.data[0].stats.away.shotsOnTarget").value(0))
+            .andExpect(jsonPath("$.data[0].stats.home.possessionPct").value(nullValue()));
+        snapshot("goal-review","1",RUN,200)
+            .andExpect(jsonPath("$.data[0].stats.home.shotsOnTarget").value(6))
+            .andExpect(jsonPath("$.data[0].stats.away.shotsOnTarget").value(3));
+    }
 }

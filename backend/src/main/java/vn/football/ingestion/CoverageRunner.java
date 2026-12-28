@@ -13,6 +13,9 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import vn.football.catalog.Competition;
+import vn.football.catalog.PlayerImporter;
+import vn.football.matches.FixtureImporter;
+import vn.football.standings.StandingsImporter;
 
 @Component
 @Profile("coverage & !demo")
@@ -91,13 +94,15 @@ public class CoverageRunner implements ApplicationRunner {
 
     private void inspect(int league, int year, Map<String,Object> row) {
         var params = Map.of("league", league, "season", year);
-        var table = client.get("standings", params).at("/response/0/league");
-        var leader = table.at("/standings/0/0");
-        if (!matches(table, league, year) || leader.path("rank").asInt() != 1
-                || !leader.path("points").isNumber() || !leader.at("/all/played").isNumber()
-                || !leader.hasNonNull("update")) {
-            throw new IllegalStateException("MISSING_STANDINGS");
+        var table=client.get("standings",params);
+        JsonNode standings;
+        try {
+            standings=StandingsImporter.validatedRows(table,league,year);
+        } catch (IllegalStateException | DateTimeParseException invalid) {
+            throw new IllegalStateException("MISSING_STANDINGS",invalid);
         }
+        var leader=standings.valueStream().filter(r -> r.path("rank").asInt()==1)
+            .findFirst().orElseThrow(() -> new IllegalStateException("MISSING_STANDINGS"));
         row.put("standingsAt", leader.get("update"));
         inspectFixtures(client.get("fixtures", params).path("response"), league, year, row);
         if (row.containsKey("error")) return;
@@ -150,8 +155,18 @@ public class CoverageRunner implements ApplicationRunner {
                     invalid.add("INVALID_FIXTURE_DATE");
                 }
             }
-            if (count(match.at("/goals/home")) < 0) invalid.add("MISSING_HOME_GOALS");
-            if (count(match.at("/goals/away")) < 0) invalid.add("MISSING_AWAY_GOALS");
+            if (!"PEN".equals(match.at("/fixture/status/short").asString())) {
+                if (count(match.at("/goals/home")) < 0) invalid.add("MISSING_HOME_GOALS");
+                if (count(match.at("/goals/away")) < 0) invalid.add("MISSING_AWAY_GOALS");
+            }
+            FixtureImporter.Result score;
+            try {
+                score=FixtureImporter.result(match);
+            } catch (IllegalStateException invalidScore) {
+                issues.addAll(invalid);
+                issues.add(invalidScore.getMessage());
+                continue;
+            }
             if (!invalid.isEmpty()) {
                 issues.addAll(invalid);
                 continue;
@@ -162,6 +177,8 @@ public class CoverageRunner implements ApplicationRunner {
                 var type = event.path("type");
                 if (!type.isString() || type.asString().isBlank()) invalid.add("MISSING_EVENT_TYPE");
                 if (count(event.at("/time/elapsed")) < 0) invalid.add("INVALID_EVENT_MINUTE");
+                int team = count(event.at("/team/id"));
+                if (team != homeId && team != awayId) invalid.add("INVALID_EVENT_TEAM");
             }
             if (!invalid.isEmpty()) {
                 issues.addAll(invalid);
@@ -178,7 +195,8 @@ public class CoverageRunner implements ApplicationRunner {
             row.put("fixtureDate", kickoff.toString());
             row.put("homeId", homeId);
             row.put("awayId", awayId);
-            row.put("goals", match.get("goals"));
+            row.put("goals",Map.of("home",score.home(),"away",score.away()));
+            if (score.homePen()!=null) row.put("penalties",Map.of("home",score.homePen(),"away",score.awayPen()));
             row.put("eventCount", events.size());
             row.put("home", home);
             row.put("away", away);
@@ -192,6 +210,7 @@ public class CoverageRunner implements ApplicationRunner {
         var result = client.get("players", Map.of("league", league, "season", year, "page", page));
         if (result.at("/paging/current").asInt() != page || result.at("/paging/total").asInt() < page
                 || result.path("response").isEmpty()) throw new IllegalStateException("INCOMPLETE_PAGES");
+        PlayerImporter.validatedPage(result);
         return result;
     }
 

@@ -94,21 +94,34 @@ lịch đã lọc. Đối chiếu SC-004.
 
 ### Kiểm thử
 
-- [ ] T033 [P] [US2] Viết `backend/src/test/java/vn/football/matches/MatchDetailIT.java` kiểm tra GET /matches/{matchId}, phút hiện tại null nhưng sự kiện vẫn có phút, sự kiện cùng phút, bù giờ, thứ tự hiệp, thiếu người liên quan, hủy bàn, nhập lại, thiếu cả dòng thống kê và mã lạ.
-- [ ] T034 [P] [US2] Viết `frontend/tests/e2e/match-detail.spec.js` kiểm tra cột đúng đội, 0 và “Chưa có dữ liệu”, kết quả luân lưu, quay lại đúng vị trí và trường hợp trận rời bộ lọc.
+- [X] T033 [P] [US2] Viết `backend/src/test/java/vn/football/matches/MatchDetailIT.java` kiểm tra GET /matches/{matchId}, phút hiện tại null nhưng sự kiện vẫn có phút, sự kiện cùng phút, bù giờ, thứ tự hiệp, thiếu người liên quan, hủy bàn, nhập lại, thiếu cả dòng thống kê và mã lạ.
+- [X] T034 [P] [US2] Viết `frontend/tests/e2e/match-detail.spec.js` kiểm tra cột đúng đội, 0 và “Chưa có dữ liệu”, kết quả luân lưu, quay lại đúng vị trí và trường hợp trận rời bộ lọc.
 
 ### Triển khai
 
-- [ ] T035 [P] [US2] Tạo `backend/src/main/resources/db/migration/V4__players.sql` cho định danh cầu thủ dùng chung với US4 theo [data-model.md](data-model.md#khóa-và-phạm-vi) — `player.id`, `player.provider`, `player.external_id`, `player.name`.
-- [ ] T036 [P] [US2] Tạo `backend/src/main/resources/db/migration/V5__match_details.sql` cho khóa và ràng buộc diễn biến, thống kê theo [data-model.md](data-model.md#khóa-và-phạm-vi) — `match_event.fixture_id`, `match_event.event_key`, `match_event.period`, `match_event.minute`, `match_event.added_minute`, `match_event.ordinal`, `match_event.kind`, `match_event.team_id`, `match_event.player_id`, `match_event.related_player_id`, `match_event.revoked`, `match_stats.fixture_id`, `match_stats.team_id`, `match_stats.possession_pct`, `match_stats.shots`, `match_stats.shots_on_target`, `match_stats.corners`, `match_stats.yellow_cards`, `match_stats.red_cards`.
-- [ ] T037 [P] [US2] Tạo `frontend/components/MatchDetail.jsx` hiển thị diễn biến theo thứ tự hợp đồng, nhãn bàn bị hủy, phút bù giờ, luân lưu và các cặp chỉ số có đơn vị. Dùng cho cả hai chế độ qua dữ liệu truyền vào.
-- [ ] T038 [US2] Thêm `backend/src/main/java/vn/football/matches/MatchDetailImporter.java` và `backend/src/main/resources/demo/details.sql`. Đọc sự kiện và thống kê sau khi trận kết thúc, thay tập sự kiện khi thiếu mã ổn định, đối chiếu đội, cập nhật thiếu sau 6 giờ và đối soát hằng ngày qua T019.
-- [ ] T039 [US2] Triển khai `backend/src/main/java/vn/football/matches/MatchDetailRepository.java` và `backend/src/main/java/vn/football/matches/MatchDetailController.java` trả Detail với Match.minute null và phút riêng của từng sự kiện theo contracts/api.md, giữ mốc xác nhận, trạng thái cũ và các chỉ số thiếu.
-- [ ] T040 [US2] Tích hợp `frontend/app/matches/[matchId]/page.js`, `frontend/app/page.js` và `frontend/app/simulations/[matchId]/page.js` với T037. Khôi phục ngày, lọc và vị trí, giữ chi tiết mô phỏng trong phiên hiện hành.
-- [ ] T041 [US2] Chạy T006, T033–T034 và kiểm tra lại T023 theo `specs/001-track-football/quickstart.md`. Đối chiếu thứ tự sự kiện, số liệu hai đội và kết quả sau khi quay lại.
+- [X] T035 [P] [US2] Tạo `backend/src/main/resources/db/migration/V4__players.sql` cho định danh cầu thủ dùng chung với US4 theo [data-model.md](data-model.md#khóa-và-phạm-vi) — `player.id`, `player.provider`, `player.external_id`, `player.name`.
+- [X] T036 [P] [US2] Tạo `backend/src/main/resources/db/migration/V5__match_details.sql` cho khóa và ràng buộc diễn biến, thống kê theo [data-model.md](data-model.md#khóa-và-phạm-vi) — `match_event.fixture_id`, `match_event.event_key`, `match_event.period`, `match_event.minute`, `match_event.added_minute`, `match_event.ordinal`, `match_event.kind`, `match_event.team_id`, `match_event.player_id`, `match_event.related_player_id`, `match_event.revoked`, `match_stats.fixture_id`, `match_stats.team_id`, `match_stats.possession_pct`, `match_stats.shots`, `match_stats.shots_on_target`, `match_stats.corners`, `match_stats.yellow_cards`, `match_stats.red_cards`.
+- [X] T037 [P] [US2] Tạo `frontend/components/MatchDetail.jsx` hiển thị diễn biến theo thứ tự hợp đồng, nhãn bàn bị hủy, phút bù giờ, luân lưu và các cặp chỉ số có đơn vị. Dùng cho cả hai chế độ qua dữ liệu truyền vào.
+- [X] T038 [US2] Thêm `backend/src/main/java/vn/football/matches/MatchDetailImporter.java` và `backend/src/main/resources/demo/details.sql`. Đọc sự kiện và thống kê sau khi trận kết thúc, thay tập sự kiện khi thiếu mã ổn định, đối chiếu đội, cập nhật thiếu sau 6 giờ và đối soát hằng ngày qua T019.
+- [X] T039 [US2] Triển khai `backend/src/main/java/vn/football/matches/MatchDetailRepository.java` và `backend/src/main/java/vn/football/matches/MatchDetailController.java` trả Detail với Match.minute null và phút riêng của từng sự kiện theo contracts/api.md, giữ mốc xác nhận, trạng thái cũ và các chỉ số thiếu.
+- [X] T040 [US2] Tích hợp `frontend/app/matches/[matchId]/page.js`, `frontend/app/page.js` và `frontend/app/simulations/[matchId]/page.js` với T037. Khôi phục ngày, lọc và vị trí, giữ chi tiết mô phỏng trong phiên hiện hành.
+- [X] T041 [US2] Chạy T006, T033–T034 và kiểm tra lại T023 theo `specs/001-track-football/quickstart.md`. Đối chiếu thứ tự sự kiện, số liệu hai đội và kết quả sau khi quay lại.
 
 **Điểm kiểm tra** — Từ mã trận mẫu có thể đọc đủ thông tin để trả lời đội nào sút
 trúng đích nhiều hơn và giải thích chỉ số nào còn thiếu.
+
+**Kết quả T041** — Maven verify đạt 28 kiểm thử đơn vị và 5 kiểm thử tích hợp
+trên PostgreSQL 19. Vitest đạt 11/11, Playwright Chromium đạt 16/16 trên bản
+dựng Next.js với backend demo. Hai lượt mô phỏng trên hai màn hình đạt
+80/80 lần cập nhật. Với ngày 2026-12-28 theo Asia/Ho_Chi_Minh, trận kết thúc
+của Giải mẫu Bắc có tỷ số 1–1, luân lưu 4–3, sút trúng đích 6–3, thẻ đỏ 0–0
+và thiếu dữ liệu kiểm soát bóng. Đã kiểm tra cả hai cách quay lại và trường
+hợp trận rời bộ lọc.
+
+**Đối chiếu T072, T081, T087, T096 và T100** — Đã kiểm tra giao diện dùng chung
+và luồng REAL với phản hồi cố định, gồm lỗi nhập và phục hồi. Chưa có khóa
+API-Football để đối chiếu với trận thật. Giữ mở năm mục này cho đến khi
+kiểm chứng nguồn tại T062 và T066. Phần đo với người dùng thuộc T067.
 
 ## Phase 5: User Story 3 — Bảng xếp hạng (P2)
 
@@ -119,20 +132,25 @@ trúng đích nhiều hơn và giải thích chỉ số nào còn thiếu.
 
 ### Kiểm thử
 
-- [ ] T042 [P] [US3] Viết `backend/src/test/java/vn/football/standings/StandingsIT.java` cho GET /leagues/{leagueId}/standings, tổ hợp mùa/bảng sai, thiếu lựa chọn, trừ điểm, đồng điểm, lỗi nhập một phần và giai đoạn không có bảng.
-- [ ] T043 [P] [US3] Viết `frontend/tests/e2e/standings.spec.js` kiểm tra đổi mùa, đổi bảng liên tiếp, phản hồi cũ về sau, mốc công bố và thứ hạng từ nguồn.
+- [X] T042 [P] [US3] Viết `backend/src/test/java/vn/football/standings/StandingsIT.java` cho GET /leagues/{leagueId}/standings, tổ hợp mùa/bảng sai, thiếu lựa chọn, trừ điểm, đồng điểm, lỗi nhập một phần và giai đoạn không có bảng.
+- [X] T043 [P] [US3] Viết `frontend/tests/e2e/standings.spec.js` kiểm tra đổi mùa, đổi bảng liên tiếp, phản hồi cũ về sau, mốc công bố và thứ hạng từ nguồn.
 
 ### Triển khai
 
-- [ ] T044 [P] [US3] Tạo `backend/src/main/resources/db/migration/V6__standings.sql` cho bản công bố bảng và các dòng tham chiếu đội theo [data-model.md](data-model.md#khóa-và-phạm-vi) — `table_snapshot.id`, `table_snapshot.stage_id`, `table_snapshot.published_at`, `table_snapshot.confirmed_at`, `table_snapshot.import_id`, `table_row.snapshot_id`, `table_row.team_id`, `table_row.rank`, `table_row.played`, `table_row.won`, `table_row.drawn`, `table_row.lost`, `table_row.goals_for`, `table_row.goals_against`, `table_row.goal_difference`, `table_row.points`.
-- [ ] T045 [P] [US3] Dựng `frontend/components/StandingsTable.jsx` với tiêu đề, toàn bộ cột theo contracts/api.md, thời điểm, nhãn dữ liệu cũ và lý do thiếu bảng khi đá loại trực tiếp.
-- [ ] T046 [US3] Tạo `backend/src/main/java/vn/football/standings/StandingsImporter.java` và `backend/src/main/resources/demo/standings.sql` cho bảng chính thức và mẫu chuyển bảng. Công bố trọn bảng theo giai đoạn, giữ thứ hạng và án phạt, cập nhật theo lịch T019.
-- [ ] T047 [US3] Triển khai `backend/src/main/java/vn/football/standings/StandingsRepository.java` và `backend/src/main/java/vn/football/standings/StandingsController.java` trả bản thành công mới nhất, kiểm tra phạm vi giải, mùa, bảng và phân biệt hasTable=false với lỗi nguồn.
-- [ ] T048 [US3] Tạo `frontend/app/leagues/[leagueId]/page.js` và liên kết từ nhóm giải trong `frontend/app/page.js`. Cập nhật tiêu đề, lựa chọn, bảng và URL đồng thời, bỏ lựa chọn không hợp lệ sau khi đổi phạm vi.
-- [ ] T049 [US3] Chạy T006, T042–T043 theo `specs/001-track-football/quickstart.md` và đối chiếu bốn trường hợp SC-005 bằng dữ liệu cố định trước khi kiểm tra các bảng thật.
+- [X] T044 [P] [US3] Tạo `backend/src/main/resources/db/migration/V6__standings.sql` cho bản công bố bảng và các dòng tham chiếu đội theo [data-model.md](data-model.md#khóa-và-phạm-vi) — `table_snapshot.id`, `table_snapshot.stage_id`, `table_snapshot.published_at`, `table_snapshot.confirmed_at`, `table_snapshot.import_id`, `table_row.snapshot_id`, `table_row.team_id`, `table_row.rank`, `table_row.played`, `table_row.won`, `table_row.drawn`, `table_row.lost`, `table_row.goals_for`, `table_row.goals_against`, `table_row.goal_difference`, `table_row.points`.
+- [X] T045 [P] [US3] Dựng `frontend/components/StandingsTable.jsx` với tiêu đề, toàn bộ cột theo contracts/api.md, thời điểm, nhãn dữ liệu cũ và lý do thiếu bảng khi đá loại trực tiếp.
+- [X] T046 [US3] Tạo `backend/src/main/java/vn/football/standings/StandingsImporter.java` và `backend/src/main/resources/demo/standings.sql` cho bảng chính thức và mẫu chuyển bảng. Công bố trọn bảng theo giai đoạn, giữ thứ hạng và án phạt, cập nhật theo lịch T019.
+- [X] T047 [US3] Triển khai `backend/src/main/java/vn/football/standings/StandingsRepository.java` và `backend/src/main/java/vn/football/standings/StandingsController.java` trả bản thành công mới nhất, kiểm tra phạm vi giải, mùa, bảng và phân biệt hasTable=false với lỗi nguồn.
+- [X] T048 [US3] Tạo `frontend/app/leagues/[leagueId]/page.js` và liên kết từ nhóm giải trong `frontend/app/page.js`. Cập nhật tiêu đề, lựa chọn, bảng và URL đồng thời, bỏ lựa chọn không hợp lệ sau khi đổi phạm vi.
+- [X] T049 [US3] Chạy T006, T042–T043 theo `specs/001-track-football/quickstart.md` và đối chiếu bốn trường hợp SC-005 bằng dữ liệu cố định trước khi kiểm tra các bảng thật.
 
 **Điểm kiểm tra** — Người xem tra được thứ hạng và điểm từng mùa ngay cả khi
 lần làm mới gần nhất thất bại và bảng trước vẫn còn.
+
+**Kết quả T049** — PostgreSQL 19.0, migration V6 và StandingsIT đạt. Playwright
+đối chiếu đủ bốn tình huống SC-005 trên mẫu cố định, kiểm tra thêm phản hồi
+đến muộn, cảnh báo dữ liệu cũ và giai đoạn loại trực tiếp. Đối chiếu bảng
+chính thức hai mùa của cả năm giải vẫn chờ quyền nguồn tại T062 và T066.
 
 ## Phase 6: User Story 4 — Tìm kiếm, đội, cầu thủ và phong độ (P2)
 
@@ -145,33 +163,39 @@ Tra cứu đúng đối tượng và xem thành tích theo đội, giải, mùa.
 
 ### Kiểm thử
 
-- [ ] T050 [P] [US4] Viết `backend/src/test/java/vn/football/catalog/CatalogIT.java` cho GET /search, /teams/{teamId}, /players/{playerId}. Kiểm tra Match.minute null trong lịch và kết quả của đội, phân trang, tìm chuỗi con, tên trùng, sai phạm vi, chuyển đội và lỗi nhập giữa trang.
-- [ ] T051 [P] [US4] Viết `backend/src/test/java/vn/football/matches/FormTest.java` cho sân khách, luân lưu, cùng giờ, trận bị hoãn, dưới năm trận, đủ sáu trận và ví dụ 3 thắng, 1 hòa, 1 thua trong data-model.md.
-- [ ] T052 [P] [US4] Viết `frontend/tests/e2e/profiles.spec.js` cho tìm kiếm, mở đội từ bảng, sang trận hoặc cầu thủ, thay đổi đội cùng mùa rồi quay lại đúng ngữ cảnh.
+- [X] T050 [P] [US4] Viết `backend/src/test/java/vn/football/catalog/CatalogIT.java` cho GET /search, /teams/{teamId}, /players/{playerId}. Kiểm tra Match.minute null trong lịch và kết quả của đội, phân trang, tìm chuỗi con, tên trùng, sai phạm vi, chuyển đội và lỗi nhập giữa trang.
+- [X] T051 [P] [US4] Viết `backend/src/test/java/vn/football/matches/FormTest.java` cho sân khách, luân lưu, cùng giờ, trận bị hoãn, dưới năm trận, đủ sáu trận và ví dụ 3 thắng, 1 hòa, 1 thua trong data-model.md.
+- [X] T052 [P] [US4] Viết `frontend/tests/e2e/profiles.spec.js` cho tìm kiếm, mở đội từ bảng, sang trận hoặc cầu thủ, thay đổi đội cùng mùa rồi quay lại đúng ngữ cảnh.
 
 ### Triển khai
 
-- [ ] T053 [P] [US4] Tạo `backend/src/main/resources/db/migration/V7__player_season_team.sql` cho hồ sơ theo đội và mùa theo [data-model.md](data-model.md#khóa-và-phạm-vi) — `player_season_team.player_id`, `player_season_team.season_id`, `player_season_team.team_id`, `player_season_team.position`, `player_season_team.appearances`, `player_season_team.goals`, `player_season_team.assists`.
-- [ ] T054 [P] [US4] Tạo `backend/src/main/java/vn/football/matches/FormService.java` chọn và tính kết quả theo góc nhìn đội, trả thứ tự, cỡ mẫu và tổng W/D/L theo [data-model.md](data-model.md#trạng-thái-trận-và-quy-tắc-tính). Chạy T051.
-- [ ] T055 [US4] Triển khai `backend/src/main/java/vn/football/catalog/PlayerImporter.java` và `backend/src/main/resources/demo/players.sql` cho từng dòng của cầu thủ theo giải, đội và mùa, đồng bộ đủ trang qua T019. Dùng lại định danh từ T035 và giữ hồ sơ trước khi lỗi nguồn.
-- [ ] T056 [US4] Triển khai `backend/src/main/java/vn/football/catalog/ProfileRepository.java` và `backend/src/main/java/vn/football/catalog/ProfileController.java` cho đội hình, lịch, kết quả, phong độ, số liệu cầu thủ và các lựa chọn đội. Tích hợp T054 và áp dụng quy tắc Match.minute của contracts/api.md.
-- [ ] T057 [US4] Triển khai `backend/src/main/java/vn/football/catalog/SearchRepository.java` và `backend/src/main/java/vn/football/catalog/SearchController.java` cho tìm kiếm ba loại đối tượng, giới hạn đầu vào, sắp xếp và phân trang theo hợp đồng. Trả đủ tham số để mở đúng hồ sơ.
-- [ ] T058 [P] [US4] Dựng `frontend/app/teams/[teamId]/page.js` cho đội hình, lịch, kết quả và phong độ. Liên kết trận và cầu thủ theo mùa, hiển thị đúng cỡ mẫu và trường hợp chưa có trận.
-- [ ] T059 [P] [US4] Dựng `frontend/app/players/[playerId]/page.js` cho số liệu, đội, vị trí, giải và mùa. Chuyển đội giữ đúng cầu thủ, cập nhật URL và số liệu cùng lúc.
-- [ ] T060 [P] [US4] Dựng `frontend/app/search/page.js` cho tìm kiếm có phân trang, phân biệt kết quả cùng tên theo loại, vị trí, đội và mùa. Giữ truy vấn khi quay lại.
-- [ ] T061 [US4] Thêm lối tìm kiếm trong `frontend/app/layout.js` và liên kết đội từ `frontend/components/StandingsTable.jsx`. Chạy T006 và T050–T052, kiểm tra cả luồng bảng → đội → trận → quay lại và chuyển đội trên hồ sơ.
+- [X] T053 [P] [US4] Tạo `backend/src/main/resources/db/migration/V7__player_season_team.sql` cho hồ sơ theo đội và mùa theo [data-model.md](data-model.md#khóa-và-phạm-vi) — `player_season_team.player_id`, `player_season_team.season_id`, `player_season_team.team_id`, `player_season_team.position`, `player_season_team.appearances`, `player_season_team.goals`, `player_season_team.assists`.
+- [X] T054 [P] [US4] Tạo `backend/src/main/java/vn/football/matches/FormService.java` chọn và tính kết quả theo góc nhìn đội, trả thứ tự, cỡ mẫu và tổng W/D/L theo [data-model.md](data-model.md#trạng-thái-trận-và-quy-tắc-tính). Chạy T051.
+- [X] T055 [US4] Triển khai `backend/src/main/java/vn/football/catalog/PlayerImporter.java` và `backend/src/main/resources/demo/players.sql` cho từng dòng của cầu thủ theo giải, đội và mùa, đồng bộ đủ trang qua T019. Dùng lại định danh từ T035 và giữ hồ sơ trước khi lỗi nguồn.
+- [X] T056 [US4] Triển khai `backend/src/main/java/vn/football/catalog/ProfileRepository.java` và `backend/src/main/java/vn/football/catalog/ProfileController.java` cho đội hình, lịch, kết quả, phong độ, số liệu cầu thủ và các lựa chọn đội. Tích hợp T054 và áp dụng quy tắc Match.minute của contracts/api.md.
+- [X] T057 [US4] Triển khai `backend/src/main/java/vn/football/catalog/SearchRepository.java` và `backend/src/main/java/vn/football/catalog/SearchController.java` cho tìm kiếm ba loại đối tượng, giới hạn đầu vào, sắp xếp và phân trang theo hợp đồng. Trả đủ tham số để mở đúng hồ sơ.
+- [X] T058 [P] [US4] Dựng `frontend/app/teams/[teamId]/page.js` cho đội hình, lịch, kết quả và phong độ. Liên kết trận và cầu thủ theo mùa, hiển thị đúng cỡ mẫu và trường hợp chưa có trận.
+- [X] T059 [P] [US4] Dựng `frontend/app/players/[playerId]/page.js` cho số liệu, đội, vị trí, giải và mùa. Chuyển đội giữ đúng cầu thủ, cập nhật URL và số liệu cùng lúc.
+- [X] T060 [P] [US4] Dựng `frontend/app/search/page.js` cho tìm kiếm có phân trang, phân biệt kết quả cùng tên theo loại, vị trí, đội và mùa. Giữ truy vấn khi quay lại.
+- [X] T061 [US4] Thêm lối tìm kiếm trong `frontend/app/layout.js` và liên kết đội từ `frontend/components/StandingsTable.jsx`. Chạy T006 và T050–T052, kiểm tra cả luồng bảng → đội → trận → quay lại và chuyển đội trên hồ sơ.
 
 **Điểm kiểm tra** — Các tuyến tìm kiếm, đội, cầu thủ hoạt động từ đường dẫn trực
 tiếp và liên kết trong ba câu chuyện trước.
+
+**Kết quả T061** — Migration V7 và T006 đạt trên PostgreSQL 19.0. T050–T052
+đạt với mẫu 6, 3 và 0 trận, phong độ 3 thắng, 1 hòa, 1 thua, hai cầu thủ
+trùng tên và chuyển đội từ 3 sang 2 bàn. Playwright xác nhận quay lại trang
+tìm kiếm và vị trí trận trên hồ sơ đội. Đối chiếu 10 cặp giải và mùa cùng
+đo thời gian với người dùng thuộc T062, T066 và T067.
 
 ## Phase 7: Polish & Cross-Cutting Concerns — Nghiệm thu bản đầu
 
 **Mục tiêu** — Xác minh vận hành, độ phủ và kết quả sử dụng trên cả bốn hành trình.
 
 - [ ] T062 [P] Chạy hồ sơ coverage theo `specs/001-track-football/quickstart.md` khi có khóa và quyền thật. Kiểm tra `backend/target/coverage-report.json` cho Premier League, La Liga, Serie A, Bundesliga và Ligue 1 trong mùa hiện tại và liền trước, gồm quyền trang cuối. Ghi rõ từng phần thiếu, chỉ đánh dấu khi đạt đủ 10/10.
-- [ ] T063 [P] Hoàn thiện điều hướng bàn phím, thông báo tỷ số cho trình đọc màn hình, tiêu điểm, trạng thái tải, lỗi và bố cục điện thoại trong `frontend/app/globals.css`, `frontend/components/DataState.jsx` và `frontend/components/MatchCard.jsx`. Kiểm tra bốn hành trình theo contracts/ui.md.
-- [ ] T064 [P] Trong `backend/src/test/java/vn/football/ingestion/RecoveryIT.java`, kiểm tra đồng bộ nhiều trang bị gián đoạn và chạy lại, nguồn từ chối quyền, giới hạn lượt, mất kết nối và tiếp quản lần nhập hết hạn. Xác nhận dữ liệu thật tách khỏi demo và nhật ký không chứa khóa.
-- [ ] T065 Chạy toàn bộ Maven verify, Vitest, bản dựng Next.js và Playwright Chromium theo `specs/001-track-football/quickstart.md`. Kiểm tra khởi động từ môi trường sạch và chạy lại trên volume đã có dữ liệu. Cập nhật lệnh trong hướng dẫn nếu khác thực tế.
+- [X] T063 [P] Hoàn thiện điều hướng bàn phím, thông báo tỷ số cho trình đọc màn hình, tiêu điểm, trạng thái tải, lỗi và bố cục điện thoại trong `frontend/app/globals.css`, `frontend/components/DataState.jsx` và `frontend/components/MatchCard.jsx`. Kiểm tra bốn hành trình theo contracts/ui.md.
+- [X] T064 [P] Trong `backend/src/test/java/vn/football/ingestion/RecoveryIT.java`, kiểm tra đồng bộ nhiều trang bị gián đoạn và chạy lại, nguồn từ chối quyền, giới hạn lượt, mất kết nối và tiếp quản lần nhập hết hạn. Xác nhận dữ liệu thật tách khỏi demo và nhật ký không chứa khóa.
+- [X] T065 Chạy toàn bộ Maven verify, Vitest, bản dựng Next.js và Playwright Chromium theo `specs/001-track-football/quickstart.md`. Kiểm tra khởi động từ môi trường sạch và chạy lại trên volume đã có dữ liệu. Cập nhật lệnh trong hướng dẫn nếu khác thực tế.
 - [ ] T066 Sau T062 và T065, chạy hồ sơ real theo `specs/001-track-football/quickstart.md`. Đối chiếu trên giao diện từng cặp với `backend/target/coverage-report.json` cho lịch, kết quả, bảng chính thức, diễn biến và bốn số sút trên cùng trận, số lần ra sân và bàn của cùng cầu thủ. Kiểm tra Match.minute ở REAL. Với SC-002, đối chiếu lịch và kết quả với nguồn thật trước và sau mô phỏng, xác minh mọi thay đổi có nguồn gốc thật. Ghi sai lệch và kiểm tra lại sau đồng bộ.
 - [ ] T067 Đo SC-001, SC-004 và SC-006 với 10 người trên bộ mẫu cố định theo `specs/001-track-football/quickstart.md`. Với từng tiêu chí SC-001 đến SC-006, ghi các phần áp dụng vào `specs/001-track-football/acceptance.md` gồm kết quả tự động, thời gian và số người đạt, bằng chứng thật từ T066. Đối chiếu năm nguyên tắc trước khi kết luận đạt.
 
@@ -233,6 +257,10 @@ flowchart TD
    theo ngày và loại trùng. Kiểm tra bằng cách lưu cả đội lẫn trận, mở lại,
    bỏ lưu trận rồi bỏ lưu đội. US5 phụ thuộc định danh của US1 và US4.
 
+**Kết quả Phase 7 ngày 28/12/2026** — T063–T065 đạt 84/84 kiểm thử và build.
+T062 có 0/10 cặp qua bước bảng xếp hạng do `PLAN_RESTRICTION`. Chưa chạy
+T066. T067 đã có [biên bản và phiếu đo](acceptance.md), chưa có kết quả 10 người.
+
 ## Phase 8: Convergence
 
 Đối chiếu sau Phase 1. Các mục dưới đây tổng hợp phần còn thiếu của bản đầu.
@@ -288,3 +316,43 @@ một phần chức năng. US5 thuộc đợt P3.
 - [ ] T101 F34 · HIGH — Đối chiếu T097 sau T042–T049. Xác minh thời điểm cập nhật, thứ tự chính thức khi bằng điểm và trừ điểm, đổi mùa, chuyển bảng và giai đoạn không có bảng xếp hạng per FR-008, US3/AC1–AC3, SC-005 (missing)
 - [ ] T102 F35 · HIGH — Đối chiếu T098 sau T050–T061. Xác minh tìm kiếm, phân biệt tên trùng, hồ sơ chuyển đội, điều hướng và phong độ đúng giải và mùa với 0, 3 và 6 trận hoàn tất per FR-009–012, US4/AC1–AC5, SC-006 (missing)
 - [ ] T103 F36 · HIGH — Đối chiếu T099 qua T062–T067. Khi có quyền nguồn, xác minh 10/10 cặp giải và mùa, đối chiếu lịch và kết quả thật trước và sau mô phỏng. Tổng hợp bằng chứng kiểm thử và kết quả thử với 10 người vào specs/001-track-football/acceptance.md per SC-001–006 (partial)
+
+
+## Phase 13: Convergence
+
+Rà soát Phase 1–6 ngày 2026-12-28. Các task dưới đây bổ sung cho T001–T061 và các lần đối chiếu trước. T062–T067 vẫn phụ trách nghiệm thu bản đầu.
+
+- [X] T104 F37 · CRITICAL — Ngăn FixtureImporter.java đổi đội, giải hoặc mùa của trận đã có chi tiết mà vẫn giữ diễn biến, thống kê và publication cũ. Kiểm tra cả cập nhật fixture trong trường hợp trigger V5 không chạy. Trong MatchDetailIT.java, nhập trận A–B rồi sửa thành A–C, xác nhận không gán sự kiện của B cho C trong MatchDetail.jsx, kể cả khi lần nhập chi tiết mới thất bại per Constitution I, T024, T036–T039, FR-006–007 (contradicts)
+- [X] T105 F38 · CRITICAL — Đồng nhất kiểm tra sự kiện giữa CoverageRunner.inspectFixtures và MatchDetailImporter.Fixture.team. Sửa mẫu đạt trong provider/coverage.json đang thiếu team.id. Thêm CoverageTest từ chối sự kiện thiếu đội hoặc đội ngoài trận, ghi lý do theo giải và mùa, thử tiếp trận hợp lệ khác nếu có per Constitution I, T008, T016, T076, FR-006–007 (contradicts)
+- [X] T106 F39 · CRITICAL — Đồng nhất demo/details.sql và demo/players.sql. Cầu thủ 104 tham gia thay người cho Hải Phòng và 105 có bàn bị hủy cho Hà Nội nhưng hồ sơ chỉ có ở giải mẫu Nam. Đối chiếu cả người liên quan theo đội và mùa trong CatalogIT.java, chạy nạp lại trên cơ sở demo đã có dữ liệu và giữ ca chuyển đội của 101 per Constitution I, T018, T038, T055, FR-006, FR-012 (contradicts)
+- [X] T107 F40 · CRITICAL — Kiểm tra tỷ số cuối trong FixtureImporter.java trước khi công bố. Với PEN có tỷ số 1–1 nhưng thiếu cặp luân lưu hoặc luân lưu còn hòa, giữ bản hợp lệ trước và báo lỗi nguồn. Ngăn ProfileRepository và FormService âm thầm bỏ trận thiếu tỷ số rồi lấy trận thứ sáu thay thế. Thử PEN thiếu, PEN hợp lệ và FINISHED thiếu bàn trong ScheduleIT, CatalogIT và FormTest per Constitution III, FR-002, FR-006, FR-011, T024, T054–T056 (contradicts)
+- [X] T108 F41 · CRITICAL — Giữ ngữ cảnh từ StandingsTable.jsx qua trang đội và các liên kết phong độ trong app/teams/[teamId]/page.js. Mang theo đúng giải, mùa, stageId và khôi phục vị trí cho cả liên kết trở về và nút Back. Mở bảng B, chọn đội rồi quay về bằng liên kết giải, kiểm tra vẫn là bảng B. Kiểm tra riêng trở về từ trận trong dải phong độ và từ cầu thủ trong đội hình bằng profiles.spec.js per Constitution IV, FR-005, T048, T052, T058–T061 (contradicts)
+- [X] T109 F42 · HIGH — Sửa SyncScheduler.java và PlayerImporter.java để công việc đã hoàn tất theo giải và mùa không tiêu hết ngân sách ở mỗi lần chạy lại trước khi đến các phạm vi còn thiếu. Tách lỗi dữ liệu cục bộ khỏi lỗi quyền hoặc hết lượt toàn nguồn. Trong SyncSchedulerTest và ImportIT mô phỏng nhiều chu kỳ với ngân sách đủ cho từng phạm vi nhưng thiếu cho toàn đợt, xác nhận tiến tới mùa trước và chi tiết trận, không vượt hạn mức hoặc công bố dở dang per plan luồng xử lý 2, T019, T038, T046, T055 (partial)
+- [X] T110 F43 · HIGH — Kiểm tra số dòng thực nhận so với results khi có trên từng trang trong PlayerImporter.java trước khi thay player_season_team. Trong CatalogIT.java thử trang cuối báo hai dòng nhưng chỉ trả một, xác nhận vẫn đọc được cả đội hình cũ với stale=true, sau đó nhập đủ hai trang và xác nhận phục hồi per T015, T055–T056, FR-010, FR-012 (partial)
+- [X] T111 F44 · HIGH — Điều chỉnh SearchRepository.java và ProfileSources.java để khi chuyển mùa mà một phạm vi players chưa có publication, vẫn tra được giải, đội và hồ sơ đã công bố ở các mùa còn hợp lệ. Báo rõ phạm vi thiếu, tránh trả rỗng như đã đủ nguồn. Kiểm tra CatalogIT.java với một mùa thiếu, một mùa có dữ liệu và trường hợp chưa có danh mục trả 503 per FR-009, T014, T057, T094, plan luồng xử lý 2 (partial)
+- [X] T112 F45 · HIGH — Đối soát danh sách tham dự sau khi xác nhận đầy đủ phản hồi teams trong CatalogImporter.java. Hiện participation chỉ thêm nên StandingsImporter.save từ chối bảng đầy đủ khi nguồn thay một đội. Kiểm tra cập nhật A–B thành A–C trong cùng mùa, bảo toàn khóa ngoại và bản cũ khi lỗi, xác nhận bảng mới và tìm kiếm theo đúng danh sách sau đồng bộ bằng ImportIT và StandingsIT per T017, T046–T047, T057, FR-008–009 (partial)
+- [X] T113 F46 · HIGH — Bổ sung profiles.spec.js cho US4/AC4 và AC5. Từ bảng mở đội rồi chọn đúng trận sắp tới có giờ, đối chiếu hai đội, giải và giờ trên chi tiết. Tìm chuỗi chữ thường chung cho giải và đội, kiểm tra nhãn và mở cả hai đích đúng mùa. Giữ ca hiện tại mở kết quả cuối danh sách và quay về vị trí cũ per T052, T061, T102, US4/AC4–AC5 (partial)
+
+**Kiểm chứng ngày 2026-12-28** — Maven verify đạt 35 kiểm thử đơn vị và 8 tích hợp
+trên PostgreSQL 19.0. Migration V8 chạy từ trống và trên football_demo đã có V7.
+Build Next.js thành công, Vitest đạt 11/11 và Playwright Chromium đạt 25/25.
+Các ca về hạn mức, lỗi nguồn, đổi đội và thiếu trang dùng phản hồi cố định.
+Đối chiếu dữ liệu thật và thử với người dùng vẫn thuộc T062, T066 và T067.
+
+
+## Phase 14: Convergence
+
+- [X] T114 F47 · CRITICAL — Kiểm tra tập đội đang tham dự trong StandingsImporter.java và ImportPublisher.java ngay cả khi phản hồi trùng bản đã công bố. Trong StandingsIT, đổi A–B thành A–C rồi gửi lại nguyên bảng A–B. Giữ bản hợp lệ cũ với cảnh báo, không nâng confirmed_at, sau đó nhận đúng bảng A–C và kiểm tra liên kết hồ sơ per Constitution I, T112, FR-008 (contradicts)
+- [X] T115 F48 · CRITICAL — Kiểm tra định danh trận trong toàn bộ phản hồi trước khi ghi ở FixtureImporter.java. Trong ScheduleIT, gửi hai dòng cùng fixture.id nhưng khác đội hoặc tỷ số, xác nhận lần nhập lỗi không ghi đè hoặc công bố một phần, giữ bản trước và vẫn nhận đính chính hợp lệ ở lần sau per Constitution I, T025, T104, FR-001 (contradicts)
+- [X] T116 F49 · HIGH — Đồng bộ kiểm tra mẫu trong CoverageRunner.java với StandingsImporter.java, PlayerImporter.java và FixtureImporter.java. Sửa provider/coverage.json để mẫu đạt có thể nhập thật. Trong CoverageTest kiểm tra thiếu tên cầu thủ, thiếu cột thắng/hòa/thua và bàn thắng/bại, trận PEN thiếu luân lưu. Đối chiếu tỷ số chính và luân lưu riêng trên mẫu hợp lệ per T016, T062, T066, T107 (partial)
+- [X] T117 F50 · HIGH — Điều chỉnh thứ tự thử lại trong PlayerImporter.java và SyncScheduler.java để một mùa lỗi dữ liệu cục bộ không chiếm hết lượt ở mọi chu kỳ. Trong ImportIT cho mùa đầu lỗi trang cuối, ngân sách chỉ đủ một mùa mỗi đợt, xác nhận mùa sau vẫn được công bố, mùa lỗi không công bố dở và hết hạn mức toàn nguồn vẫn dừng per T109, T055, plan luồng xử lý 2 (partial)
+- [X] T118 F51 · HIGH — Xử lý thiếu nguồn cầu thủ riêng trong ProfileSources.java, ProfileRepository.java và frontend/app/teams/[teamId]/page.js. Kiểm thử tìm và mở đội khi đã có danh mục và lịch nhưng chưa có bản công bố cầu thủ. Hiện lịch, kết quả và phong độ đã xác nhận, ghi rõ đội hình chưa có dữ liệu và kiểm tra khi nguồn phục hồi per FR-009, FR-010, T111 (partial)
+- [X] T119 F52 · HIGH — Truyền seasonId từ nhóm trận trong frontend/components/Schedule.jsx sang frontend/app/leagues/[leagueId]/page.js. Tách nhóm theo mùa nếu một giải có nhiều mùa trong ngày. Bổ sung Playwright mở bảng từ lịch mùa trước, kiểm tra đúng mùa và khi quay lại giữ ngày, bộ lọc, vị trí per FR-008, T048, US3 (partial)
+- [ ] T120 F53 · HIGH — Tiếp tục T062 khi nguồn cho phép truy cập bảng xếp hạng của năm giải trong hai mùa. Kiểm tra lại từng bước gồm trang cuối sau T116. Khi đạt 10/10, thực hiện T066, đối chiếu dữ liệu thật trước và sau mô phỏng và ghi bằng chứng từng cặp vào specs/001-track-football/acceptance.md per T062, T066, SC-002, SC-005 (partial)
+- [ ] T121 F54 · HIGH — Hoàn tất phần đo của T067 với 10 người trên bộ mẫu cố định, ghi thời gian và kết quả từng người trong specs/001-track-football/acceptance.md, tổng hợp số người đạt từng ngưỡng. Có thể đo độc lập với T120 và chỉ kết luận nghiệm thu toàn bộ sau khi có bằng chứng thật per T067, SC-001, SC-004, SC-006 (partial)
+
+**Kiểm chứng T114–T119 ngày 28/12/2026** — Đã tái hiện lỗi trước khi sửa.
+Maven verify đạt 45/45 kiểm thử đơn vị và 10/10 tích hợp trên PostgreSQL 19.0.
+Next.js dựng thành công, Vitest đạt 11/11 và Playwright Chromium đạt 31/31.
+Các ca nguồn dùng phản hồi cố định. T120 và T121 vẫn chờ đối chiếu nguồn thật
+và kết quả đo của 10 người theo [biên bản nghiệm thu](acceptance.md).

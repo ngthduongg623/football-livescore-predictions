@@ -16,7 +16,8 @@ public class ScenarioService {
     record Score(int home, int away) {}
     record Event(String id, String period, int minute, int addedMinute, String kind, String teamId,
                  Ref player, Ref relatedPlayer, boolean revoked) {}
-    record State(String id, Integer minute, String status, Score score, List<Event> events) {}
+    record State(String id, Integer minute, String status, Score score, List<Event> events, Comparison stats) {}
+    record Comparison(Stats home, Stats away) {}
     record Frame(int second, int revision, List<State> states) {}
     record Scenario(String scenarioId, String version, String name, int durationSeconds,
                     List<Teams> matches, List<Frame> frames) {}
@@ -59,7 +60,7 @@ public class ScenarioService {
             State state = frame.states().stream().filter(s -> s.id().equals(match.id())).findFirst().orElseThrow();
             var detail = json.convertValue(match, ObjectNode.class);
             detail.setAll(json.convertValue(state, ObjectNode.class));
-            detail.set("stats",json.valueToTree(Map.of("home",unknown,"away",unknown)));
+            if (state.stats() == null) detail.set("stats",json.valueToTree(new Comparison(unknown,unknown)));
             return detail;
         }).toList();
         return Map.of("meta",meta,"data",data);

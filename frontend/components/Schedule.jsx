@@ -3,9 +3,13 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { getData, createLatestRequest } from '../lib/api'
 import { localDay, shift } from '../lib/time'
+import { rememberPosition, restorePosition } from '../lib/navigation'
 import DataState from './DataState'
 import MatchCard from './MatchCard'
 import Shell, { Hero } from './Shell'
+
+// The explicit return link creates a new history entry, unlike browser Back.
+let pendingReturn
 
 function readFilters() {
   const query = new URLSearchParams(location.search)
@@ -67,7 +71,12 @@ export default function Schedule() {
   }, [])
   useEffect(() => {
     if (!filters) return
-    history.replaceState({ ...history.state }, '', url(filters))
+    const nextUrl = url(filters)
+    const sameSelection = location.pathname + location.search === nextUrl
+    history.replaceState({
+      ...history.state,
+      footballPosition: sameSelection ? history.state?.footballPosition : undefined,
+    }, '', nextUrl)
     setState((old) =>
       old.key === url(filters) ? { ...old, loading: true, error: null } : { loading: true },
     )
@@ -85,6 +94,16 @@ export default function Schedule() {
   const { date, leagueId, tz } = filters ?? {}
   const change = (patch) => setFilters({ ...filters, ...patch })
   const back = filters ? url(filters) : '/'
+  useEffect(() => {
+    if (!state.data || state.key !== back || state.loading) return
+    const saved = pendingReturn?.url === back ? pendingReturn.position : history.state?.footballPosition
+    if (!saved) return
+    const frame = requestAnimationFrame(() => {
+      restorePosition(saved)
+      pendingReturn = null
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [state, back])
   const matches = state.data || []
   return (
     <Shell back={back} zone={tz}>
@@ -127,23 +146,45 @@ export default function Schedule() {
         empty={!matches.length && 'Không có trận phù hợp'}
       >
         {leagues.map((league) => {
-          const group = matches.filter((m) => m.league.id === league.id)
-          return (
-            group.length > 0 && (
-              <section className="panel" key={league.id}>
+          const groups = Map.groupBy(
+            matches.filter((m) => m.league.id === league.id),
+            (m) => m.seasonId,
+          )
+          return Array.from(groups, ([seasonId, group]) => {
+            const anchor = 'league-' + league.id + '-' + seasonId
+            const season = league.seasons?.find((s) => s.id === seasonId)
+            return (
+              <section className="panel" key={anchor}>
                 <h2>
                   <span className="flag" aria-hidden>
                     {league.country === 'Việt Nam' ? '★' : '⚽'}
                   </span>
-                  {league.name}
+                  <Link
+                    id={anchor}
+                    href={'/leagues/' + league.id + '?seasonId=' + seasonId}
+                    title="Xem bảng xếp hạng"
+                    onClick={() => rememberPosition({}, anchor)}
+                  >
+                    {league.name}
+                    {groups.size > 1 && ' · ' + (season?.label ?? seasonId)}{' '}
+                    <span aria-hidden="true">›</span>
+                  </Link>
                   <small>{group.length} trận</small>
                 </h2>
                 {group.map((m) => (
-                  <MatchCard key={m.id} match={m} mode={state.meta.mode} />
+                  <MatchCard
+                    key={m.id}
+                    match={m}
+                    mode={state.meta.mode}
+                    href={'/matches/' + m.id + '?from=' + encodeURIComponent(back)}
+                    onOpen={() => {
+                      pendingReturn = { url: back, position: rememberPosition({}, 'match-' + m.id) }
+                    }}
+                  />
                 ))}
               </section>
             )
-          )
+          })
         })}
       </DataState>
       {state.meta?.mode === 'DEMO' && !matches.length && date !== '2026-12-28' && (

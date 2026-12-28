@@ -14,9 +14,9 @@ import vn.football.api.ApiResponse;
 
 @Repository
 public class ScheduleRepository {
-    record Ref(String id, String name) {}
-    record Score(int home, int away) {}
-    record Match(String id, Ref league, String seasonId, String stageId, String round, Ref home, Ref away,
+    public record Ref(String id, String name) {}
+    public record Score(int home, int away) {}
+    public record Match(String id, Ref league, String seasonId, String stageId, String round, Ref home, Ref away,
                  Instant kickoffAt, LocalDate scheduledDate, String status, Integer minute, Score score, Score penalties) {}
     private record Publication(Instant confirmed, boolean stale) {}
     private record Window(long current, long previous, DateRange range,
@@ -37,7 +37,7 @@ public class ScheduleRepository {
         db.query("""
             select p.scope,p.confirmed_at,exists(select from import_run r
               where r.provider=p.provider and r.scope=p.scope and r.id>p.import_id and r.status='FAILED')
-            from publication p where provider=?
+            from publication p where provider=? and (scope in ('catalog','fixtures') or scope like 'fixtures:%')
             """, rs -> {
                 publications.put(rs.getString(1),new Publication(rs.getTimestamp(2).toInstant(),rs.getBoolean(3)));
             },provider);
@@ -127,7 +127,7 @@ public class ScheduleRepository {
         return result;
     }
 
-    private Match match(ResultSet rs) throws SQLException {
+    public static Match match(ResultSet rs) throws SQLException {
         var kickoff = rs.getTimestamp("kickoff_at");
         return new Match(rs.getString("id"),ref(rs,"league"),rs.getString("season_id"),rs.getString("stage_id"),
             rs.getString("round"),ref(rs,"home"),ref(rs,"away"),kickoff==null ? null : kickoff.toInstant(),
@@ -138,11 +138,11 @@ public class ScheduleRepository {
             });
     }
 
-    private Ref ref(ResultSet rs, String key) throws SQLException {
+    private static Ref ref(ResultSet rs, String key) throws SQLException {
         return new Ref(rs.getString(key+"_id"),rs.getString(key+"_name"));
     }
 
-    private Score score(ResultSet rs, String key) throws SQLException {
+    private static Score score(ResultSet rs, String key) throws SQLException {
         return rs.getObject("home_"+key)==null ? null : new Score(rs.getInt("home_"+key),rs.getInt("away_"+key));
     }
 }

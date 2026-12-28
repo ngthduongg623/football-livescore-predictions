@@ -9,6 +9,39 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class SyncSchedulerTest {
+    @Test void progressAcrossBudgetsAndIsolateLocalErrors() {
+        var client=mock(FootballClient.class);
+        var budget=new java.util.concurrent.atomic.AtomicInteger();
+        when(client.remaining()).thenAnswer(call->budget.get());
+        var seen=new ArrayList<String>();
+        var jobs=List.of(SyncScheduler.Scope.CATALOG,SyncScheduler.Scope.PLAYERS,
+            SyncScheduler.Scope.PREVIOUS_PLAYERS,SyncScheduler.Scope.MATCH_DETAILS).stream()
+            .map(scope->new SyncScheduler.Job(scope,()->{
+                int cost=scope==SyncScheduler.Scope.MATCH_DETAILS ? 2 : 1;
+                assertTrue(budget.addAndGet(-cost)>=0);
+                seen.add(scope.name());
+                if(scope==SyncScheduler.Scope.PLAYERS) throw new IllegalStateException("INVALID_STAT");
+            })).toList();
+        var sync=new SyncScheduler(client,jobs,false);
+        for(int day=0;day<3;day++) {
+            budget.set(2);
+            sync.runDue(Instant.EPOCH.plus(Duration.ofDays(day)));
+        }
+        assertEquals(List.of("CATALOG","PLAYERS","PREVIOUS_PLAYERS","MATCH_DETAILS"),seen);
+        seen.clear();
+        budget.set(5);
+        new SyncScheduler(client,jobs,true).runDue(Instant.EPOCH);
+        assertTrue(seen.contains("MATCH_DETAILS"));
+    }
+
+    @Test void accessFailureSuspendsOtherJobs() {
+        var client=mock(FootballClient.class);
+        when(client.remaining()).thenReturn(5);
+        var blocked=new SyncScheduler.Job(SyncScheduler.Scope.CATALOG,()->{throw new IllegalStateException("ACCESS_DENIED");});
+        var later=new SyncScheduler.Job(SyncScheduler.Scope.PLAYERS,()->fail("access denied"));
+        new SyncScheduler(client,List.of(blocked,later),false).runDue(Instant.EPOCH);
+    }
+
     @Test
     void realOnly() {
         var profiles = Profiles.of(SyncScheduler.class.getAnnotation(Profile.class).value());

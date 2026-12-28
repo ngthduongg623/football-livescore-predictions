@@ -9,7 +9,14 @@ WITH samples(ext,league_id,year_no,day_local,kickoff,state,h,a,ph,pa) AS (
     (7,1,2025,'2025-10-21','2025-10-21 19:00+07','FINISHED',0,0,null,null),
     (8,2,2025,'2026-02-10',null,'CANCELLED',null,null,null,null),
     (9,1,2026,'2026-12-27','2026-12-27 18:30+07','SUSPENDED',1,0,null,null),
-    (10,2,2026,'2026-12-29',null,'SCHEDULED',null,null,null,null)
+    (10,2,2026,'2026-12-29',null,'SCHEDULED',null,null,null,null),
+    (11,1,2026,'2026-12-20','2026-12-20 18:00+07','FINISHED',1,1,null,null),
+    (12,1,2026,'2026-12-13','2026-12-13 18:00+07','FINISHED',2,0,null,null),
+    (14,1,2026,'2026-12-06','2026-12-06 18:00+07','FINISHED',0,1,null,null),
+    (15,1,2026,'2026-11-29','2026-11-29 18:00+07','FINISHED',2,0,null,null),
+    (16,1,2026,'2026-11-22','2026-11-22 18:00+07','FINISHED',1,0,null,null),
+    (17,2,2026,'2026-12-19','2026-12-19 18:00+07','FINISHED',2,1,null,null),
+    (18,2,2026,'2026-12-12','2026-12-12 18:00+07','FINISHED',1,1,null,null)
 )
 INSERT INTO fixture(provider,external_id,season_id,stage_id,round,home_id,away_id,kickoff_at,
     scheduled_date,schedule_zone,status,home_goals,away_goals,home_pen,away_pen)

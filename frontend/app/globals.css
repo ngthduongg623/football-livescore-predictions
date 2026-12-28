@@ -1,0 +1,105 @@
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--lime);
+  color: var(--bg);
+  font-weight: bold;
+  transform: translateY(-150%);
+}
+.skip-link:focus {
+  transform: none;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:where(a, button, input, select, [tabindex]):focus-visible {
+  outline: 3px solid #67ddeb;
+  outline-offset: 2px;
+  scroll-margin-block: 14px;
+}
+.panel :is(.match, .profile-row, [role='region']):focus-visible,
+nav a:focus-visible {
+  outline-offset: -4px;
+}
+[role='alert'] {
+  padding: 12px 16px;
+  margin-block: 12px;
+  border-inline-start: 4px solid #ffbf75;
+  background: #372920;
+  overflow-wrap: anywhere;
+}
+[role='alert'] p {
+  margin-block: 4px 10px;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+@media (max-width: 420px) {
+  .bar nav {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .bar .zone {
+    max-width: 53%;
+    overflow-wrap: anywhere;
+  }
+  .picker label,
+  .status,
+  .pair,
+  .team,
+  .toolbar > *,
+  .calendar button {
+    min-width: 0;
+  }
+  .calendar button {
+    flex: 1;
+    padding-inline: 2px;
+  }
+  .match {
+    grid-template-columns: 65px minmax(0, 1fr) auto;
+    padding-inline: 9px;
+  }
+  .pair {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 2px;
+  }
+  .match .status {
+    overflow-wrap: anywhere;
+  }
+  .match .team {
+    gap: 4px;
+  }
+  .match .result {
+    padding-inline: 3px;
+  }
+  .panel h2 {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+  .heroCopy {
+    width: 100%;
+  }
+  .toolbar input[type='date'] {
+    min-width: 145px;
+  }
+  .toolbar select {
+    min-width: 120px;
+  }
+  .rank-filters label {
+    min-width: 0;
+  }
+  .rank-filters select {
+    padding-inline: 6px;
+  }
+}

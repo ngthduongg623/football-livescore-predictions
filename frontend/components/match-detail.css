@@ -1,0 +1,117 @@
+.scoreboard .match {
+  background: radial-gradient(ellipse at top, #174739, #102427 80%);
+  padding-block: 32px;
+}
+.scoreboard .result b {
+  font-size: 30px;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  gap: 16px;
+  align-items: start;
+}
+.detail-grid .panel {
+  margin: 0;
+  min-width: 0;
+}
+.timeline ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.timeline .event {
+  gap: 18px;
+  align-items: start;
+  padding: 18px 20px;
+  border-top: 1px solid var(--line);
+}
+.event b {
+  min-width: 48px;
+  text-align: right;
+}
+.event div {
+  display: grid;
+  gap: 2px;
+  border-left: 3px solid var(--lime);
+  padding-left: 14px;
+}
+.event[data-kind='REVOKED'] div,
+.event[data-kind='RED_CARD'] div {
+  border-color: #ff867c;
+}
+.event[data-kind='YELLOW_CARD'] div {
+  border-color: #ffcf57;
+}
+.event[data-kind='SUBSTITUTION'] div,
+.event[data-kind='VAR'] div {
+  border-color: #64d8ec;
+}
+.event small,
+.event span + span {
+  font-size: 13px;
+  color: var(--dim);
+}
+.comparison table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  text-align: center;
+}
+.comparison th,
+.comparison td {
+  padding: 14px 6px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.comparison th:nth-child(2) {
+  width: 40%;
+}
+.comparison th:first-child {
+  color: var(--lime);
+}
+.comparison th:last-child {
+  color: #75d3ff;
+}
+.comparison td {
+  font-size: 18px;
+  font-weight: 700;
+}
+.comparison td span,
+.comparison tbody th,
+.comparison th:nth-child(2) {
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 400;
+}
+.comparison .split {
+  display: block;
+  height: 5px;
+  background: #75d3ff;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 7px auto 0;
+}
+.split i {
+  display: block;
+  background: var(--lime);
+  height: 100%;
+}
+@media (max-width: 760px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .scoreboard .match {
+    padding-block: 20px;
+  }
+  .scoreboard .result b {
+    font-size: 20px;
+  }
+  .scoreboard h2 {
+    flex-wrap: wrap;
+  }
+  .comparison td span {
+    display: block;
+    font-size: 12px;
+  }
+}

@@ -8,11 +8,11 @@ màn hình, giữ nguyên tiêu điểm khi dữ liệu cập nhật.
 
 | Tuyến Next.js | Hành vi quan sát được | Đối chiếu |
 |---|---|---|
-| `/?date=…&leagueId=…` | Ngày mặc định theo thiết bị, hiển thị múi giờ, điều hướng ngày, nhóm theo giải. Ngày trống có “Không có trận phù hợp”, xóa lọc và mở “Mô phỏng” | FR-001, FR-002 |
+| `/?date=…&leagueId=…` | Ngày mặc định theo thiết bị, hiển thị múi giờ, điều hướng ngày, nhóm theo giải và mùa. Mở bảng xếp hạng đúng mùa của nhóm. Ngày trống có “Không có trận phù hợp”, xóa lọc và mở “Mô phỏng” | FR-001, FR-002 |
 | `/matches/[matchId]` | Tỷ số, luân lưu riêng, diễn biến theo phút gồm bù giờ, nhãn bàn bị hủy, thống kê hai cột dưới đúng đội, % kiểm soát bóng, phân biệt 0 và “Chưa có dữ liệu” | FR-005–007 |
 | `/leagues/[leagueId]?seasonId=…&stageId=…` | Chọn mùa và bảng, cập nhật cả tiêu đề và dòng cùng lúc. Mở đội từ từng dòng. Ghi lý do nếu giai đoạn không xếp hạng | FR-008 |
 | `/search?q=…&page=…` | Nhóm hoặc ghi nhãn loại kết quả. Phân biệt cầu thủ cùng tên qua đội, vị trí và mùa. Chọn kết quả để mở đúng trang | FR-009 |
-| `/teams/[teamId]?seasonId=…` | Đội hình dẫn tới cầu thủ, lịch và kết quả dẫn tới trận. Phong độ theo góc nhìn đội kèm số trận thực tế | FR-010–011 |
+| `/teams/[teamId]?seasonId=…` | Đội hình dẫn tới cầu thủ, lịch và kết quả dẫn tới trận. Khi thiếu nguồn cầu thủ, báo chưa có đội hình và giữ lịch, kết quả, phong độ. Phong độ theo góc nhìn đội kèm số trận thực tế | FR-010–011 |
 | `/players/[playerId]?seasonId=…&teamId=…` | Vị trí, đội, giải, mùa, ra sân, bàn và kiến tạo. Đổi đội phải đổi đồng thời phạm vi và số liệu | FR-012 |
 | `/simulations` và `/simulations/[matchId]` | Chọn kịch bản, bắt đầu, xem tất cả hoặc đang diễn ra, mở trận và chạy lại. Luôn ghi “Mô phỏng” cạnh tỷ số. Có lối trở về lịch thật | FR-001–005 |
 

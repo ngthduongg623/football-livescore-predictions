@@ -46,7 +46,8 @@ export default function MatchCard({ match, mode, href, onOpen }) {
       </div>
       <div className="pair">
         <Team team={home} />
-        <div className="result" aria-live="polite" aria-atomic="true">
+        <div className="result" aria-live={sim ? 'polite' : undefined} aria-atomic={sim || undefined}>
+          {sim && <span className="visually-hidden">Mô phỏng, {home.name} gặp {away.name}, tỷ số </span>}
           {score ? (
             <b data-score>
               {score.home}–{score.away}

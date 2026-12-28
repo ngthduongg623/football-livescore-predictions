@@ -88,6 +88,7 @@ public class FootballClient {
                 JsonNode errors = body.path("errors");
                 if ((errors.isContainer() && !errors.isEmpty()) || errors.isString() && !errors.asString().isBlank()) {
                     if (errors.has("requests") || errors.has("rateLimit")) pause(null);
+                    if (errors.has("plan")) throw new IllegalStateException("PLAN_RESTRICTION");
                     throw new IllegalStateException("PROVIDER_ERROR");
                 }
                 if (path.equals("status")) {
@@ -115,6 +116,31 @@ public class FootballClient {
                 throw new IllegalStateException("INVALID_RESPONSE");
             }
         }
+    }
+
+    public static boolean stopsSync(RuntimeException failure) {
+        return switch (String.valueOf(failure.getMessage())) {
+            case "MISSING_KEY", "ACCESS_DENIED", "QUOTA", "SOURCE_UNAVAILABLE", "INTERRUPTED" -> true;
+            default -> false;
+        };
+    }
+
+    // Each item has its own publication. A rejected item must not block independent items.
+    public static <T> void syncIndependent(FootballClient client, Iterable<T> items, Consumer<T> action) {
+        RuntimeException rejected=null;
+        boolean attempted=false;
+        for (T item:items) {
+            // Do not record a new attempt for an item we cannot even start.
+            if (attempted && client.remaining()<=0) throw new IllegalStateException("QUOTA");
+            attempted=true;
+            try {
+                action.accept(item);
+            } catch (RuntimeException failure) {
+                if (stopsSync(failure) || client.remaining()<=0) throw failure;
+                rejected=failure;
+            }
+        }
+        if (rejected!=null) throw rejected;
     }
 
     public void forEachPage(String path, Map<String, ?> params, Consumer<JsonNode> accept) {

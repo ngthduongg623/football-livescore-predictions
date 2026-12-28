@@ -30,8 +30,16 @@ public class CatalogImporter {
             List<Entry> entries = new ArrayList<>();
             for (var league : Competition.SUPPORTED) {
                 for (var season : league.seasons(client)) {
-                    var teams = client.get("teams", Map.of("league",league.id(),"season",season.year()))
-                        .path("response").valueStream().map(node -> node.path("team")).toList();
+                    var response=client.get("teams", Map.of("league",league.id(),"season",season.year()));
+                    var rows=response.path("response");
+                    if (!rows.isArray() || response.at("/paging/current").asInt(1)!=1
+                            || response.at("/paging/total").asInt(1)!=1
+                            || (response.has("results") && (!response.get("results").isIntegralNumber()
+                            || response.get("results").asLong()!=rows.size())))
+                        throw new IllegalStateException("INCOMPLETE_TEAMS");
+                    var teams=rows.valueStream().map(node->node.path("team")).toList();
+                    if (teams.stream().map(team->team.path("id").asLong()).distinct().count()!=teams.size())
+                        throw new IllegalStateException("DUPLICATE_TEAM");
                     if (teams.isEmpty()) throw new IllegalStateException("EMPTY_TEAMS");
                     var entry = new Entry(league, season, teams);
                     entries.add(entry);
@@ -64,9 +72,10 @@ public class CatalogImporter {
             """, Long.class, leagueId, season.year(), season.start(), season.end(), season.label(),
             season.current(), season.coverage().toString());
         db.update("""
-            insert into stage(season_id,name,has_table) values(?,'Regular Season',?)
+            insert into stage(season_id,name,has_table) values(?,'Regular Season',true)
             on conflict (season_id,name,group_code) do update set has_table=excluded.has_table
-            """, seasonId, season.coverage().path("standings").asBoolean(true));
+            """, seasonId); // Coverage describes source access, not the competition format.
+        db.update("update participation set active=false where season_id=?",seasonId);
         for (var team : entry.teams()) {
             if (team.path("id").asInt() <= 0 || !team.path("name").isString()) {
                 throw new IllegalStateException("INVALID_TEAM");
@@ -75,7 +84,7 @@ public class CatalogImporter {
                 insert into team(provider,external_id,name) values(?,?,?)
                 on conflict(provider,external_id) do update set name=excluded.name returning id
                 """, Long.class, ImportPublisher.PROVIDER, team.get("id").asInt(), team.get("name").asString());
-            db.update("insert into participation(season_id,team_id) values(?,?) on conflict do nothing", seasonId, id);
+            db.update("insert into participation(season_id,team_id) values(?,?) on conflict(season_id,team_id) do update set active=true", seasonId, id);
         }
     }
 }

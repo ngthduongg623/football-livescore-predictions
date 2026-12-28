@@ -1,6 +1,7 @@
 package vn.football.matches;
 
 import java.time.OffsetDateTime;
+import java.util.HashSet;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -28,10 +29,11 @@ public class FixtureImporter {
             join season c on c.league_id=l.id and c.is_current
             join season s on s.league_id=l.id and s.start_year=c.start_year-?
             join stage g on g.season_id=s.id and g.name='Regular Season' and g.group_code='ALL'
-            where l.provider=? order by l.id
+            left join publication p on p.provider=l.provider and p.scope='fixtures:'||s.id
+            where l.provider=? order by p.confirmed_at nulls first,l.id
             """, (rs,n) -> new Season(rs.getLong(1),rs.getInt(2),rs.getInt(3),rs.getLong(4)),
             current ? 0 : 1, ImportPublisher.PROVIDER);
-        for (var season : seasons) {
+        FootballClient.syncIndependent(client,seasons,season -> {
             long run = publisher.begin("fixtures:" + season.id());
             try {
                 var response = client.get("fixtures", Map.of("league",season.league(),"season",season.year()));
@@ -40,13 +42,17 @@ public class FixtureImporter {
                         || response.path("results").asInt(rows.size()) != rows.size()) {
                     throw new IllegalStateException("INCOMPLETE_FIXTURES");
                 }
+                var ids=new HashSet<Long>();
+                for (var row:rows) {
+                    if (!ids.add(row.at("/fixture/id").asLong())) throw new IllegalStateException("DUPLICATE_FIXTURE");
+                }
                 publisher.stage(run,1,1,rows.toString());
                 publisher.publish(run,null,pages -> rows.forEach(row -> save(season,row)));
             } catch (RuntimeException e) {
                 publisher.fail(run);
                 throw e;
             }
-        }
+        });
     }
 
     static String status(String code) {
@@ -65,11 +71,29 @@ public class FixtureImporter {
         };
     }
 
-    private Integer goals(JsonNode score, String side) {
+    private static Integer goals(JsonNode score, String side) {
         var value = score.path(side);
         if (value.isMissingNode() || value.isNull()) return null;
-        if (!value.isIntegralNumber() || value.asInt(-1)<0) throw new IllegalStateException("INVALID_GOALS");
+        if (!value.isIntegralNumber() || !value.canConvertToInt() || value.asInt(-1)<0) throw new IllegalStateException("INVALID_GOALS");
         return value.asInt();
+    }
+
+    public record Result(Integer home,Integer away,Integer homePen,Integer awayPen) {}
+
+    public static Result result(JsonNode row) {
+        String code=row.at("/fixture/status/short").asString("");
+        var score=row.path("goals");
+        var extra=row.at("/score/extratime");
+        if (code.equals("PEN")) score=extra.hasNonNull("home") ? extra : row.at("/score/fulltime");
+        var penalties=code.equals("P") || code.equals("PEN") ? row.at("/score/penalty") : null;
+        Integer home=goals(score,"home"), away=goals(score,"away");
+        Integer ph=penalties==null?null:goals(penalties,"home");
+        Integer pa=penalties==null?null:goals(penalties,"away");
+        if ("FINISHED".equals(status(code)) && (home==null || away==null ||
+                (code.equals("PEN") && (!home.equals(away) || ph==null || pa==null || ph.equals(pa))))) {
+            throw new IllegalStateException("INVALID_FINAL_SCORE");
+        }
+        return new Result(home,away,ph,pa);
     }
 
     void save(Season season, JsonNode row) {
@@ -78,10 +102,7 @@ public class FixtureImporter {
                 || row.at("/league/season").asInt()!=season.year()) throw new IllegalStateException("WRONG_FIXTURE");
         String code = row.at("/fixture/status/short").asString("");
         var date = OffsetDateTime.parse(row.at("/fixture/date").asString());
-        var score = row.path("goals");
-        var extra = row.at("/score/extratime");
-        if (code.equals("PEN")) score = extra.hasNonNull("home") ? extra : row.at("/score/fulltime");
-        var penalties = code.equals("P") || code.equals("PEN") ? row.at("/score/penalty") : null;
+        var result=result(row);
         int changed = db.update("""
             insert into fixture(provider,external_id,season_id,stage_id,round,home_id,away_id,kickoff_at,
                 scheduled_date,schedule_zone,status,home_goals,away_goals,home_pen,away_pen)
@@ -94,8 +115,7 @@ public class FixtureImporter {
                 home_pen=excluded.home_pen,away_pen=excluded.away_pen
             """, ImportPublisher.PROVIDER,id,season.id(),season.stage(),row.at("/league/round").asString(null),
             code.equals("TBD") ? null : date,date.toLocalDate(),date.getOffset().toString(),status(code),
-            goals(score,"home"),goals(score,"away"),
-            penalties == null ? null : goals(penalties,"home"),penalties == null ? null : goals(penalties,"away"),
+            result.home(),result.away(),result.homePen(),result.awayPen(),
             ImportPublisher.PROVIDER,row.at("/teams/home/id").asLong(),row.at("/teams/away/id").asLong());
         if (changed!=1) throw new IllegalStateException("UNKNOWN_TEAM");
     }

@@ -14,6 +14,11 @@ export function rememberPosition(filters, elementId) {
 export function restorePosition(position = history.state?.footballPosition) {
   if (!position) return
   const row = document.getElementById(position.elementId)
-  if (row) window.scrollBy(0, row.getBoundingClientRect().top - position.offset)
-  else window.scrollTo(0, 0)
+  if (row) {
+    row.focus({ preventScroll: true })
+    window.scrollBy(0, row.getBoundingClientRect().top - position.offset)
+  } else {
+    document.getElementById('main')?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }
 }

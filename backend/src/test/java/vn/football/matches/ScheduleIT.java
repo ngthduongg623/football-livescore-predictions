@@ -17,6 +17,7 @@ import org.springframework.mock.env.MockEnvironment;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Map;
+import java.util.List;
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -137,6 +138,23 @@ class ScheduleIT {
         assertNull(match.minute());
         assertEquals(new ScheduleRepository.Score(1,1),match.score());
         assertEquals(new ScheduleRepository.Score(4,3),match.penalties());
+        var corrected=moved.replace("4,","5,");
+        var duplicate=moved.replace("}]}", "},"+json.readTree(corrected).at("/response/0")+"]}");
+        var params=Map.of("league",39,"season",2026);
+        when(source.get("fixtures",params)).thenReturn(json.readTree(duplicate),json.readTree(corrected),json.readTree(moved));
+        assertThrows(IllegalStateException.class,()->importer.refresh(true));
+        var retained=repository.read(date.plusDays(1),zone,null);
+        assertTrue(retained.meta().stale());
+        assertEquals(latest.data(),retained.data());
+        importer.refresh(true);
+        assertEquals(new ScheduleRepository.Score(5,3),repository.read(date.plusDays(1),zone,null).data().getFirst().penalties());
+        importer.refresh(true);
+        for (String bad:List.of(moved.replace("penalty","missing"),moved.replace("away\":3","away\":4"),
+                moved.replace("PEN","FT"))) {
+            when(source.get("fixtures",Map.of("league",39,"season",2026))).thenReturn(json.readTree(bad));
+            assertThrows(IllegalStateException.class,()->importer.refresh(true));
+            assertEquals(match,repository.read(date.plusDays(1),zone,null).data().getFirst());
+        }
         day("2026-12-29",zone.getId()).andExpect(jsonPath("$.data[0].penalties.home").value(4))
             .andExpect(jsonPath("$.data[0].score.home").value(1));
         assertAll(

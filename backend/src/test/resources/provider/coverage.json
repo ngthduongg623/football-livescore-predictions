@@ -189,10 +189,14 @@
                 "id": 2
               },
               "points": 3,
-              "all": {
-                "played": 1
-              },
-              "update": "2026-09-10T18:30:00Z"
+              "goalsDiff": 1,
+              "all": { "played": 1, "win": 1, "draw": 0, "lose": 0, "goals": { "for": 1, "against": 0 } },
+              "update": "YEAR-09-10T20:30:00Z"
+            },
+            {
+              "rank": 2, "team": { "id": 1 }, "points": 0, "goalsDiff": -1,
+              "all": { "played": 1, "win": 0, "draw": 0, "lose": 1, "goals": { "for": 0, "against": 1 } },
+              "update": "YEAR-09-10T20:30:00Z"
             }
           ]
         ]
@@ -204,7 +208,8 @@
       "time": {
         "elapsed": 5
       },
-      "type": "Goal"
+      "type": "Goal",
+      "team": {"id": 2}
     }
   ],
   "fixtures/statistics": [
@@ -242,7 +247,7 @@
   "players": [
     {
       "player": {
-        "id": 42
+        "id": 42, "name": "Sample Player"
       },
       "statistics": [
         {

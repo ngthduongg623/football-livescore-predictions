@@ -29,6 +29,10 @@ class CoverageTest {
                     body = body.replace("2025", "2024").replace("2026-05", "2025-05");
                 }
                 if (key.equals("fixtures")) body = switch (failure) {
+                    case "pen", "missingPen" -> body.replace("\"short\":\"FT\"", "\"short\":\"PEN\"")
+                        .replace("\"goals\":", "\"score\":{\"fulltime\":{\"home\":1,\"away\":1},"
+                            + (failure.equals("pen") ? "\"penalty\"" : "\"missing\"")
+                            + ":{\"home\":3,\"away\":4}},\"goals\":");
                     case "empty" -> "[]";
                     case "scheduled" -> body.replace("\"FT\"", "\"NS\"");
                     case "date" -> body.replace("09-10T", "02-30T");
@@ -44,7 +48,9 @@ class CoverageTest {
                     case "events" -> "[]";
                     case "minute" -> body.replace("\"elapsed\":5", "\"elapsed\":-1");
                     case "type" -> "[{}]";
-                    case "fallback" -> query.contains("fixture=11") ? "[]" : body;
+                    case "unknownTeam" -> body.replace("\"id\":2", "\"id\":99");
+                    case "missingTeam" -> body.replace("\"team\"", "\"absent\"");
+                    case "fallback" -> query.contains("fixture=11") ? body.replace("\"id\":2", "\"id\":99") : body;
                     default -> body;
                 };
                 if (key.equals("fixtures/statistics")) body = switch (failure) {
@@ -56,6 +62,11 @@ class CoverageTest {
                     case "awayTarget" -> body.replace("Shots on Goal\",\"value\":1", "Shots on Goal\",\"value\":null");
                     default -> body;
                 };
+                if (key.equals("standings") && failure.startsWith("column-"))
+                    body=body.replace(failure.substring(7),"missing");
+                if (key.equals("standings") && failure.equals("lastRow"))
+                    body=body.replace("\"against\":1","\"missing\":1");
+                if (key.equals("players") && failure.equals("name")) body=body.replace("name","missing");
                 if (key.equals("players") && failure.equals("games")) body = body.replace("appearences", "absent");
                 if (key.equals("players") && failure.equals("goals")) body = body.replace("\"total\":0", "\"total\":null");
                 if (query.contains("league=")) {
@@ -110,10 +121,15 @@ class CoverageTest {
     @CsvSource({
         "gap,NO_PREVIOUS_SEASON", "same,INVALID_TEAMS", "noTeam,INVALID_TEAMS",
         "empty,MISSING_SCHEDULE", "scheduled,MISSING_RESULT", "date,INVALID_FIXTURE_DATE", "undated,MISSING_FIXTURE_DATE",
+        "unknownTeam,INVALID_EVENT_TEAM", "missingTeam,INVALID_EVENT_TEAM",
         "result,MISSING_AWAY_GOALS", "events,MISSING_EVENTS", "minute,INVALID_EVENT_MINUTE",
         "type,MISSING_EVENT_TYPE", "noAway,MISSING_AWAY_TOTAL_SHOTS",
         "homeTotal,MISSING_HOME_TOTAL_SHOTS", "homeTarget,MISSING_HOME_SHOTS_ON_GOAL",
         "awayTotal,MISSING_AWAY_TOTAL_SHOTS", "awayTarget,MISSING_AWAY_SHOTS_ON_GOAL",
+        "lastRow,MISSING_STANDINGS",
+        "column-win,MISSING_STANDINGS", "column-draw,MISSING_STANDINGS", "column-lose,MISSING_STANDINGS",
+        "column-for,MISSING_STANDINGS", "column-against,MISSING_STANDINGS", "column-goalsDiff,MISSING_STANDINGS",
+        "missingPen,INVALID_FINAL_SCORE", "name,MISSING_PLAYER_NAME",
         "games,MISSING_APPEARANCES", "goals,MISSING_PLAYER_GOALS"
     })
     void explainsFailureForEachPair(String scenario, String reason) {
@@ -132,6 +148,16 @@ class CoverageTest {
         for (var row : report.rows()) {
             assertEquals(java.util.List.of("MISSING_HOME_TOTAL_SHOTS", "MISSING_HOME_SHOTS_ON_GOAL",
                 "MISSING_AWAY_TOTAL_SHOTS", "MISSING_AWAY_SHOTS_ON_GOAL"), row.get("issues"));
+        }
+    }
+
+    @Test
+    void separatesPenalties() {
+        var report=run("pen");
+        assertTrue(report.passed());
+        for (var row:report.rows()) {
+            assertEquals(1,json.valueToTree(row.get("goals")).path("home").asInt());
+            assertEquals(4,json.valueToTree(row.get("penalties")).path("away").asInt());
         }
     }
 

@@ -55,6 +55,8 @@ giữa giao diện và dịch vụ. [Mô hình và tập trạng thái](../data-
   hoa thường. q dài 1–100 ký tự. page bắt đầu từ 1, size mặc định 20, tối đa 50.
   Sắp theo name, type, id rồi phạm vi đội và mùa. type là LEAGUE, TEAM hoặc PLAYER.
   Mỗi lựa chọn cầu thủ xác định rõ đội và mùa. Tên trùng vẫn trả các mã riêng.
+- Khi có danh mục và lịch nhưng chưa công bố cầu thủ, hồ sơ đội trả 200 với
+  `squad=null` và `meta.stale=true`. Giữ nguyên lịch, kết quả và phong độ đã xác nhận.
 - squad gồm Ref cầu thủ và position. upcoming và results là danh sách Match.
   form có matches tối đa năm trận kèm outcome W/D/L theo đội, played, won,
   drawn và lost. teams trong hồ sơ là danh sách Ref. Từ chối tổ hợp đội và mùa

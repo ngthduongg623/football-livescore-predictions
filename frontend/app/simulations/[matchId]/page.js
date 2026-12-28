@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { useSimulation } from '../layout'
-import MatchCard from '../../../components/MatchCard'
+import MatchDetail from '../../../components/MatchDetail'
 
 export default function SimulationDetail() {
   const { run } = useSimulation()
@@ -22,22 +22,7 @@ export default function SimulationDetail() {
       {!match ? (
         <p role="alert">Không tìm thấy trận mô phỏng</p>
       ) : (
-        <section className="panel">
-          <h2>{match.league.name}</h2>
-          <MatchCard match={match} mode="SIMULATION" />
-          <h2>Diễn biến</h2>
-          {!match.events.length && <p role="status">Chưa có diễn biến</p>}
-          {match.events.map((event) => (
-            <p className="event" key={event.id}>
-              <b>
-                {event.minute}
-                {event.addedMinute ? '+' + event.addedMinute : ''}′
-              </b>
-              {event.revoked ? 'Bàn bị hủy' : 'Bàn thắng'} ·{' '}
-              {event.teamId === match.home.id ? match.home.name : match.away.name}
-            </p>
-          ))}
-        </section>
+        <MatchDetail match={match} mode="SIMULATION" />
       )}
     </>
   )

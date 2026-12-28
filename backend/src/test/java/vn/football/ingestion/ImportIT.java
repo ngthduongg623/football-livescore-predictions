@@ -24,6 +24,31 @@ class ImportIT {
     static final PostgreSQLContainer pg = new PostgreSQLContainer("postgres:19.0");
 
     @Test
+    void resumeAcrossBatchRestarts() {
+        var source = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
+        Flyway.configure().dataSource(source).load().migrate();
+        var db = new JdbcTemplate(source);
+        var budget=new java.util.concurrent.atomic.AtomicInteger();
+        var client=new FootballClient(RestClient.create(),"test",2) {
+            @Override public int remaining() { return budget.get(); }
+        };
+        var observed=new java.util.ArrayList<SyncScheduler.Scope>();
+        var expected=java.util.List.of(SyncScheduler.Scope.CATALOG,SyncScheduler.Scope.PLAYERS,
+            SyncScheduler.Scope.PREVIOUS_PLAYERS,SyncScheduler.Scope.MATCH_DETAILS);
+        var jobs=expected.stream().map(scope->new SyncScheduler.Job(scope,()->{
+            assertTrue(budget.addAndGet(-2)>=0);
+            observed.add(scope);
+        })).toList();
+        for (int day=0;day<4;day++) {
+            budget.set(2);
+            var batch=new SyncScheduler(client,jobs,true);
+            batch.restoreCursor(db);
+            batch.runDue(Instant.EPOCH.plusSeconds(day*86400L));
+        }
+        assertEquals(expected,observed);
+    }
+
+    @Test
     void onlyCompleteCurrentRunCanPublish() {
         var source = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
         Flyway.configure().dataSource(source).load().migrate();
@@ -72,6 +97,9 @@ class ImportIT {
             int year = 2026;
             boolean failed;
             boolean gap;
+            int member=124;
+            int reported=2;
+            int budget=2;
 
             Provider() {
                 super(RestClient.create(), "test", 100);
@@ -79,8 +107,19 @@ class ImportIT {
 
             @Override
             public JsonNode get(String path, Map<String, ?> parameters) {
+                if (path.equals("players")) {
+                    if (budget==0) throw new IllegalStateException("QUOTA");
+                    budget--;
+                    return json.readTree("""
+                        {"paging":{"current":1,"total":1},"response":[{"player":{"id":9,"name":"A"},
+                        "statistics":[{"league":{"id":%s,"season":%s},"team":{"id":123}}]}]}
+                        """.formatted(parameters.get("league"),parameters.get("season")));
+                }
                 if (path.equals("teams")) {
-                    return json.readTree("{\"response\":[{\"team\":{\"id\":123,\"name\":\"United\"}}]}");
+                    return json.readTree("""
+                        {"results":%d,"response":[{"team":{"id":123,"name":"United"}},
+                        {"team":{"id":%d,"name":"City"}}]}
+                        """.formatted(reported,member));
                 }
                 String body = leagues.toString().replace("2027","2028")
                     .replace("2026","2027").replace("2025","2026");
@@ -106,11 +145,52 @@ class ImportIT {
         assertEquals(before.data(), after.data());
         assertEquals(0, db.queryForObject("select count(*) from season where start_year=2024", Integer.class));
         client.gap = false;
+        client.member=125;
+        client.reported=3;
+        assertThrows(IllegalStateException.class,catalog::refresh);
+        assertEquals(0,db.queryForObject("select count(*) from team where external_id=125",Integer.class));
+        client.reported=2;
+        catalog.refresh();
+        assertEquals(0,db.queryForObject("select count(*) from participation p join team t on t.id=p.team_id where p.active and t.external_id=124",Integer.class));
         client.year = 2027;
         catalog.refresh();
         assertEquals(5, db.queryForObject("select count(*) from season where is_current and start_year=2027", Integer.class));
         assertEquals(5, api.leagues().data().size());
         assertFalse(api.leagues().meta().stale());
+        for (int cycle=0;cycle<6;cycle++) {
+            client.budget=2;
+            var players=new vn.football.catalog.PlayerImporter(db,client,publisher,json);
+            boolean current=cycle<3;
+            assertThrows(IllegalStateException.class,()->players.refresh(current));
+        }
+        assertEquals(10,db.queryForObject("select count(*) from publication where scope like 'players:%'",Integer.class));
+        db.update("delete from publication where scope like 'players:%'");
+        class Limited extends FootballClient {
+            int remaining=2;
+            int brokenLeague;
+            Limited() { super(RestClient.create(),"test",2); }
+            @Override public int remaining() { return remaining; }
+            @Override public JsonNode get(String path,Map<String,?> parameters) {
+                assertTrue(remaining-- > 0,"exceeded quota");
+                int league=(int)parameters.get("league");
+                int page=(int)parameters.get("page");
+                if (brokenLeague==0) brokenLeague=league;
+                int team=league==brokenLeague && page==2 ? 999 : 123;
+                return json.readTree("""
+                    {"paging":{"current":%d,"total":2},"response":[{"player":{"id":%d,"name":"Test"},
+                    "statistics":[{"league":{"id":%d,"season":2027},"team":{"id":%d}}]}]}
+                    """.formatted(page,page+40,league,team));
+            }
+        }
+        var limited=new Limited();
+        for (int i=0;i<2;i++) {
+            limited.remaining=2;
+            var importer=new vn.football.catalog.PlayerImporter(db,limited,publisher,json);
+            assertThrows(IllegalStateException.class,()->importer.refresh(true));
+            assertEquals(0,limited.remaining);
+            assertEquals(i,db.queryForObject("select count(*) from publication where scope like 'players:%'",Integer.class));
+            assertEquals(i*2,db.queryForObject("select count(*) from player where external_id in (41,42)",Integer.class));
+        }
         client.failed = true;
         assertThrows(java.time.DateTimeException.class, catalog::refresh);
         assertTrue(api.leagues().meta().stale());

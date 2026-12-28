@@ -1,3 +1,5 @@
+'use client'
+import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 
 export function Ball() {
@@ -13,8 +15,20 @@ export function Ball() {
 }
 
 export default function Shell({ sim = false, back = '/', zone, children }) {
+  const path = usePathname()
   return (
     <>
+      <a
+        href="#main"
+        className="skip-link"
+        onClick={(event) => {
+          // Changing the fragment would trigger the schedule's history listener.
+          event.preventDefault()
+          document.getElementById('main')?.focus()
+        }}
+      >
+        Đến nội dung chính
+      </a>
       <header>
         <div className="wrap bar">
           <Link href={back} className="brand">
@@ -22,7 +36,10 @@ export default function Shell({ sim = false, back = '/', zone, children }) {
             Sân Cỏ
           </Link>
           <nav>
-            <Link href={back} aria-current={!sim ? 'page' : undefined}>
+            <Link href="/search" aria-current={path === '/search' ? 'page' : undefined}>
+              Tìm kiếm
+            </Link>
+            <Link href={back} aria-current={path === '/' ? 'page' : undefined}>
               Lịch thi đấu
             </Link>
             <Link
@@ -50,7 +67,9 @@ export default function Shell({ sim = false, back = '/', zone, children }) {
           )}
         </div>
       </header>
-      <main className="wrap">{children}</main>
+      <main className="wrap" id="main" tabIndex={-1}>
+        {children}
+      </main>
     </>
   )
 }

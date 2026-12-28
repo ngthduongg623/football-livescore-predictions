@@ -1,7 +1,6 @@
 # Hướng dẫn kiểm chứng sau khi triển khai
 
-Các lệnh PowerShell dưới đây mô tả giao diện chạy dự kiến của dự án sau bước
-`$speckit-implement`. Khởi đầu mỗi cửa sổ tại thư mục gốc repo. Cần JDK 21,
+Khởi đầu mỗi cửa sổ PowerShell tại thư mục gốc repo. Cần JDK 21,
 Node.js 24.15+ dòng 24, npm, Docker với Compose và trình duyệt Chromium của
 Playwright. Dùng cơ sở dữ liệu kiểm thử riêng để kiểm tra dữ liệu mẫu.
 
@@ -17,14 +16,16 @@ if (-not (Test-Path -LiteralPath .env)) {
 
 Đặt `POSTGRES_DB=football`, `POSTGRES_USER` và `POSTGRES_PASSWORD` trong `.env`
 ở gốc dự án. Cấu hình Spring Boot đọc cùng tệp qua hồ sơ local, kết nối localhost
-cổng 5432. Chỉ cấp `API_FOOTBALL_KEY` cho tiến trình Java khi dùng dữ liệu thật.
+cổng `POSTGRES_PORT` (mặc định 5432, lần kiểm tra này dùng 5433). Chỉ cấp
+`API_FOOTBALL_KEY` ở backend khi dùng dữ liệu thật. Hồ sơ local đọc được khóa
+trong tệp `.env` ở gốc. Không đưa khóa vào mã nguồn hoặc cấu hình Next.js.
 Next.js chuyển tiếp `/api/v1` tới localhost cổng 8080.
 
 Trong cửa sổ thứ nhất, khởi động dịch vụ Compose `db` dùng `postgres:19.0`.
 Gắn volume mới `football_pg19` tại `/var/lib/postgresql`. Khi khởi tạo volume trống,
 ảnh tạo `football` theo `POSTGRES_DB` và chạy tệp khởi tạo từ `db/init/` được gắn
 vào `/docker-entrypoint-initdb.d` để tạo `football_demo`. Nếu cổng 5432 đang dùng,
-đổi cổng phía máy chủ trong Compose và địa chỉ kết nối của Spring Boot cùng lúc.
+đặt `POSTGRES_PORT` trong `.env` để Compose và Spring Boot cùng dùng cổng mới.
 
 ```powershell
 docker compose up -d --wait db
@@ -99,14 +100,14 @@ Trong bước `verify`, kiểm thử tích hợp phải xác nhận các điều
    cũ. Chỉ thế hệ còn quyền chạy được phép cập nhật dữ liệu.
 
 Dừng máy chủ phát triển Next.js trước khi dựng bản kiểm thử. Giữ backend demo
-đang chạy. Cấu hình Playwright dự kiến tự khởi động `npm run start` trên cổng 3000.
+đang chạy. Playwright tự khởi động `npm run start` trên cổng 3000.
 
 ```powershell
 Set-Location frontend
 npm run test:unit
 npm run build
 npx playwright install chromium
-npm run test:e2e
+npm run test:e2e -- --workers=1
 ```
 
 Kết quả mong đợi gồm kiểm tra định dạng JSON, giao dịch khi lỗi giữa trang,
@@ -119,22 +120,30 @@ cho các mốc dài. Ghi lại kết quả kiểm tra với người dùng riên
 Dùng cơ sở dữ liệu `football` cho cả `coverage` và `real`. Tài khoản cần quyền
 đọc các mùa mục tiêu và toàn bộ trang cầu thủ theo [giới hạn nguồn](research.md#quyền-truy-cập-cho-hai-mùa).
 Dừng backend demo. Cấp khóa bí mật qua môi trường
-của tiến trình. Hồ sơ dự kiến `coverage` chạy một lần, không mở máy chủ web,
+của tiến trình hoặc tệp local. Hồ sơ `coverage` chạy một lần, không mở máy chủ web,
 sau đó thoát. Từ gốc repo chạy trong cửa sổ PowerShell mới.
 
 ```powershell
 Set-Location backend
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local,coverage"
+# Dùng JAR đã dựng ở bước verify.
+java -jar target/football-0.0.1-SNAPSHOT.jar --spring.profiles.active=local,coverage
+$coverageExit = $LASTEXITCODE
+$report = Get-Content target/coverage-report.json -Raw | ConvertFrom-Json
+$report.rows | Select-Object league,season,period,checkedAt,error
 ```
 
 Kiểm tra `backend/target/coverage-report.json` theo [quy tắc 10 cặp](research.md).
 Thiếu khóa, thiếu quyền, hết hạn mức hoặc thiếu bất cứ cặp nào phải trả mã thoát
 khác 0 với nguyên nhân. Dùng bảng ở mục 4 để xác định bằng chứng cần thu cho từng chế độ.
+Nếu có `PLAN_RESTRICTION`, kiểm tra quyền mùa giải của gói API-Football.
+Các bước sau điểm dừng của từng cặp vẫn chưa được xác minh.
 Kiểm tra cả kết quả đọc trang cuối của danh sách cầu thủ. Sau khi đạt 10/10 cặp
 và có quyền truy cập đủ trang, chạy đồng bộ thật trong cùng cửa sổ.
 
 ```powershell
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local,real"
+if ($coverageExit -eq 0 -and $report.passed -and $report.rows.Count -eq 10) {
+    java -jar target/football-0.0.1-SNAPSHOT.jar --spring.profiles.active=local,real
+}
 ```
 
 Chờ nhập xong các phạm vi cần kiểm tra. Mở lại Next.js, chọn cả hai mùa
@@ -188,5 +197,6 @@ SC-006 cần ít nhất 8 người tìm đúng cầu thủ, đọc đúng số b
 thắng gần đây trong hai phút.
 
 Trong `acceptance.md`, ghi riêng kết quả tự động, kết quả đối chiếu thật và
-số người đạt cùng thời gian. Mỗi tiêu chí chỉ đạt khi đủ các phần tương ứng.
+số người đạt cùng thời gian. Dùng [phiếu đo và bảng kết quả](acceptance.md).
+Mỗi tiêu chí chỉ đạt khi đủ các phần tương ứng.
 Khi thiếu quyền nguồn, ghi phần đối chiếu thật là chưa kiểm chứng.

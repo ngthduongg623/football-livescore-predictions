@@ -17,6 +17,7 @@ export function AccountActions() {
   return (
     <div className="wrap accountActions">
       {notice && <small role="status">{notice}</small>}
+      {notice === 'Chưa xác nhận đăng xuất.' && <button onClick={logout}>Thử lại đăng xuất</button>}
       {session && <span>{session.email}</span>}
       <button disabled={session === undefined} onClick={event => open(event, true)}>Yêu thích</button>
       {session ? <button onClick={logout}>Đăng xuất</button> :
@@ -32,7 +33,8 @@ export default function AuthProvider({ children }) {
   const path = usePathname()
   const view = session?.viewId
   const guard = useRef(null)
-  const selections = useMemo(() => view && createSelections(api, view, setSnapshot, () => guard.current.expire()), [api, view])
+  const uncertain = useRef(null)
+  const selections = useMemo(() => view && createSelections(api, view, setSnapshot, () => guard.current.expire(), uncertain), [api, view])
   useEffect(() => {
     if (path !== '/') selections?.load()
   }, [path, selections])
@@ -50,6 +52,7 @@ export default function AuthProvider({ children }) {
 
   useEffect(() => {
     guard.current = watchSession(api, (data, message = '') => {
+      if (data && data.viewId !== uncertain.current) uncertain.current = null
       setSnapshot({})
       setSession(data)
       setNotice(message)

@@ -87,7 +87,7 @@ export default function Shell({ sim = false, back = '/', zone, children }) {
         )}
         {!sim && mode === 'REAL' && <strong>Dữ liệu thật</strong>}
         {favorites?.error && <aside className="panel" role="alert">
-          {favorites.error} <button disabled={favorites.busy} onClick={favorites.load}>Tải lại yêu thích</button>
+          {favorites.error} <button disabled={favorites.busy} onClick={() => favorites.load(true)}>Tải lại yêu thích</button>
         </aside>}
         {children}
       </main>

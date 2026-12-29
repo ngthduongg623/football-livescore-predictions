@@ -80,6 +80,8 @@ test('two devices, eight changes and context', async ({page, browser, request})=
       }
     }
   }
+  await other.goto('http://localhost:3000/favorites?date=2026-07-02')
+  await expect(other.getByText('Không có trận yêu thích trong ngày.')).toBeVisible()
   const day='/favorites?date=2026-12-28'
   await page.goto(profile)
   await team(page).click()
@@ -87,7 +89,7 @@ test('two devices, eight changes and context', async ({page, browser, request})=
   await page.goto(schedule)
   await match(page).click()
   await expect(match(page)).toHaveAttribute('aria-pressed','true')
-  await other.goto('http://localhost:3000'+day)
+  await other.getByLabel('Ngày yêu thích').fill('2026-12-28')
   await expect(other.locator('[data-match="1"]')).toHaveCount(1)
   await expect(team(other)).toHaveAttribute('aria-pressed','true')
   await expect(match(other)).toHaveAttribute('aria-pressed','true')

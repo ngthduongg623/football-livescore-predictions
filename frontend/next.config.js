@@ -3,6 +3,9 @@ const nextConfig = {
   ...(process.env.BACKEND_ORIGIN && { output: 'standalone' }),
   async headers() {
     return [{
+      source: '/:path*',
+      headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'none'" }],
+    }, {
       source: '/auth/:path*',
       headers: [
         { key: 'Referrer-Policy', value: 'no-referrer' },

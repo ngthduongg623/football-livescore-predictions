@@ -11,7 +11,7 @@ import java.util.*;
 record RecoveryController(RecoveryService service,vn.football.security.AuthProperties auth) {
     @PostMapping("/forgot-password")
     ResponseEntity<?> request(@RequestBody Map<String,String> body,HttpServletRequest req) {
-        service.request(AuthErrors.field(body,"email",1),req.getRemoteAddr());
+        service.request(AuthErrors.field(body,"email",1),ClientAddress.of(req));
         return ResponseEntity.accepted().body(Map.of("data",Map.of("message","Nếu đủ điều kiện, hãy kiểm tra email."),
             "meta",Map.of("mode",auth.mode().toUpperCase(Locale.ROOT))));
     }

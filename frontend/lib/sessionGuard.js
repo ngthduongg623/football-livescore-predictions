@@ -10,6 +10,10 @@ export function announceChange() {
 export function watchSession(api, display) {
   let view, version = 0, checkTimer, deadlineTimer, deadline = 0
   let suspended = false
+  let pendingLogout, sending = false, disposed = false
+  function retryNotice() {
+    hide('Chưa xác nhận đăng xuất.', true)
+  }
   function stop() {
     version++
     clearTimeout(checkTimer)
@@ -27,6 +31,8 @@ export function watchSession(api, display) {
   function confirm(data, start) {
     const limit = Math.min(Date.parse(data.expiresAt), start + 30000)
     if (!data.viewId || !(limit > Date.now())) return expire()
+    if (pendingLogout === data.viewId) return retryNotice()
+    pendingLogout = null
     if (view !== data.viewId) {
       stop()
       view = data.viewId
@@ -51,11 +57,14 @@ export function watchSession(api, display) {
       if (view && Date.now() >= deadline) return expire()
       confirm(result, start)
     } catch (error) {
-      if (version === current) hide(error.status === 401 ? '' : 'Không thể xác nhận phiên.')
+      if (version !== current) return
+      if (error.status === 401) pendingLogout = null
+      if (pendingLogout) return retryNotice()
+      hide(error.status === 401 ? '' : 'Không thể xác nhận phiên.')
     }
   }
   function resume() {
-    if (suspended || document.hidden || !navigator.onLine) return
+    if (sending || suspended || document.hidden || !navigator.onLine) return
     flushSync(() => hide('', true))
     check()
   }
@@ -85,23 +94,31 @@ export function watchSession(api, display) {
     },
     expire,
     async logout() {
-      const previous = view
-      if (!previous) return
+      if (sending || !(view || pendingLogout)) return
+      pendingLogout ??= view
+      sending = true
       hide('', true)
-      const current = version
-      api.setView(previous)
+      // The logout has its own lifetime, independent of page reads.
+      const client = api.isolated()
+      client.setView(pendingLogout)
+      const timeout = setTimeout(() => client.setView(null), 15000)
       try {
-        await api.request('auth/logout', 'POST')
-        if (version === current) hide()
+        await client.request('auth/logout', 'POST')
+        pendingLogout = null
         announceChange()
+        if (!disposed) hide()
       } catch (error) {
-        if (version === current) {
-          hide('Chưa xác nhận đăng xuất. Hãy kiểm tra lại phiên.')
-          check()
+        if (!disposed) {
+          retryNotice()
+          if ([401,409].includes(error.status)) check()
         }
+      } finally {
+        clearTimeout(timeout)
+        sending = false
       }
     },
     dispose() {
+      disposed = true
       stop()
       for (const [name, handler] of Object.entries(events)) window.removeEventListener(name, handler)
       document.removeEventListener('visibilitychange', visibility)

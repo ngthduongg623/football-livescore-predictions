@@ -84,6 +84,28 @@ async function main(){
   for(let i=0;i<100;i+=20)await Promise.all(workers.map(j=>clients[i+j]('auth/login','POST',{email:email(i+j),password})))
   const routes=[['GET','matches?date=2024-08-17&tz=Asia%2FHo_Chi_Minh'],['PUT','teams/'+team],['PUT','matches/'+match],
     ['DELETE','teams/'+team],['DELETE','matches/'+match]]
+  // Compute expectations independently, before any timed operation.
+  const ids=(table,limit)=>sql('select id from '+table+' order by id limit '+limit).split('\n').sort()
+  const teams=ids('team',20), matches=ids('fixture',100)
+  const dayPath=routes[0][1]
+  const schedule=await clients[0](dayPath)
+  const byId=(a,b)=>a.id.localeCompare(b.id)
+  const expected=schedule.map(row=>({
+    id:row.id, savedDirectly:matches.includes(row.id),
+    savedTeamIds:[row.home.id,row.away.id].filter(id=>teams.includes(id)).sort()
+  })).filter(row=>row.savedDirectly||row.savedTeamIds.length).sort(byId)
+  assert(expected.length>0 && expected.length===new Set(expected.map(row=>row.id)).size)
+  async function checkAccount(call){
+    const summary=await call('favorites')
+    assert.deepEqual(summary.teams.map(row=>row.id).sort(),teams)
+    assert.deepEqual(summary.matches.map(row=>row.id).sort(),matches)
+    const day=await call('favorites/'+dayPath)
+    assert.deepEqual(day.matches.map(({id,savedDirectly,savedTeamIds})=>({
+      id,savedDirectly,savedTeamIds:savedTeamIds.slice().sort()
+    })).sort(byId),expected)
+  }
+  await checkAccount(clients[0])
+  console.log('Expected unique matches on 2024-08-17',expected.length)
   const metrics=routes.map(()=>[])
   async function phase(ms,measure){
     const end=performance.now()+ms
@@ -95,8 +117,8 @@ async function main(){
           const [method,path]=routes[j]
           const t=performance.now()
           const result=await call('favorites/'+path,method)
-          if(!j)assert(Array.isArray(result.matches))
           if(measure)metrics[j].push(performance.now()-t)
+          if(!j)assert(Array.isArray(result.matches))
         }
       }
     }))
@@ -109,9 +131,7 @@ async function main(){
   console.log('Measurement ended',new Date().toISOString())
   assert.equal(counts(),'100')
   for(let i=0;i<100;i+=20)await Promise.all(workers.map(async j=>{
-    const summary=await clients[i+j]('favorites')
-    assert.equal(summary.teams.length,20)
-    assert.equal(summary.matches.length,100)
+    await checkAccount(clients[i+j])
   }))
   for(const [i,times] of metrics.entries()){
     times.sort((a,b)=>a-b)
@@ -119,6 +139,6 @@ async function main(){
     console.log(routes[i][0],routes[i][1].split(/[/?]/)[0],times.length,'p95 ms',p95.toFixed(2))
     if(p95>=500)process.exitCode=2
   }
-  console.log('100 accounts checked, 20 teams and 100 matches each')
+  console.log('100 accounts verified by exact IDs, daily union and sources')
 }
 main().catch(e=>{console.error(e.status!==undefined?'Docker/SQL failed':e.name==='AssertionError'?'Load invariant failed':e.message.slice(0,80));process.exitCode=1})

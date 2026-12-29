@@ -171,3 +171,22 @@ của Free. Tách riêng các bước đo tải, kiểm tra cấu hình và đ�
 | 002 | Playwright | privacy.spec.js · remote reset masks all four pages within 30 seconds even on stalled verification | Đạt |
 | 001 | Node | quota and cached responses survive restart | Đạt |
 | 001 | Node | blocked last player page does not prevent independent imports or publish an incomplete squad | Đạt |
+
+## Phase 7 — các ca bổ sung
+
+Ngày 29/12/2026, chạy lại 162 ca trên và 9 ca dưới đây. Tổng 171 ca đạt.
+Hai ca Playwright tài khoản và đồng bộ đã có từ Phase 6 được mở rộng
+trực tiếp, không tính trùng. Phép đo SC-003 cũng dùng lại ca hiện có.
+Kết quả chi tiết và các phép kiểm tra riêng xem [biên bản](acceptance.md).
+
+| Mốc | Bộ thử | Ca kiểm thử | Kết quả |
+|---|---|---|---|
+| 002 | JUnit | account.ClientAddressTest.onlyAcceptsLiteralFromTrustedPeer | Đạt |
+| 002 | JUnit IT | account.MailWorkerIT.workersCompeteAndRecoverFromInterruptedDelivery | Đạt |
+| 002 | Vitest | client-ip.test.js · only accepts one canonical upstream address from the pinned ingress | Đạt |
+| 002 | Vitest | session-privacy.test.jsx · keeps logout masked during delayed csrf | Đạt |
+| 002 | Vitest | session-privacy.test.jsx · keeps logout masked during delayed logout | Đạt |
+| 002 | Vitest | session-privacy.test.jsx · offers a masked retry bound to the original session after a network error | Đạt |
+| 002 | Playwright | privacy.spec.js · HTML headers prevent framing of account actions | Đạt |
+| 002 | Playwright | privacy.spec.js · delayed logout stays private on tab return | Đạt |
+| 002 | Playwright | privacy.spec.js · offline while awaiting PUT and DELETE requires reconciliation | Đạt |

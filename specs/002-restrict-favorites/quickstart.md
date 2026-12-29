@@ -64,8 +64,10 @@ Khởi động lại backend, kiểm tra các lựa chọn vẫn còn sau đăng
    Thư chỉ đến Mailpit, không đến hộp thư Internet. Không chia sẻ liên kết hoặc log.
 4. Chạy E2E như bên dưới. Ca account.spec.js chờ đủ khoảng cách giữa hai thư.
    Các yêu cầu gửi quá hạn mức email vẫn nhận phản hồi chung. Trong Compose thử,
-   giới hạn IP dùng địa chỉ kết nối đến Spring nên các trình duyệt qua cùng Next.js
-   có thể chung hạn mức. Không dựa vào IP do khách tự khai.
+   Next.js ghi đè X-Football-Client-IP bằng địa chỉ kết nối. Spring chỉ nhận
+   địa chỉ này từ dịch vụ frontend. Khách qua cùng NAT vẫn có thể chung hạn mức.
+   Trên Demo cô lập chạy `node scripts/test-auth-proxy.js` để kiểm tra hai IP
+   và các header tự khai. Mỗi IP cần còn ít nhất hai lượt cho từng hạn mức.
 
 ## Kịch bản nghiệm thu
 
@@ -285,6 +287,11 @@ Mailpit. Chỉ chạy khối sau trên staging riêng đã được cấp quyề
   này, không có đường dẫn, cổng hay dấu gạch chéo cuối. Chỉ cho proxy tin cậy
   trên máy chủ truy cập 127.0.0.1:3000. Không ghi cookie, nội dung thư, tham số
   xác minh hay mật khẩu vào log hoặc trace.
+- Khi có proxy HTTPS, chỉ cấu hình TRUSTED_INGRESS_IP bằng đúng IP kết nối
+  của proxy mà Next.js nhìn thấy sau khi đã cô lập cổng và bảo đảm proxy
+  ghi đè X-Real-IP bằng IP khách. Không dùng địa chỉ NAT chung nếu có nguồn
+  khác truy cập được qua đó. Nếu để trống, Next.js bỏ qua X-Real-IP và áp
+  hạn mức theo IP kết nối. Kiểm chứng từ hai IP thực tại staging trước phát hành.
 - AUTH_SECRET_DIR trỏ ngoài repo tới JWT_PRIVATE_KEY, JWT_PUBLIC_KEY, WEB_PASSWORD,
   FLYWAY_PASSWORD, SMTP_USERNAME và SMTP_PASSWORD. Dùng RSA PKCS#8 và X.509 PEM
   riêng theo môi trường. Bảo đảm UID 10001 đọc được tệp mount và không sửa được.

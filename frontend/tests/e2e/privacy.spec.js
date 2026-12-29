@@ -48,6 +48,56 @@ async function logout(p) {
   await expect(button(p,'Đăng nhập')).toBeEnabled()
   await expect(saved(p)).toHaveCount(0)
 }
+test('HTML headers prevent framing of account actions', async({request})=>{
+  for(const url of [schedule,team,match,favorites,origin+'/auth/verify',origin+'/auth/reset']){
+    const response=await request.get(url)
+    expect(response.ok()).toBe(true)
+    expect(response.headers()['content-security-policy']).toContain("frame-ancestors 'none'")
+  }
+})
+
+test('delayed logout stays private on tab return',async({page,request})=>{
+  await page.goto(schedule)
+  await login(page,await account(request))
+  let release
+  const wait=new Promise(resolve=>{release=resolve})
+  await page.route('**/auth/logout',async route=>{await wait; await route.continue()})
+  const pending=page.waitForRequest('**/auth/logout')
+  await button(page,'Đăng xuất').click()
+  await pending
+  await page.evaluate(()=>{
+    window.dispatchEvent(new Event('pagehide'))
+    window.dispatchEvent(new Event('pageshow'))
+  })
+  await expect(button(page,'Đăng nhập')).toBeDisabled()
+  release()
+  await expect(button(page,'Đăng nhập')).toBeEnabled()
+  expect((await page.request.get(origin+'/api/v1/auth/session')).status()).toBe(401)
+})
+
+test('offline while awaiting PUT and DELETE requires reconciliation',async({page,request})=>{
+  await page.goto(schedule)
+  await login(page,await account(request))
+  for(const savedAfter of [true,false]){
+    let writes=0
+    const path='**/favorites/matches/1'
+    await page.route(path,async route=>{
+      writes++
+      expect((await route.fetch()).status()).toBe(204)
+      await page.context().setOffline(true)
+      await route.abort()
+    })
+    await mark(page,'matches-1').click()
+    await expect(page.getByText(/Mất mạng/).first()).toBeVisible()
+    await page.context().setOffline(false)
+    await expect(page.getByText(/Chưa xác nhận thay đổi/)).toBeVisible()
+    await button(page,'Tải lại yêu thích').click()
+    await expect(mark(page,'matches-1')).toHaveAttribute('aria-pressed',String(savedAfter))
+    expect(writes).toBe(1)
+    await page.unroute(path)
+  }
+})
+
 async function seed(p) {
   await p.goto(team)
   await mark(p,'teams-1').click()
@@ -118,6 +168,8 @@ test('remote reset masks all four pages within 30 seconds even on stalled verifi
     await p.goto(urls[i])
     await expect(saved(p).first()).toBeVisible()
   }))
+  await expect(pages[3].locator('main .profile-row a').first()).toBeVisible()
+  await expect(pages[3].locator('main [data-match]').first()).toBeVisible()
   let release, stalled=false
   const hold=new Promise(resolve=>{release=resolve})
   await pages[3].route('**/api/v1/auth/session',async route=>{
@@ -130,15 +182,18 @@ test('remote reset masks all four pages within 30 seconds even on stalled verifi
     window.hiddenAt=0
     const observer=new MutationObserver(()=>{
       if(!document.querySelector('[data-favorite][aria-pressed=true]') &&
-         !document.querySelector('.accountActions span')) {
+         !document.querySelector('.accountActions span') &&
+         (location.pathname!=='/favorites' ||
+           !document.querySelector('main .profile-row,main [data-match],main a[href^="/matches/"],main a[href^="/teams/"],main .panel [data-favorite]'))) {
         window.hiddenAt=Date.now()
         observer.disconnect()
       }
     })
     observer.observe(document.body,{subtree:true,attributes:true,childList:true})
   })))
-  expect(await post(request,'reset-password',data)).toBe(204)
+  // Conservative upper bound includes CSRF, reset processing and network latency.
   const start=Date.now()
+  expect(await post(request,'reset-password',data)).toBe(204)
   try {
     for(const p of [page,remote]) expect((await p.request.get(origin+'/api/v1/favorites')).status()).toBe(401)
     const elapsed=await Promise.all(pages.map(async p=>{

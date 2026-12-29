@@ -40,6 +40,7 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       SPRING_PROFILES_ACTIVE: demo
+      AUTH_TRUSTED_PROXY: frontend
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:3000}
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: "1025"

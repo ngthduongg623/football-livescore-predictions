@@ -9,7 +9,7 @@ export function useScheduleSelections(date, league) {
   }, [load, date, league])
 }
 
-export function createSelections(api, viewId, publish, expire) {
+export function createSelections(api, viewId, publish, expire, uncertain = {}) {
   let cancelled = false
   let data, writing = false, error = '', sequence = 0
   const show = busy => publish({ data, viewId, error, busy })
@@ -18,7 +18,12 @@ export function createSelections(api, viewId, publish, expire) {
     error = message
     show(false)
   }
-  async function load() {
+  async function load(manual = false) {
+    if (uncertain.current === viewId && !manual && !data) {
+      error = 'Chưa xác nhận thay đổi. Hãy tải lại trước khi thử lại.'
+      show(false)
+      return
+    }
     if (writing) return
     cancelled = false
     const current = ++sequence
@@ -27,6 +32,7 @@ export function createSelections(api, viewId, publish, expire) {
       const result = await api.request('favorites')
       if (current !== sequence) return
       if (result.viewId !== viewId) return expire()
+      uncertain.current = null
       data = result
       error = ''
       show(false)
@@ -43,11 +49,13 @@ export function createSelections(api, viewId, publish, expire) {
     }
     const current = ++sequence
     writing = true
+    uncertain.current = viewId
     show(true)
     try {
       await api.request('favorites/' + kind + '/' + id, saved ? 'DELETE' : 'PUT')
       if (current !== sequence) return
       writing = false
+      uncertain.current = null
       await load()
     } catch (reason) {
       writing = false

@@ -1,5 +1,8 @@
 # Apply last, only to a pre-provisioned production volume. No development keys.
 services:
+  frontend:
+    environment:
+      TRUSTED_INGRESS_IP: ${TRUSTED_INGRESS_IP:-}
   mailpit:
     profiles: [disabled-development]
     ports: !reset []

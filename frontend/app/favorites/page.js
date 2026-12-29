@@ -14,7 +14,7 @@ function Source({ meta }) {
     Xác nhận lúc {new Date(meta.confirmedAt).toLocaleString('vi-VN')}</p>
 }
 
-function List({ data, viewId, api, expire }) {
+function List({ data, viewId, api, expire, load, busy, error }) {
   const [date, setDate] = useState('')
   const [day, setDay] = useState(null)
   const [retry, setRetry] = useState(0)
@@ -29,7 +29,7 @@ function List({ data, viewId, api, expire }) {
       data.meta.mode === 'FREE' ? '2024-08-17' : localDay())
   }, [])
   useEffect(() => {
-    if (!date) return
+    if (!date || busy || error) return
     let active = true
     setDay(null)
     api.request('favorites/matches?' + new URLSearchParams({ date, tz }))
@@ -40,7 +40,7 @@ function List({ data, viewId, api, expire }) {
         else setDay({ error: error.message })
       })
     return () => { active = false }
-  }, [date, tz, data, api, retry])
+  }, [date, tz, data, api, retry, busy, error])
   useEffect(() => {
     if (day?.matches) restoreFavorite(viewId, date)
   }, [day, date, viewId])
@@ -48,13 +48,15 @@ function List({ data, viewId, api, expire }) {
   return <>
     <label>Ngày yêu thích <input type="date" value={date} onChange={event => {
       if (!event.target.value) return
+      setDay(null)
+      load()
       setDate(event.target.value)
       history.replaceState(history.state, '', '/favorites?date=' + event.target.value)
     }}/></label> · {tz}
     <section className="panel">
       <h2>Trận trong ngày</h2>
       {!day ? <p role="status">Đang tải lịch…</p> : day.error ?
-        <p role="alert">{day.error} <button onClick={() => setRetry(n => n + 1)}>Thử lại</button></p> :
+        <p role="alert">{day.error} <button onClick={() => { load(); setRetry(n => n + 1) }}>Thử lại</button></p> :
         <>
           <Source meta={day.meta} />
           {!day.matches.length && <p>Không có trận yêu thích trong ngày.</p>}

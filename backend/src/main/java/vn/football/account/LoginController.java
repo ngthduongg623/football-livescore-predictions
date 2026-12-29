@@ -34,7 +34,7 @@ class LoginController {
     @PostMapping("/login")
     Map<String,?> login(@RequestBody Map<String,String> body,HttpServletRequest req,HttpServletResponse res){
         String email=policy.email(AuthErrors.field(body,"email",2));
-        var session=service.login(email,AuthErrors.field(body,"password",2),req.getRemoteAddr());
+        var session=service.login(email,AuthErrors.field(body,"password",2),ClientAddress.of(req));
         change(req,res,jwt.issue(session));
         return payload(email,session);
     }

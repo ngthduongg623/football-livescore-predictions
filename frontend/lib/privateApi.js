@@ -70,5 +70,5 @@ export function createPrivateApi(send = fetch) {
     return path.startsWith('favorites') && body.meta ? { ...body.data, meta: body.meta } : body.data
   }
 
-  return { setView, request }
+  return { setView, request, isolated: () => createPrivateApi(send) }
 }

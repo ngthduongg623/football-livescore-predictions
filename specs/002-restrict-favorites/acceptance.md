@@ -314,3 +314,74 @@ nhất 9/10 người hoàn tất độc lập trong 60 giây. Hiện chưa có p
 Nhật ký cục bộ trong backend/target gồm production-policy.log, verify6.log,
 node6.log, unit6.log, vitest6.json, next6.log, up6.log, e2e6.log, modes6.log,
 freeSmoke6.log, unitNode24.log, archiveNode24.log và load6.log. Xem [cách chạy và quay lui](quickstart.md).
+
+## Phase 7 — T074–T081, 29/12/2026
+
+Chạy trên Compose Demo cô lập `fav002test` qua Next.js, Spring và Mailpit.
+Trước khi sửa, ca trì hoãn CSRF, 4 ca Playwright liên quan và phép thử IP
+đều thất bại. Hai khách qua Next.js từng bị tính chung 4 lượt.
+
+| Bộ kiểm thử | Đạt | Thay đổi so với Phase 6 |
+|---|---:|---|
+| Maven unit | 56 | +1 địa chỉ chuyển tiếp |
+| Maven integration | 36 | +1 hai worker và phục hồi lease |
+| Vitest | 35 | +3 đăng xuất và +1 proxy |
+| Node Free | 2 | Giữ nguyên |
+| Playwright Demo | 42 | +3 chống nhúng, đăng xuất và ngắt mạng |
+| Tổng | 171 | 162 ca cũ và 9 ca mới |
+
+- T074 thử trì hoãn CSRF và POST logout qua pagehide/pageshow, lỗi mạng
+  và thử lại bằng viewId ban đầu. Không hiển thị lại email hay mục đã lưu.
+- T075 hai trình duyệt kiểm tra 8 thay đổi và đổi ngày sau khi thiết bị kia lưu.
+  T076 ngắt mạng sau 204 phía máy chủ cho cả PUT và DELETE, mỗi thao tác chỉ gửi
+  một lần. Trình duyệt phải đối chiếu lại trước khi sửa tiếp.
+- T077 thử hai địa chỉ kết nối trong mạng Docker với hai header tự khai khác
+  nhau. Cả mail-ip và login-ip có hai bộ đếm, mỗi bộ tăng hai. Chưa đo qua
+  proxy HTTPS thật. T078 kiểm tra header chống nhúng trên 6 URL HTML.
+- T079 chạy trực tiếp Mailpit với thời gian chờ gửi lại thực, mở liên kết
+  rồi đóng, từ chối đăng nhập chưa xác minh, gửi lại, xác minh, khôi phục,
+  đăng ký trùng, sai mật khẩu và đăng nhập lại.
+- T080 chạy MailWorker trên PostgreSQL thử với MailSender giả lập lỗi gửi
+  và gián đoạn. Kiểm tra đúng mã còn hiệu lực, thu hồi lease và callback cũ.
+  Kiểm tra cấu hình production, cookie, đổi khóa và quyền DB đạt nội bộ.
+
+### T081 — SC-003
+
+Đo cận trên từ trước khi lấy CSRF để đặt lại mật khẩu đến lúc DOM ẩn email,
+dấu lưu và cả hàng, liên kết đội hoặc trận riêng trên trang yêu thích.
+Điểm bắt đầu sớm hơn commit thu hồi. Hai phiên cũ đọc yêu thích nhận 401
+sau phản hồi đặt lại. Ca đổi tài khoản 10 vòng đạt.
+
+| Màn hình | Thời gian ẩn (ms) |
+|---|---:|
+| Lịch | 19 521 |
+| Hồ sơ đội | 19 574 |
+| Chi tiết trận | 19 696 |
+| Yêu thích, phản hồi kiểm tra phiên bị giữ | 29 641 |
+
+Cả bốn phép đo trên Chromium đều trong 30 giây. Đây là số liệu một lần chạy
+trên máy thử. Mốc chậm nhất còn 359 ms trước giới hạn.
+
+### T082 — kiểm tra dữ liệu và tải Free
+
+Chạy `node scripts/test-favorites-load.js` trên bản sao Free cô lập sau khi
+giao diện qua kiểm tra 5 giải và 10 cặp giải–mùa. Máy Intel Core i7-10875H,
+16 CPU logic, RAM 64 GiB. Docker 16 CPU và 33 522 585 600 byte RAM.
+Node v26.13.0 chạy script trên máy chủ. Làm nóng 15 giây, 20 người đồng thời,
+100 tài khoản tổng hợp. Đo từ 08:27:22 đến 08:32:22 UTC ngày 29/12/2026.
+
+| Tuyến | Lượt đo | p95 (ms) |
+|---|---:|---:|
+| GET /favorites/matches | 38 519 | 46,96 |
+| PUT /favorites/teams/{id} | 38 519 | 47,73 |
+| PUT /favorites/matches/{id} | 38 519 | 47,34 |
+| DELETE /favorites/teams/{id} | 38 519 | 44,32 |
+| DELETE /favorites/matches/{id} | 38 519 | 43,88 |
+
+Cả 5 tuyến đều dưới 500 ms. Tổng 192 595 thao tác, gồm thời gian lấy CSRF
+trong từng phép ghi. Phần đối chiếu nằm ngoài khoảng đo. Cả 100 tài khoản
+khớp tập ID ban đầu của 20 đội và 100 trận, không còn mục tạm. Đối chiếu
+lịch công khai ngày 17/08/2024 theo Asia/Ho_Chi_Minh cho đúng 7 trận khác
+nhau và đúng nguồn lưu trực tiếp hoặc qua đội ở từng tài khoản.
+
+T071 và T072 vẫn chặn phát hành. Giữ nguyên T120 và T121 của 001.

@@ -1,0 +1,58 @@
+import { createContext, useContext, useEffect } from 'react'
+
+export const Favorites = createContext(null)
+
+export function useScheduleSelections(date, league) {
+  const load = useContext(Favorites)?.load
+  useEffect(() => {
+    if (date) load?.()
+  }, [load, date, league])
+}
+
+export function createSelections(api, viewId, publish, expire) {
+  let cancelled = false
+  let data, writing = false, error = '', sequence = 0
+  const show = busy => publish({ data, viewId, error, busy })
+  function fail(reason, message) {
+    if ([401,409].includes(reason.status) || reason.name === 'AbortError') return expire()
+    error = message
+    show(false)
+  }
+  async function load() {
+    if (writing) return
+    cancelled = false
+    const current = ++sequence
+    show(true)
+    try {
+      const result = await api.request('favorites')
+      if (current !== sequence) return
+      if (result.viewId !== viewId) return expire()
+      data = result
+      error = ''
+      show(false)
+    } catch (reason) {
+      if (current === sequence) fail(reason, error || 'Không tải được yêu thích. Vui lòng tải lại.')
+    }
+  }
+  async function change(kind, id, saved) {
+    if (cancelled || !data || writing || error) return
+    if (!navigator.onLine) {
+      error = 'Mất mạng. Chưa gửi thay đổi. Hãy tải lại khi có mạng.'
+      show(false)
+      return
+    }
+    const current = ++sequence
+    writing = true
+    show(true)
+    try {
+      await api.request('favorites/' + kind + '/' + id, saved ? 'DELETE' : 'PUT')
+      if (current !== sequence) return
+      writing = false
+      await load()
+    } catch (reason) {
+      writing = false
+      if (current === sequence) fail(reason, 'Chưa xác nhận thay đổi. Hãy tải lại trước khi thử lại.')
+    }
+  }
+  return { load, change, cancel: () => { cancelled = true; sequence++; data = undefined } }
+}

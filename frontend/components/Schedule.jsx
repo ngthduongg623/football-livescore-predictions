@@ -5,6 +5,7 @@ import { getData, createLatestRequest } from '../lib/api'
 import { localDay, shift } from '../lib/time'
 import { rememberPosition, restorePosition } from '../lib/navigation'
 import DataState from './DataState'
+import { useScheduleSelections } from '../lib/favorites'
 import MatchCard from './MatchCard'
 import Shell, { Hero } from './Shell'
 
@@ -99,6 +100,7 @@ export default function Schedule() {
     return load.cancel
   }, [filters, retry])
   const { date, leagueId, tz } = filters ?? {}
+  useScheduleSelections(date, leagueId)
   const change = (patch) => setFilters({ ...filters, ...patch })
   const back = filters ? url(filters) : '/'
   useEffect(() => {

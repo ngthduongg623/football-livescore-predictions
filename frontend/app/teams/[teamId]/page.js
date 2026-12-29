@@ -9,6 +9,7 @@ import ProfileData, {
   rememberMatch,
 } from '../../../components/ProfileData'
 import Shell, { Hero } from '../../../components/Shell'
+import FavoriteButton from '../../../components/FavoriteButton'
 import MatchCard from '../../../components/MatchCard'
 
 function Fixtures({ items, title, from }) {
@@ -48,6 +49,7 @@ function Team() {
               {league.name} · {season} ›
             </Link>
           </Hero>
+          <FavoriteButton kind="teams" id={teamId} />
           <section className="panel">
             <h2>Phong độ</h2>
             {form.played ? (

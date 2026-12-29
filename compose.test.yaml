@@ -1,0 +1,12 @@
+services:
+  backend:
+    secrets: !reset []
+    environment:
+      SPRING_CONFIG_IMPORT: ""
+      FOOTBALL_INGESTION_ENABLED: "false"
+    volumes:
+      - ./backend/target/fav002test/archive:/archive:ro
+      - ./backend/target/fav002test/reports:/reports
+volumes:
+  football_pg19:
+    name: fav002test_pg19

@@ -114,25 +114,36 @@ urlcolor=blue
 \pagenumbering{roman}
 \hypersetup{pageanchor=true}
 \pagestyle{plain}
-\setcounter{tocdepth}{1}
+\setcounter{tocdepth}{2}
 \chapter*{Tóm tắt}
 \phantomsection
 \addcontentsline{toc}{chapter}{Tóm tắt}
 
-Để theo dõi một đội bóng qua nhiều vòng đấu, người xem thường bắt đầu từ lịch thi đấu, sau đó tra cứu kết quả, diễn biến và vị trí của đội trên bảng xếp hạng. Khi trận đấu diễn ra ở múi giờ khác hoặc cầu thủ chuyển đội giữa mùa, việc xác định đúng ngày thi đấu và phạm vi thống kê là điều kiện cần để đọc đúng kết quả.
+Người theo dõi bóng đá thường cần tra nhanh một trận cụ thể và theo dõi một số đội qua nhiều vòng đấu. Nếu chỉ lọc theo giải, người xem phải tìm lại từng đội mỗi ngày. Nếu lưu cả đội và trận, cùng một trận có thể thỏa mãn nhiều lựa chọn. Đề tài giải quyết hai nhu cầu này bằng lịch thi đấu công khai và lịch yêu thích theo tài khoản.
 
-Đề tài xây dựng một ứng dụng web tiếng Việt cho phép người xem tra cứu thông tin bóng đá mà không cần đăng nhập. Phạm vi dữ liệu gồm năm giải vô địch quốc gia châu Âu, mỗi giải gồm mùa hiện tại và mùa liền trước. Từ lịch thi đấu, người xem có thể mở một trận để xem các sự kiện theo trình tự thời gian và so sánh số liệu của hai đội. Bảng xếp hạng, hồ sơ cầu thủ và kết quả gần đây của từng đội cung cấp thêm thông tin để đánh giá thành tích theo mùa.
+Ứng dụng web tiếng Việt cho phép khách tra cứu lịch, kết quả, diễn biến, thống kê, bảng xếp hạng và hồ sơ đội bóng, cầu thủ ở năm giải vô địch quốc gia châu Âu. Người xem có thể chạy lại kịch bản mô phỏng để quan sát quá trình thay đổi tỷ số và xử lý bàn thắng bị hủy. Dữ liệu mô phỏng được tách khỏi kết quả thi đấu đã công bố.
 
-Hệ thống đồng bộ dữ liệu từ API-Football theo từng đợt và lưu trữ trong PostgreSQL. Phần máy chủ sử dụng Spring Boot, phần giao diện sử dụng React và Next.js. Để khảo sát quá trình cập nhật tỷ số ngay cả khi không có trận đấu diễn ra, đề tài sử dụng các kịch bản mô phỏng có thể chạy lại. Mỗi lần chạy có trạng thái riêng, tách biệt với dữ liệu thi đấu thực tế.
+Sau khi xác minh email và đăng nhập, người dùng có thể lưu đội hoặc trận và xem lại các lựa chọn trên thiết bị khác. Lịch yêu thích chỉ hiển thị mỗi trận một lần, kể cả khi người dùng lưu cả trận và hai đội tham dự. Khách vẫn có thể sử dụng các chức năng tra cứu công khai.
 
-Việc đánh giá tập trung vào độ chính xác của dữ liệu so với nguồn công bố, thời gian người dùng cần để hoàn thành các tác vụ tra cứu và khả năng duy trì sự nhất quán giữa danh sách trận và trang chi tiết khi có đính chính hoặc gián đoạn kết nối.
+Hệ thống sử dụng React và Next.js cho giao diện, Spring Boot cho dịch vụ phía máy chủ và PostgreSQL để lưu dữ liệu.
 
+\clearpage
+\renewcommand{\listfigurename}{Danh mục hình vẽ}
+\renewcommand{\listtablename}{Danh mục bảng}
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục hình vẽ}
+\listoffigures
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục bảng}
+\listoftables
 \clearpage
 \tableofcontents
 \clearpage
 \chapter*{Danh mục thuật ngữ và từ viết tắt}
 \phantomsection
 \addcontentsline{toc}{chapter}{Danh mục thuật ngữ và từ viết tắt}
+\begingroup\small
 \noindent\begin{tabularx}{\textwidth}{@{}p{3.7cm}X@{}}
 \toprule
 \textbf{Thuật ngữ} & \textbf{Giải thích} \\
@@ -146,8 +157,12 @@ Bản tin & Một lần thông báo thay đổi về tỷ số, trạng thái ho
 Phiên bản & Số thứ tự dùng để xác định bản tin nào mới hơn trong cùng một lần chạy mô phỏng. \\
 Mốc xác nhận & Thời điểm gần nhất hệ thống xác nhận được trạng thái trận, kể cả khi tỷ số giữ nguyên. \\
 Phong độ & Thành tích thắng, hòa, thua của một đội trong tối đa năm trận hoàn tất gần nhất ở giải và mùa đã chọn. \\
+Phiên đăng nhập & Khoảng thời gian hệ thống công nhận danh tính người dùng sau khi đăng nhập thành công. \\
+Liên kết dùng một lần & Đường dẫn cho phép hoàn tất xác minh email hoặc đặt lại mật khẩu một lần trong thời hạn quy định. \\
+Lịch yêu thích & Danh sách trận theo ngày được suy ra từ các đội và trận mà tài khoản đã lưu. \\
 \bottomrule
 \end{tabularx}
+\endgroup
 
 \clearpage
 \pagenumbering{arabic}
@@ -161,61 +176,444 @@ Trong quá trình thi đấu, thông tin đã hiển thị cũng có thể thay 
 
 Sau trận đấu, người xem có thể muốn biết vì sao một đội tung ra nhiều cú sút nhưng ghi được ít bàn. Số cú sút trúng đích giúp người xem phân biệt số lần dứt điểm với số lần đưa bóng trúng mục tiêu. Để nhận định liệu kết quả vừa qua có phù hợp với phong độ của đội hay không, người xem còn cần kết quả các vòng gần đây và vị trí của đội trên BXH. Những nhu cầu này đặt ra bài toán liên kết dữ liệu của từng trận với thành tích của đội trong cả mùa giải.
 
+Khi theo dõi nhiều đội, người xem còn phải lặp lại thao tác lọc lịch mỗi ngày. Việc lưu lựa chọn theo tài khoản cho phép tiếp tục theo dõi trên thiết bị khác, đồng thời đặt ra yêu cầu về quyền riêng tư khi nhiều người dùng chung một trình duyệt.
+
 \section{Mục tiêu của đề tài}
-Mục tiêu chung là xây dựng hệ thống giúp người xem tra cứu kết quả bóng đá và theo dõi quá trình thay đổi tỷ số trên giao diện tiếng Việt. Đề tài tập trung vào ba mục tiêu cụ thể.
+Đề tài hướng tới bốn mục tiêu cụ thể.
 \begin{enumerate}[leftmargin=*]
 \item Rút ngắn quá trình tìm trận bằng cách tổ chức lịch theo ngày và giải, đồng thời giữ lại lựa chọn của người xem khi chuyển giữa danh sách và chi tiết.
 \item Cung cấp cơ sở để so sánh hai đội qua diễn biến, thống kê trận đấu, thứ hạng và phong độ trong cùng mùa giải.
 \item Cho phép tái hiện các tình huống thay đổi tỷ số, hủy bàn thắng và gián đoạn cập nhật để kiểm tra tính nhất quán của thông tin hiển thị.
+\item Cho phép người dùng lưu đội và trận theo tài khoản, tra cứu lịch yêu thích theo ngày và xem lại lựa chọn trên thiết bị khác.
 \end{enumerate}
 
 \section{Đối tượng và phạm vi}
 Đối tượng sử dụng chính là người xem bóng đá có nhu cầu tra lịch, xem kết quả hoặc tìm hiểu thành tích của đội bóng và cầu thủ. Người xem sử dụng trình duyệt web và có thể truy cập trực tiếp các chức năng tra cứu.
 
-Phạm vi dữ liệu gồm Premier League (Anh), La Liga (Tây Ban Nha), Serie A (Ý), Bundesliga (Đức) và Ligue 1 (Pháp). Với mỗi giải, hệ thống xét mùa hiện tại và mùa liền trước của chính giải đó. Việc đối chiếu dữ liệu vì thế cần bao quát mười tổ hợp giải và mùa.
+Hệ thống hỗ trợ tra cứu theo năm giải gồm Premier League (Anh), La Liga (Tây Ban Nha), Serie A (Ý), Bundesliga (Đức) và Ligue 1 (Pháp). Người xem tra cứu lịch, kết quả, bảng xếp hạng và thống kê theo mùa. Các kịch bản mô phỏng cho phép theo dõi thay đổi tỷ số độc lập với lịch thực tế.
 
-Phiên bản đầu sử dụng lịch, kết quả và thống kê từ nguồn thực tế. Chức năng theo dõi trực tiếp sử dụng dữ liệu mô phỏng. Việc lưu đội và trận yêu thích trên thiết bị được dành cho giai đoạn sau. Các chức năng dự đoán tỷ số, chấm điểm cầu thủ, gửi thông báo đẩy và nhập duyệt kết quả thủ công nằm ngoài phạm vi phiên bản đầu.
+Người dùng đã xác minh email có thể đăng nhập, đăng xuất, khôi phục mật khẩu và quản lý mục yêu thích theo tài khoản. Danh sách này được dùng chung giữa các phiên đăng nhập của cùng một người dùng.
 
 \section{Phương pháp thực hiện}
-Đề tài xuất phát từ các tác vụ người xem thực hiện trước, trong và sau trận đấu. Với mỗi tác vụ, quá trình phân tích xác định thông tin đầu vào, kết quả cần hiển thị và các tình huống dễ gây nhầm lẫn. Từ đó, các yêu cầu được chuyển thành tiêu chí có thể kiểm tra bằng dữ liệu hoặc bằng thao tác trên giao diện.
+Dự án được tổ chức theo mô hình \textbf{phát triển lặp và tăng dần} (\textit{Iterative and Incremental Development}). Tính tăng dần thể hiện ở việc mỗi đợt bổ sung một nhóm chức năng mà người xem có thể sử dụng. Tính lặp thể hiện ở việc rà soát lại đặc tả, điều chỉnh cách xử lý và kiểm thử lại các chức năng đã có khi phát hiện sai lệch.
 
-Đối với dữ liệu thực tế, phương pháp đánh giá là đối chiếu từng mẫu với nguồn công bố theo đúng giải và mùa. Đối với quá trình cập nhật, việc chạy lại cùng một kịch bản cho phép kiểm tra nhiều lần một chuỗi sự kiện trong cùng điều kiện ban đầu. Cách tổ chức này giúp kiểm tra cả những tình huống khó chủ động quan sát trong một trận thực tế, chẳng hạn bản tin ghi bàn đến muộn sau khi bàn thắng đã bị hủy.
+Với quy mô một sinh viên thực hiện, việc chia công việc theo từng nhu cầu của người xem giúp kiểm tra sớm toàn bộ luồng xử lý. Chẳng hạn, để hoàn thành chức năng tra lịch, sinh viên cần xác định cách tính ngày, chuẩn bị dữ liệu trận đấu, xây dựng truy vấn và hiển thị kết quả trên trình duyệt. Luồng này có thể được kiểm tra trước khi triển khai hồ sơ cầu thủ.
 
-\chapter{Phân tích yêu cầu}
-\section{Tác nhân và nhu cầu sử dụng}
-Người xem là tác nhân chính của hệ thống. Trước trận, người xem cần xác định giờ thi đấu theo múi giờ của mình. Khi theo dõi một trận mô phỏng, người xem cần biết tỷ số hiện tại và thời điểm thông tin được xác nhận. Sau trận, người xem cần tra cứu diễn biến, so sánh thống kê và xem thành tích của đội trong mùa giải.
+\begin{table}[H]
+\centering\small
+\caption{Kết quả phát triển theo nhóm chức năng}\label{tab:phases}
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}XX@{}}
+\toprule
+\textbf{Nhóm chức năng} & \textbf{Dữ liệu sử dụng} & \textbf{Kết quả trên giao diện} \\
+\midrule
+Tra cứu lịch & Ngày, giải, múi giờ và trạng thái trận. & Lịch theo ngày, giờ bắt đầu và tỷ số. \\
+Mô phỏng & Chuỗi sự kiện và bản tin đính chính. & Tỷ số và diễn biến nhất quán giữa danh sách và chi tiết. \\
+Thống kê & Kết quả trận, thứ hạng và thành tích theo mùa. & Bảng so sánh hai đội, BXH và hồ sơ cầu thủ. \\
+Tài khoản & Email đã xác minh và phiên đăng nhập. & Người dùng đăng nhập, đăng xuất và khôi phục mật khẩu. \\
+Mục yêu thích & Đội và trận do từng tài khoản lưu. & Lịch cá nhân theo ngày, mỗi trận xuất hiện một lần. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:phases} cho thấy mỗi nhóm chức năng gắn với một kết quả mà người xem có thể kiểm tra trực tiếp. Chẳng hạn, chức năng lưu đội sử dụng lại lịch thi đấu để tạo danh sách riêng cho từng tài khoản.
+
+\begin{figure}[H]
+\centering
+\setlength{\unitlength}{1mm}
+\small
+\begin{picture}(152,48)
+\put(0,29){\framebox(32,14){\shortstack{Chọn yêu cầu\\ưu tiên}}}
+\put(32,36){\vector(1,0){8}}
+\put(40,29){\framebox(32,14){\shortstack{Đặc tả và\\thiết kế}}}
+\put(72,36){\vector(1,0){8}}
+\put(80,29){\framebox(32,14){\shortstack{Lập trình và\\tích hợp}}}
+\put(112,36){\vector(1,0){8}}
+\put(120,29){\framebox(32,14){\shortstack{Kiểm thử và\\đối chiếu}}}
+\put(136,29){\line(0,-1){12}}
+\put(136,17){\line(-1,0){80}}
+\put(56,17){\vector(0,1){12}}
+\put(56,18){\makebox(80,8){Còn sai lệch: rà soát và sửa}}
+\put(152,36){\line(1,0){3}}
+\put(155,36){\line(0,-1){33}}
+\put(155,3){\line(-1,0){139}}
+\put(16,3){\vector(0,1){26}}
+\put(16,4){\makebox(139,9){Đạt tiêu chí: giữ kết quả và chọn nhóm chức năng tiếp theo}}
+\end{picture}
+\caption{Vòng phát triển và phản hồi của một nhóm chức năng}\label{fig:iteration}
+\end{figure}
+
+Hình~\ref{fig:iteration} minh họa hai hướng xử lý sau kiểm thử. Ví dụ, nếu một bản tin cũ làm xuất hiện lại bàn thắng đã bị hủy, cần kiểm tra quy tắc sắp thứ tự bản tin, sửa phần xử lý và chạy lại kịch bản. Khi tỷ số và diễn biến đã nhất quán, kịch bản được giữ lại để kiểm tra hồi quy trong những lần mở rộng tiếp theo.
+
+\chapter{Khảo sát và phân tích yêu cầu}
+\section{Khảo sát hiện trạng}
+Phạm vi khảo sát gồm tài liệu hướng dẫn vận hành, đặc tả chức năng và các bộ dữ liệu của dự án. Việc khảo sát tập trung vào ba câu hỏi. Người xem có thể tra cứu những mùa giải nào? Thông tin nào cho biết một kết quả còn hiệu lực? Có thể kiểm tra quá trình thay đổi tỷ số như thế nào vào ngày không có trận đấu?
+
+\subsubsection*{Nguồn dữ liệu hiện có}
+Hệ thống sử dụng bộ dữ liệu mẫu theo ngày để trình diễn các tình huống tra cứu và dữ liệu lưu trữ của hai mùa 2023/24 và 2024/25 để xem lại lịch sử thi đấu. Mỗi kết quả tra cứu gắn với giải và mùa của bộ dữ liệu tương ứng.
+
+Kịch bản mô phỏng phục vụ một mục đích riêng. Bộ mẫu dùng cho tra cứu cho biết một trận có kết quả gì, còn kịch bản mô phỏng mô tả quá trình tỷ số thay đổi qua từng thời điểm. Việc chạy lại kịch bản chỉ khởi tạo lại diễn biến của lần theo dõi đó.
+
+
+\subsubsection*{Thông tin cần đối chiếu}
+Trận đấu là đối tượng trung tâm của quá trình theo dõi bóng đá. Mỗi trận thuộc một giải và một mùa cụ thể, có một đội chủ nhà và một đội khách. Hai đội có thể gặp nhau nhiều lần trong mùa, vì vậy tên hai đội chưa đủ để xác định trận cần tra cứu. Khi ban tổ chức thay đổi lịch, trận vẫn giữ nguyên danh tính dù ngày thi đấu đã thay đổi.
+
+Thông tin về một trận được xem xét ở ba mức. Ở mức sự kiện, người xem quan tâm đến thời điểm, đội và cầu thủ liên quan đến một tình huống. Ở mức trận đấu, người xem cần tỷ số và các chỉ số tổng hợp của hai đội. Ở mức mùa giải, kết quả trận là một phần trong lịch sử thi đấu của mỗi đội. Ba mức này giải thích vì sao một bàn thắng bị hủy vẫn có thể xuất hiện trong diễn biến nhưng không được tính vào tỷ số.
+
+Quan hệ giữa cầu thủ và đội bóng cũng thay đổi theo thời gian. Giả sử một cầu thủ ghi ba bàn cho đội A trước khi chuyển sang đội B và ghi thêm hai bàn tại cùng giải trong mùa đó. Khi xem thành tích của cầu thủ tại đội B, con số cần tra cứu là hai bàn. Việc gán cả năm bàn cho đội hiện tại sẽ làm sai thành tích của cầu thủ ở cả hai đội.
+
+Qua khảo sát, có thể xác định ba yêu cầu trọng tâm. Lịch phải cho biết ngày nào nằm trong phạm vi dữ liệu. Trang chi tiết phải phân biệt sự kiện đã xảy ra với kết quả còn hiệu lực. Hồ sơ phải gắn từng thống kê với đúng đội và mùa giải. Các yêu cầu này được cụ thể hóa qua các quy trình dưới đây.
+
+\subsubsection*{Hiện trạng quản lý lựa chọn cá nhân}
+Danh sách đội và trận được lưu theo tài khoản. Khi người dùng lưu cả một đội và trận có đội đó tham gia, hai lựa chọn được quản lý độc lập. Lịch theo ngày hợp nhất các lựa chọn này để mỗi trận chỉ xuất hiện một lần.
+
+\section{Quy trình nghiệp vụ}
+\subsubsection*{Cập nhật và tra cứu lịch đấu}
+Quy trình bắt đầu khi nguồn dữ liệu công bố lịch của một giải. Hệ thống tiếp nhận thông tin, kiểm tra trận thuộc đúng giải, mùa và hai đội tham dự rồi đưa dữ liệu hợp lệ vào lịch tra cứu. Người xem chọn ngày theo múi giờ hiển thị và tìm trận trong nhóm giải tương ứng.
+
+Nếu một trận bị hoãn, thông tin người xem cần biết trước tiên là giờ dự kiến cũ đã mất hiệu lực. Khi có lịch thay thế, trận được chuyển sang ngày mới. Chẳng hạn, một trận dự kiến đá vào Chủ nhật rồi dời sang thứ Ba chỉ được tính một lần trong lịch sử đối đầu. Đây là thay đổi của cùng một trận, không phát sinh thêm lượt đấu.
+
+\subsubsection*{Theo dõi và đối chiếu diễn biến}
+Người xem chọn kịch bản, bắt đầu một lần chạy rồi theo dõi danh sách trận. Khi có thay đổi tỷ số, người xem mở chi tiết để xác định tình huống dẫn tới thay đổi đó. Nếu có đính chính, kết quả có hiệu lực được xác định theo thứ tự phiên bản trong lần chạy.
+
+Trong quá trình này, thời điểm xảy ra sự kiện và thời điểm xác nhận dữ liệu có ý nghĩa khác nhau. Một trận có thể kéo dài nhiều phút mà không có bàn thắng hoặc thẻ phạt. Nếu hệ thống vẫn nhận được xác nhận, tỷ số giữ nguyên là thông tin hợp lệ. Khi việc xác nhận bị gián đoạn, người xem chỉ có thể biết chắc trạng thái ở lần xác nhận cuối.
+
+\subsubsection*{Đánh giá thành tích sau trận}
+Khi một trận hoàn tất, người xem có thể so sánh thống kê hai đội rồi xem trận đó trong chuỗi kết quả gần đây. Ví dụ, nếu đội khách thắng 2--1, cùng một kết quả được ghi nhận là một trận thắng của đội khách và một trận thua của đội chủ nhà. Khi mỗi đội đã có đủ năm trận trước đó, kết quả mới sẽ thay thế trận cũ nhất trong chuỗi phong độ của từng đội.
+
+Phong độ phản ánh một đoạn ngắn của mùa giải, còn BXH ghi nhận thành tích tích lũy theo công bố của giải. Hai đội có cùng số trận thắng gần đây vẫn có thể cách xa nhau trên BXH. Khi có án trừ điểm, chỉ cộng điểm từ các trận đã đấu cũng không đủ để suy ra thứ hạng chính thức.
+
+\subsubsection*{Đăng nhập và quản lý mục yêu thích}
+Khi khách chọn lưu, hệ thống ghi nhận trang đang xem để người dùng có thể quay lại sau khi đăng nhập. Khách có thể hủy, đăng ký tài khoản hoặc đăng nhập. Sau khi đăng nhập, người dùng kiểm tra dấu lưu hiện tại trước khi quyết định có thực hiện thao tác hay không. Điều này tránh việc tự động thay đổi danh sách khi tài khoản vừa đăng nhập đã lưu mục đó từ một thiết bị khác.
+
+\begin{figure}[H]
+\centering\small
+\setlength{\unitlength}{1mm}
+\begin{picture}(150,57)
+\put(1,41){\framebox(40,13){Khách chọn lưu}}
+\put(41,47){\vector(1,0){13}}
+\put(54,41){\framebox(42,13){Mời đăng nhập}}
+\put(96,47){\vector(1,0){13}}
+\put(96,48){\makebox(13,7){Hủy}}
+\put(109,41){\framebox(40,13){Quay lại trang cũ}}
+\put(75,41){\vector(0,-1){11}}
+\put(76,31){\makebox(55,9)[l]{Đăng nhập thành công}}
+\put(54,17){\framebox(42,13){\shortstack{Trở về trang cũ\\và tải dấu lưu}}}
+\put(54,23){\vector(-1,0){13}}
+\put(1,17){\framebox(40,13){Chọn lưu lại}}
+\put(21,17){\line(0,-1){11}}
+\put(21,6){\vector(1,0){33}}
+\put(54,0){\framebox(95,12){Máy chủ xác nhận và giao diện cập nhật dấu lưu}}
+\end{picture}
+\caption{Quy trình lưu một mục khi người xem chưa đăng nhập}
+\end{figure}
+
+Khi người dùng mở lịch yêu thích, hệ thống xác định các trận trong ngày đã chọn rồi kiểm tra từng trận theo danh sách lựa chọn của tài khoản. Nếu người dùng mở cùng tài khoản trên thiết bị khác, danh sách và dấu lưu được đối chiếu lại khi mở hoặc tải lại trang.
+
+\section{Yêu cầu chức năng}
+\subsection{Tổng quan về yêu cầu chức năng}
+Khách và người dùng đã đăng nhập đều có thể tra cứu thông tin bóng đá và chạy mô phỏng (UC01--UC05). Khách có thể đăng ký, đăng nhập hoặc khôi phục mật khẩu (UC06--UC08). Chỉ người có phiên hợp lệ mới được quản lý mục yêu thích và đăng xuất (UC09--UC11). Dịch vụ thư điện tử hỗ trợ các ca xác minh và khôi phục tài khoản.
 
 API-Football là hệ thống bên ngoài cung cấp dữ liệu cho quá trình đồng bộ. Người xem tra cứu dữ liệu đã được hệ thống tiếp nhận và kiểm tra. Hai hoạt động này diễn ra độc lập, do đó thời điểm người xem mở trang có thể khác thời điểm nguồn công bố dữ liệu.
 
-\section{Yêu cầu chức năng}
-\subsection{Tra cứu lịch thi đấu và kết quả}
-Khi mở lịch, hệ thống chọn ngày hiện tại theo múi giờ thiết bị và ghi rõ múi giờ đang sử dụng. Người xem có thể đổi ngày, chọn một giải hoặc xem tất cả các giải. Hệ thống nhóm các trận theo giải và sắp xếp từng nhóm theo giờ bắt đầu tăng dần. Mỗi trận hiển thị hai đội, giờ bắt đầu nếu đã xác định, trạng thái bằng chữ và tỷ số khi có kết quả.
+\begin{table}[H]
+\centering\small
+\caption{Các ca sử dụng của người xem}\label{tab:usecases}
+\begin{tabularx}{\linewidth}{@{}lp{5cm}X@{}}
+\toprule
+\textbf{Mã} & \textbf{Ca sử dụng} & \textbf{Mục đích} \\
+\midrule
+UC01 & Tra lịch và kết quả & Tìm giờ thi đấu, trạng thái và tỷ số. \\
+UC02 & Theo dõi mô phỏng & Quan sát và chạy lại diễn biến một trận mẫu. \\
+UC03 & Xem chi tiết trận & Đối chiếu sự kiện và số liệu hai đội. \\
+UC04 & Tra cứu BXH & Xác định thứ hạng của đội theo giải và mùa. \\
+UC05 & Tìm kiếm và xem hồ sơ & Tra cứu thành tích của đội và cầu thủ. \\
+UC06 & Đăng ký và xác minh email & Tạo tài khoản bằng địa chỉ email do người đăng ký kiểm soát. \\
+UC07 & Đăng nhập & Truy cập các lựa chọn cá nhân từ trang đang xem. \\
+UC08 & Khôi phục mật khẩu & Đặt lại mật khẩu qua email đã xác minh. \\
+UC09 & Lưu và bỏ lưu đội hoặc trận & Thay đổi từng lựa chọn cá nhân mà không ảnh hưởng các mục khác. \\
+UC10 & Xem lịch và danh sách yêu thích & Tra cứu các trận theo ngày và quản lý toàn bộ lựa chọn đã lưu. \\
+UC11 & Đăng xuất & Kết thúc phiên hiện tại khi ngừng sử dụng thiết bị. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-Người xem có thể mở chi tiết trận từ lịch hoặc hồ sơ đội. Khi quay lại, hệ thống khôi phục ngày, giải, bộ lọc và vị trí cuộn nếu trận vẫn còn trong danh sách. Nếu trận không còn thỏa mãn điều kiện lọc, hệ thống giữ bộ lọc và đưa người xem về đầu danh sách.
+\subsection{Đặc tả ca sử dụng}
+Bảng~\ref{tab:usecases} tổng hợp 11 ca sử dụng. UC01 và UC05 có thể dẫn tới UC03 khi người xem chọn một trận. UC02 có thể bắt đầu từ ngày trống. Khi khách muốn lưu một mục, UC07 cung cấp phiên đăng nhập cần thiết cho UC09.
 
-\subsection{Theo dõi trận đấu mô phỏng}
-Từ màn hình lịch, kể cả ngày không có trận, người xem có thể chọn một kịch bản và bắt đầu hoặc chạy lại từ đầu. Hệ thống phải ghi rõ “Mô phỏng” trên cả danh sách và trang chi tiết. Người xem có thể chuyển giữa tất cả các trận và các trận đang diễn ra. Nhóm đang diễn ra bao gồm cả thời gian nghỉ giữa hiệp, hiệp phụ và loạt luân lưu chưa kết thúc.
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC01 -- Tra cứu lịch thi đấu và kết quả}\label{tab:UC01}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Tra cứu lịch thi đấu và kết quả \\
+ID & UC01 \\
+Tác nhân chính & Người xem \\
+Mô tả & Tìm giờ thi đấu, trạng thái và tỷ số theo ngày và giải đấu. \\
+Tiền điều kiện & Lịch đã được mở. \\
+\midrule
+Luồng chính & 1. Hệ thống mở lịch ngày hiện tại và hiển thị múi giờ của thiết bị.\par
+2. Người xem chọn ngày và một giải hoặc tất cả các giải.\par
+3. Hệ thống nhóm trận theo giải, sắp xếp theo giờ bắt đầu tăng dần và hiển thị hai đội, giờ nếu đã xác định, trạng thái bằng chữ và tỷ số nếu có.\par
+4. Người xem có thể mở UC03. Khi quay lại, hệ thống khôi phục ngày, bộ lọc và vị trí cuộn. \\
+\midrule
+Luồng thay thế & 1. Nếu ngày không hợp lệ, danh sách trống hoặc tải thất bại, hệ thống xử lý theo Bảng~\ref{tab:errors}.\par
+2. Nếu trận vừa xem không còn thỏa mãn bộ lọc, hệ thống giữ bộ lọc và trở về đầu danh sách. \\
+\midrule
+Hậu điều kiện & Danh sách phản ánh đúng ngày và giải đã chọn. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-Hệ thống chỉ hiển thị phút thi đấu hiện tại khi kịch bản cung cấp thông tin này. Mỗi lần chạy phải bắt đầu từ trạng thái ban đầu của kịch bản và có lịch sử riêng. Kết quả mô phỏng không được làm thay đổi lịch, kết quả, BXH, phong độ hoặc thống kê thực tế.
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC02 -- Theo dõi trận đấu mô phỏng}\label{tab:UC02}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Theo dõi trận đấu mô phỏng \\
+ID & UC02 \\
+Tác nhân chính & Người xem \\
+Mô tả & Theo dõi thay đổi tỷ số và diễn biến theo kịch bản có sẵn. \\
+Tiền điều kiện & Có kịch bản để lựa chọn. \\
+\midrule
+Luồng chính & 1. Người xem mở “Mô phỏng” từ lịch, kể cả khi ngày đã chọn không có trận.\par
+2. Người xem chọn kịch bản và nhấn “Bắt đầu”.\par
+3. Hệ thống khởi tạo lần chạy riêng và hiển thị nhãn “Mô phỏng” ở danh sách lẫn chi tiết.\par
+4. Người xem chọn tất cả các trận hoặc chỉ các trận đang diễn ra, gồm cả nghỉ giữa hiệp, hiệp phụ và luân lưu.\par
+5. Hệ thống cập nhật tỷ số, diễn biến và phút thi đấu nếu kịch bản cung cấp. \\
+\midrule
+Luồng thay thế & 1. Nếu mất kết nối, hệ thống cảnh báo, giữ dữ liệu đã xác nhận và tự đồng bộ khi kết nối phục hồi.\par
+2. Nếu người xem chạy lại, hệ thống khởi tạo lịch sử mới từ trạng thái ban đầu. \\
+\midrule
+Hậu điều kiện & Hai màn hình cùng phản ánh lần chạy hiện tại. Dữ liệu thi đấu thực tế được giữ nguyên. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\subsection{Xem diễn biến và so sánh hai đội}
-Trang chi tiết trình bày các bàn thắng, bàn bị hủy, thẻ phạt và lượt thay người theo trình tự thời gian. Mỗi sự kiện cần ghi rõ đội, cầu thủ liên quan khi có thông tin và phút xảy ra sự kiện, kể cả phút bù giờ như $90+3$. Nếu trận đấu được phân định bằng luân lưu, hệ thống hiển thị riêng hai kết quả, chẳng hạn “1--1, luân lưu 4--3”.
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC03 -- Xem diễn biến và so sánh hai đội}\label{tab:UC03}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Xem diễn biến và so sánh hai đội \\
+ID & UC03 \\
+Tác nhân chính & Người xem \\
+Mô tả & Đối chiếu các sự kiện và thống kê của hai đội trong một trận. \\
+Tiền điều kiện & Người xem đã chọn một trận từ lịch hoặc hồ sơ đội. \\
+\midrule
+Luồng chính & 1. Hệ thống mở trang chi tiết với tên hai đội, trạng thái và tỷ số nếu có.\par
+2. Người xem theo dõi bàn thắng, bàn bị hủy, thẻ phạt và thay người theo thứ tự thời gian. Mỗi sự kiện ghi phút, kể cả bù giờ, đội và cầu thủ liên quan khi có thông tin.\par
+3. Người xem so sánh tỷ lệ kiểm soát bóng, số cú sút, sút trúng đích, phạt góc, thẻ vàng và thẻ đỏ của hai đội theo từng hàng. \\
+\midrule
+Luồng thay thế & 1. Nếu có luân lưu, hệ thống tách riêng kết quả, ví dụ “1--1, luân lưu 4--3”.\par
+2. Ô thiếu số liệu hiển thị “Chưa có dữ liệu”. Giá trị 0 đã xác nhận vẫn hiển thị là 0. \\
+\midrule
+Hậu điều kiện & Người xem đối chiếu được dữ liệu hiện có của hai đội trong cùng trận. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-Các chỉ số của hai đội được đặt cạnh nhau theo từng hàng, gồm tỷ lệ kiểm soát bóng (\%), tổng số cú sút, số cú sút trúng đích, số quả phạt góc, số thẻ vàng và số thẻ đỏ. Mỗi giá trị thiếu phải được ghi là “Chưa có dữ liệu”. Nếu nguồn xác nhận một đội không có cú sút trúng đích nào, ô tương ứng phải hiển thị số 0.
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC04 -- Tra cứu bảng xếp hạng}\label{tab:UC04}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Tra cứu bảng xếp hạng \\
+ID & UC04 \\
+Tác nhân chính & Người xem \\
+Mô tả & Xác định thứ hạng và thành tích từng đội theo giải và mùa. \\
+Tiền điều kiện & Người xem đã chọn giải đấu. \\
+\midrule
+Luồng chính & 1. Người xem chọn mùa và bảng đấu nếu có.\par
+2. Hệ thống hiển thị thời điểm cập nhật, thứ hạng, tên đội, số trận, số trận thắng, hòa, thua, bàn thắng, bàn thua, hiệu số và điểm.\par
+3. Người xem đối chiếu thứ hạng theo bảng công bố gần nhất, kể cả khi các đội bằng điểm hoặc bị trừ điểm. \\
+\midrule
+Luồng thay thế & 1. Khi đổi mùa hoặc bảng đấu, hệ thống thay toàn bộ dữ liệu theo lựa chọn mới.\par
+2. Nếu giai đoạn chỉ thi đấu loại trực tiếp, hệ thống giải thích lý do không có BXH. \\
+\midrule
+Hậu điều kiện & Thứ hạng hiển thị đúng phạm vi đã chọn. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\subsection{Tra cứu bảng xếp hạng}
-Người xem chọn giải, mùa và bảng đấu nếu có. Hệ thống hiển thị thời điểm cập nhật cùng thứ hạng, tên đội, số trận đã đấu, số trận thắng, hòa, thua, số bàn thắng, bàn thua, hiệu số và điểm của từng đội. Thứ tự và điểm phải theo BXH chính thức gần nhất để phản ánh đúng quy tắc phân hạng khi bằng điểm và các quyết định trừ điểm. Với giai đoạn chỉ thi đấu loại trực tiếp, hệ thống cần giải thích lý do không có BXH.
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC05 -- Tìm kiếm và tra cứu hồ sơ}\label{tab:UC05}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Tìm kiếm và tra cứu hồ sơ \\
+ID & UC05 \\
+Tác nhân chính & Người xem \\
+Mô tả & Tìm giải đấu, đội bóng hoặc cầu thủ và xem thông tin tương ứng. \\
+Tiền điều kiện & Người xem mở chức năng tìm kiếm. \\
+\midrule
+Luồng chính & 1. Người xem nhập một phần tên. Hệ thống tìm kiếm không phân biệt chữ hoa và chữ thường.\par
+2. Hệ thống ghi loại đối tượng cho từng kết quả. Người xem chọn kết quả để mở trang tương ứng.\par
+3. Tại hồ sơ đội, người xem tra cứu giải, mùa, đội hình, lịch sắp tới, kết quả và phong độ.\par
+4. Người xem chọn cầu thủ trong đội hình để xem vị trí, đội, số lần ra sân, bàn thắng và kiến tạo theo giải và mùa. \\
+\midrule
+Luồng thay thế & 1. Nếu cầu thủ trùng tên, người xem đối chiếu đội và vị trí khi có thông tin.\par
+2. Nếu cầu thủ thi đấu cho nhiều đội trong cùng giải và mùa, người xem chọn đội để xem thống kê riêng. Chỉ số thiếu được xử lý như UC03. \\
+\midrule
+Hậu điều kiện & Hồ sơ thể hiện đúng đối tượng, đội và mùa được chọn. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\subsection{Tìm kiếm và tra cứu hồ sơ}
-Người xem có thể nhập một phần tên giải, đội hoặc cầu thủ mà không cần phân biệt chữ hoa và chữ thường. Mỗi kết quả phải ghi loại đối tượng và dẫn tới trang tương ứng. Với cầu thủ trùng tên, thông tin đội và vị trí thi đấu giúp người xem lựa chọn đúng hồ sơ khi nguồn có cung cấp.
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC06 -- Đăng ký và xác minh email}\label{tab:UC06}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Đăng ký và xác minh email \\
+ID & UC06 \\
+Tác nhân chính & Khách \\
+Mô tả & Tạo tài khoản bằng địa chỉ email do người đăng ký kiểm soát. \\
+Tiền điều kiện & Khách có thể truy cập hộp thư đã khai báo. \\
+\midrule
+Luồng chính & 1. Khách nhập email và yêu cầu đăng ký.\par
+2. Hệ thống gửi liên kết xác minh dùng một lần.\par
+3. Khách mở liên kết hợp lệ, đặt mật khẩu và xác nhận. \\
+\midrule
+Luồng thay thế & 1. Nếu email đã có tài khoản, thông tin cũ được giữ nguyên.\par
+2. Nếu liên kết hết hạn, khách yêu cầu gửi lại hoặc đăng ký lại khi hết thời gian chờ. \\
+\midrule
+Hậu điều kiện & Tài khoản được xác minh. Người dùng cần đăng nhập để sử dụng mục yêu thích. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-Hồ sơ đội hiển thị tên đội, giải, mùa, đội hình, lịch sắp tới, kết quả và phong độ. Từ đội hình, người xem có thể mở hồ sơ cầu thủ để xem vị trí thi đấu, đội bóng, số lần ra sân, số bàn thắng và số kiến tạo. Nếu cầu thủ thi đấu cho nhiều đội trong cùng một giải và mùa, người xem phải chọn được từng đội để tra cứu riêng thành tích. Các chỉ số thiếu tuân theo cùng quy tắc với thống kê trận đấu.
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC07 -- Đăng nhập}\label{tab:UC07}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Đăng nhập \\
+ID & UC07 \\
+Tác nhân chính & Khách \\
+Mô tả & Truy cập các lựa chọn cá nhân từ trang đang xem. \\
+Tiền điều kiện & Khách đã xác minh tài khoản. \\
+\midrule
+Luồng chính & 1. Khách chọn đăng nhập trực tiếp hoặc từ lời mời khi sử dụng mục yêu thích.\par
+2. Khách nhập email và mật khẩu. Hệ thống kiểm tra và cấp phiên nếu hợp lệ.\par
+3. Hệ thống khôi phục ngữ cảnh tra cứu và tải các dấu lưu của tài khoản. \\
+\midrule
+Luồng thay thế & 1. Nếu thông tin không hợp lệ, hệ thống không cấp phiên và cho phép thử lại.\par
+2. Nếu hủy, khách trở về nội dung công khai. Nếu quên mật khẩu, khách chuyển sang UC08. \\
+\midrule
+Hậu điều kiện & Người dùng có phiên hợp lệ. Thao tác lưu trước đăng nhập chỉ được thực hiện khi người dùng chọn lại. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\section{Quy tắc nghiệp vụ}
-\subsection{Xác định ngày và trạng thái trận đấu}
-Phạm vi lịch của mỗi giải kéo dài liên tục từ đầu mùa liền trước đến cuối mùa hiện tại, bao gồm kỳ nghỉ và các ngày thi đấu thực tế sau khi quy đổi múi giờ. Khi xem tất cả các giải, một ngày hợp lệ nếu thuộc phạm vi của ít nhất một giải. Trận kéo dài qua nửa đêm vẫn thuộc ngày bắt đầu. Khi có lịch mới, trận được chuyển sang ngày bắt đầu mới.
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC08 -- Khôi phục mật khẩu}\label{tab:UC08}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Khôi phục mật khẩu \\
+ID & UC08 \\
+Tác nhân chính & Người dùng quên mật khẩu \\
+Mô tả & Đặt lại mật khẩu qua email đã xác minh. \\
+Tiền điều kiện & Người dùng mở chức năng quên mật khẩu. \\
+\midrule
+Luồng chính & 1. Người dùng nhập email. Hệ thống trả cùng một thông báo cho mọi địa chỉ.\par
+2. Nếu email đã xác minh, hệ thống gửi liên kết đặt lại dùng một lần.\par
+3. Người dùng mở liên kết và xác nhận mật khẩu mới. \\
+\midrule
+Luồng thay thế & 1. Liên kết đã dùng hoặc hết hạn không làm thay đổi tài khoản. Người dùng có thể gửi yêu cầu mới. \\
+\midrule
+Hậu điều kiện & Khi đặt lại thành công, mọi phiên cũ kết thúc. Danh sách yêu thích được giữ nguyên và người dùng phải đăng nhập lại. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\begin{center}
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC09 -- Lưu và bỏ lưu đội hoặc trận}\label{tab:UC09}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Lưu và bỏ lưu đội hoặc trận \\
+ID & UC09 \\
+Tác nhân chính & Người dùng đã đăng nhập \\
+Mô tả & Thay đổi từng lựa chọn cá nhân mà không ảnh hưởng các mục khác. \\
+Tiền điều kiện & Người dùng có phiên hợp lệ và đã chọn đội hoặc trận. \\
+\midrule
+Luồng chính & 1. Người dùng xem trạng thái hiện tại trên lịch, chi tiết trận, hồ sơ đội hoặc danh sách đã lưu.\par
+2. Người dùng chọn lưu hoặc bỏ lưu. Máy chủ kiểm tra phiên và cập nhật lựa chọn của tài khoản.\par
+3. Giao diện hiển thị trạng thái được xác nhận bằng chữ. \\
+\midrule
+Luồng thay thế & 1. Nếu mất mạng trước khi gửi, hệ thống giữ trạng thái cũ và không tự gửi lại.\par
+2. Nếu mất phản hồi sau khi gửi, hệ thống đối chiếu trạng thái với máy chủ trước khi cho thao tác tiếp. \\
+\midrule
+Hậu điều kiện & Chỉ lựa chọn đã xác nhận của tài khoản hiện tại thay đổi. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC10 -- Xem lịch và danh sách yêu thích}\label{tab:UC10}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Xem lịch và danh sách yêu thích \\
+ID & UC10 \\
+Tác nhân chính & Người dùng đã đăng nhập \\
+Mô tả & Tra cứu các trận theo ngày và quản lý toàn bộ lựa chọn đã lưu. \\
+Tiền điều kiện & Người dùng có phiên hợp lệ. \\
+\midrule
+Luồng chính & 1. Người dùng mở mục yêu thích và chọn ngày.\par
+2. Hệ thống hợp nhất trận lưu riêng với trận có đội đã lưu tham gia, loại bỏ các bản trùng.\par
+3. Người dùng mở chi tiết qua UC03 hoặc quản lý lựa chọn qua UC09. \\
+\midrule
+Luồng thay thế & 1. Ngày không có trận vẫn cho phép xem và bỏ từng lựa chọn.\par
+2. Mục ngừng công bố có nhãn “Không còn khả dụng” và vẫn có thể bỏ lưu. \\
+\midrule
+Hậu điều kiện & Lịch phản ánh các lựa chọn đã xác nhận của đúng tài khoản tại lần tải gần nhất. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC11 -- Đăng xuất}\label{tab:UC11}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Đăng xuất \\
+ID & UC11 \\
+Tác nhân chính & Người dùng đã đăng nhập \\
+Mô tả & Kết thúc phiên hiện tại khi ngừng sử dụng thiết bị. \\
+Tiền điều kiện & Người dùng đang có phiên đăng nhập. \\
+\midrule
+Luồng chính & 1. Người dùng chọn đăng xuất.\par
+2. Hệ thống kết thúc phiên, xóa dấu lưu khỏi giao diện và trở lại trạng thái khách. \\
+\midrule
+Luồng thay thế & 1. Nếu phiên đã hết hạn, hệ thống che dữ liệu cá nhân và yêu cầu đăng nhập lại khi truy cập mục riêng. \\
+\midrule
+Hậu điều kiện & Nội dung công khai vẫn truy cập được. Các lựa chọn được giữ trong tài khoản. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Quy tắc nghiệp vụ}
+\subsubsection*{Xác định ngày và trạng thái trận đấu}
+Phạm vi lịch của mỗi giải kéo dài liên tục từ đầu mùa thứ nhất đến cuối mùa thứ hai trong bộ dữ liệu, bao gồm kỳ nghỉ và các ngày thi đấu thực tế sau khi quy đổi múi giờ. Khi xem tất cả các giải, một ngày hợp lệ nếu thuộc phạm vi của ít nhất một giải. Trận kéo dài qua nửa đêm vẫn thuộc ngày bắt đầu. Khi có lịch mới, trận được chuyển sang ngày bắt đầu mới.
+
+Khi danh sách trống, người xem cần biết nên đổi ngày, xóa bộ lọc hay thử tải lại. Hệ thống phải phân biệt các trường hợp sau và giữ thông tin trạng thái đối với trận chưa hoàn tất.
+
+\begin{table}[H]
+\centering\small
+\caption{Xử lý các trường hợp đặc biệt khi tra lịch}\label{tab:errors}
 \begin{tabularx}{\textwidth}{@{}p{5cm}X@{}}
 \toprule
 \textbf{Tình huống} & \textbf{Cách xử lý} \\
@@ -227,32 +625,48 @@ Trận hoãn chưa có lịch mới & Giữ trận ở ngày dự kiến với n
 Trận bị hủy hoặc tạm dừng & Ghi rõ từng trạng thái và loại trận khỏi tập kết quả đã hoàn tất. \\
 \bottomrule
 \end{tabularx}
-\end{center}
+\end{table}
 
-\subsection{Xác định phong độ của đội bóng}
+\subsubsection*{Xác định phong độ của đội bóng}
 Hệ thống lọc các trận đã hoàn tất của đội trong giải và mùa đang xem, sắp xếp từ mới đến cũ rồi lấy tối đa năm trận đầu tiên. Kết quả được xét theo góc nhìn của đội đang tra cứu, kể cả khi đội đá trên sân khách. Nếu trận được quyết định bằng luân lưu, kết quả luân lưu xác định đội thắng và đội thua.
 
 Ví dụ, một đội mới thi đấu ba trận, trong đó trận gần nhất thắng luân lưu, trận trước hòa và trận đầu thua. Hồ sơ phải ghi “3 trận gần nhất” với một trận thắng, một trận hòa và một trận thua. Nếu chưa có trận hoàn tất, hệ thống hiển thị “Chưa có trận hoàn tất” và để trống phần tổng hợp.
 
-\subsection{Xử lý bản tin đính chính}
+\subsubsection*{Xử lý bản tin đính chính}
 Trong mỗi lần chạy mô phỏng, hệ thống căn cứ vào thứ tự phiên bản để bỏ qua bản tin cũ và loại bỏ bản tin trùng. Giả sử phiên bản 8 ghi nhận bàn mở tỷ số và phiên bản 9 hủy bàn thắng đó. Sau khi nhận phiên bản 9, cả danh sách lẫn chi tiết phải hiển thị tỷ số 0--0 và diễn biến phải phản ánh quyết định hủy bàn. Nếu phiên bản 8 được gửi lại, tỷ số vẫn phải là 0--0.
+
+\subsubsection*{Quyền sở hữu và thời hạn xác minh}
+Mỗi email chỉ được gắn với một tài khoản. Yêu cầu đăng ký chờ xác minh hết hiệu lực sau 48 giờ. Việc gửi lại không kéo dài thời gian chờ. Liên kết mới chỉ thay thế liên kết cũ khi gửi thành công. Hệ thống không tự động nhận các lựa chọn không xác định được chủ sở hữu trên thiết bị.
+
+\subsubsection*{Quy tắc hợp nhất lịch yêu thích}
+Giả sử trận M diễn ra giữa đội A và đội B. Mỗi lựa chọn được lưu độc lập. Bảng~\ref{tab:union} mô tả các thao tác liên tiếp của cùng một tài khoản trong ngày diễn ra trận M.
+
+\begin{table}[H]
+\centering\small
+\caption{Ảnh hưởng của từng lựa chọn đến lịch yêu thích}\label{tab:union}
+\begin{tabularx}{\linewidth}{@{}p{3cm}p{3cm}X@{}}
+\toprule
+\textbf{Thao tác} & \textbf{Mục còn lưu} & \textbf{Kết quả trên lịch} \\
+\midrule
+Lưu đội A & A & M xuất hiện vì có đội A tham dự. \\
+Lưu trận M & A, M & M vẫn chỉ xuất hiện một lần. \\
+Lưu đội B & A, M, B & Cả ba lựa chọn cùng dẫn tới một trận. \\
+Bỏ lưu M & A, B & M vẫn xuất hiện qua hai đội. \\
+Bỏ lưu A & B & M vẫn xuất hiện qua đội B. \\
+Bỏ lưu B & Không còn & M biến mất khỏi lịch yêu thích, lịch công khai giữ nguyên. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nếu trận đổi ngày, lịch yêu thích phải theo ngày mới và giữ lựa chọn cũ. Các đội trùng tên được phân biệt theo giải và mùa. Khi hai thiết bị thay đổi cùng một mục, thao tác được máy chủ xác nhận sau cùng quyết định trạng thái của mục đó.
 
 \section{Yêu cầu phi chức năng}
 \begin{description}[style=nextline,leftmargin=1em]
-\item[Thời gian cập nhật] Khi kết nối bình thường, cả danh sách và trang chi tiết mô phỏng phải phản ánh thay đổi trong tối đa 30 giây kể từ lúc hệ thống nhận bản tin hợp lệ.
-\item[Khả năng phục hồi] Hệ thống phải cảnh báo ngay khi phát hiện mất kết nối hoặc khi quá 120 giây chưa xác nhận lại trạng thái. Trong thời gian gián đoạn, hệ thống giữ dữ liệu và mốc xác nhận gần nhất nếu có, sau đó tự đồng bộ khi kết nối phục hồi.
-\item[Tính nhất quán] Hai màn hình phải phản ánh cùng trạng thái trận sau khi cập nhật. Khi chạy lại một kịch bản, trạng thái ban đầu và thứ tự sự kiện phải giống lần chạy trước.
-\item[Khả năng sử dụng] Giao diện sử dụng tiếng Việt, cho phép tra cứu không cần đăng nhập và thể hiện trạng thái trận bằng chữ. Người xem phải phân biệt được dữ liệu thiếu, kết quả bằng 0 và lỗi tải dữ liệu.
+\item[Tính nhất quán] Danh sách và trang chi tiết cùng phản ánh trạng thái của trận mô phỏng. Khi chạy lại kịch bản, thứ tự sự kiện được giữ nguyên và bản tin cũ không làm thay đổi kết quả đã đính chính.
+\item[Khả năng phục hồi] Khi mất kết nối, giao diện giữ dữ liệu và mốc xác nhận gần nhất của trận mô phỏng, hiển thị cảnh báo và đồng bộ lại khi kết nối phục hồi.
+\item[Khả năng sử dụng] Người xem tra cứu bằng tiếng Việt mà không cần đăng nhập. Giao diện phân biệt trạng thái trận, số liệu bằng 0, dữ liệu thiếu và lỗi tải bằng chữ.
+\item[Kiểm soát truy cập] Máy chủ từ chối yêu cầu của khách khi đọc dấu lưu, lưu hoặc bỏ lưu đội và trận. Các chức năng tra cứu công khai vẫn hoạt động.
+\item[Đồng bộ dữ liệu] Thay đổi đã xác nhận xuất hiện khi mở lại trang liên quan trên phiên khác của cùng tài khoản. Giao diện không tự gửi lại thao tác khi kết nối được khôi phục.
 \end{description}
 
-\section{Tiêu chí nghiệm thu}
-Các ngưỡng dưới đây là mục tiêu để đánh giá phiên bản đầu. Việc kiểm tra thao tác sử dụng bộ mẫu cố định, còn việc xác minh dữ liệu thực tế được tiến hành riêng cho từng giải và mùa.
-\begin{enumerate}[leftmargin=*]
-\item \textbf{Tra cứu lịch.} Ít nhất 9 trong 10 người dùng thử tìm đúng giờ hoặc kết quả của trận được chỉ định trong 30 giây mà không cần trợ giúp. Mỗi tổ hợp giải và mùa phải tra được lịch và có ít nhất một kết quả khớp với nguồn công bố.
-\item \textbf{Cập nhật tỷ số.} Chạy cùng kịch bản hai lần từ ngày trống và kiểm tra tính độc lập với dữ liệu thật. Cả 20 bản tin hợp lệ trong phép thử đều phải đáp ứng giới hạn 30 giây trên hai màn hình. Không bản tin cũ nào được ghi đè kết quả đã đính chính.
-\item \textbf{Gián đoạn cập nhật.} Kiểm tra riêng ba tình huống mất kết nối, quá hạn xác nhận và phục hồi. Cảnh báo và mốc xác nhận phải phù hợp với từng trạng thái.
-\item \textbf{So sánh thống kê.} Ít nhất 8 trong 10 người dùng thử xác định đúng đội sút trúng đích nhiều hơn và phân biệt được số 0 với chỉ số thiếu trong một phút. Với mỗi tổ hợp giải và mùa, đối chiếu diễn biến, tổng số cú sút và số cú sút trúng đích của cả hai đội trên cùng một trận đã kết thúc.
-\item \textbf{Tra cứu BXH.} Kết quả phải khớp với bảng đối chiếu trong cả bốn trường hợp bằng điểm, trừ điểm, đổi mùa và đổi bảng. Kiểm tra chuyển mùa ở cả năm giải và dùng bộ mẫu riêng cho trường hợp đổi bảng.
-\item \textbf{Tra cứu hồ sơ.} Ít nhất 8 trong 10 người dùng thử tìm đúng cầu thủ trùng tên, đọc đúng số bàn theo đội và xác định đúng số trận thắng gần đây của đội trong hai phút. Với mỗi tổ hợp giải và mùa, đối chiếu số lần ra sân và số bàn thắng của ít nhất một cầu thủ với nguồn thực tế.
-\end{enumerate}
 \end{document}

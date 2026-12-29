@@ -44,9 +44,18 @@ for (const detail of [false, true])
       await expect(match.locator('[data-score]')).toHaveText('0–0')
       await expect(match.getByText('Mô phỏng', { exact: true })).toBeVisible()
       if (detail) await expect(page.locator('.event')).toHaveCount(0)
+      const activeRun = await page.locator('[data-run]').getAttribute('data-run')
       for (let revision = 2; revision <= 21; revision++) {
         const pending = page
-          .waitForResponse((r) => r.url().includes('/snapshot?'))
+          // A navigation or replay can leave a duplicate initial snapshot in flight.
+          .waitForResponse((response) => {
+            const url = new URL(response.url())
+            return (
+              url.pathname.endsWith('/snapshot') &&
+              url.searchParams.get('runId') === activeRun &&
+              Number(url.searchParams.get('elapsedSeconds')) === (revision - 1) * 10
+            )
+          })
           .then((response) => ({ response, received: Date.now() }))
         await page.clock.fastForward(10000)
         const { response, received } = await pending

@@ -34,6 +34,11 @@ public class ScheduleRepository {
 
     @Transactional(readOnly=true, isolation=Isolation.REPEATABLE_READ)
     public ApiResponse<List<Match>> read(LocalDate date, ZoneId zone, Long leagueId) {
+        return read(date,zone,leagueId,null);
+    }
+
+    @Transactional(readOnly=true, isolation=Isolation.REPEATABLE_READ)
+    public ApiResponse<List<Match>> read(LocalDate date, ZoneId zone, Long leagueId, UUID owner) {
         String provider = demo ? "demo" : "api-football";
         Map<String,Publication> publications = new HashMap<>();
         db.query("""
@@ -110,9 +115,12 @@ public class ScheduleRepository {
             join team h on h.id=f.home_id join team a on a.id=f.away_id
             where f.provider=? and f.season_id=any(?::bigint[]) and
               ((f.kickoff_at>=? and f.kickoff_at<?) or (f.kickoff_at is null and f.scheduled_date=?))
+              and (cast(? as uuid) is null
+                or exists(select from favorite_fixture where account_id=? and fixture_id=f.id)
+                or exists(select from favorite_team where account_id=? and team_id in (f.home_id,f.away_id)))
             order by l.name,l.id,f.kickoff_at nulls last,f.id
             """, (rs,n) -> match(rs),provider,seasons.toArray(Long[]::new),
-            Timestamp.from(date.atStartOfDay(zone).toInstant()),Timestamp.from(date.plusDays(1).atStartOfDay(zone).toInstant()),date);
+            Timestamp.from(date.atStartOfDay(zone).toInstant()),Timestamp.from(date.plusDays(1).atStartOfDay(zone).toInstant()),date,owner,owner,owner);
         return new ApiResponse<>(matches,new ApiResponse.Meta(demo ? "DEMO":archive?"FREE":"REAL",confirmed,stale));
     }
 

@@ -1,0 +1,9 @@
+# Optional production overlay during the 30 minute public-key overlap.
+services:
+  backend:
+    environment:
+      AUTH_PREVIOUS_PUBLIC_PATH: /run/secrets/JWT_PREVIOUS_PUBLIC
+    secrets: [JWT_PREVIOUS_PUBLIC]
+secrets:
+  JWT_PREVIOUS_PUBLIC:
+    file: ${AUTH_SECRET_DIR:?Set secret directory}/JWT_PREVIOUS_PUBLIC

@@ -29,3 +29,12 @@ dist/
 coverage/
 playwright-report/
 test-results/
+# Authentication development artifacts
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+**/secrets/
+**/mailpit/
+**/*.eml
+**/trace*.zip

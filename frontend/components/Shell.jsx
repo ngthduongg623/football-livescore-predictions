@@ -1,7 +1,10 @@
 'use client'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { AccountActions } from './AuthProvider'
+import { useContext, useEffect, useState } from 'react'
+
+import { Favorites } from '../lib/favorites'
 
 export function Ball() {
   return (
@@ -16,6 +19,7 @@ export function Ball() {
 }
 
 export default function Shell({ sim = false, back = '/', zone, children }) {
+  const favorites = useContext(Favorites)
   const path = usePathname()
   const [mode, setMode] = useState('')
   useEffect(() => {
@@ -71,6 +75,7 @@ export default function Shell({ sim = false, back = '/', zone, children }) {
             </span>
           )}
         </div>
+        <AccountActions />
       </header>
       <main className="wrap" id="main" tabIndex={-1}>
         {!sim && mode === 'FREE' && (
@@ -81,6 +86,9 @@ export default function Shell({ sim = false, back = '/', zone, children }) {
           </aside>
         )}
         {!sim && mode === 'REAL' && <strong>Dữ liệu thật</strong>}
+        {favorites?.error && <aside className="panel" role="alert">
+          {favorites.error} <button disabled={favorites.busy} onClick={favorites.load}>Tải lại yêu thích</button>
+        </aside>}
         {children}
       </main>
     </>

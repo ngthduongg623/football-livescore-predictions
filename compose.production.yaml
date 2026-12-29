@@ -1,0 +1,59 @@
+# Apply last, only to a pre-provisioned production volume. No development keys.
+services:
+  mailpit:
+    profiles: [disabled-development]
+    ports: !reset []
+  keygen:
+    profiles: [disabled-development]
+    volumes: !reset []
+  db:
+    environment: !override
+      POSTGRES_DB: football
+      POSTGRES_USER: ${POSTGRES_USER:-football}
+    volumes: !override
+      - football_pg19:/var/lib/postgresql
+  backend:
+    depends_on: !override
+      db:
+        condition: service_healthy
+    volumes:
+      - type: tmpfs
+        target: /run/jwt
+        read_only: true
+    environment:
+      POSTGRES_USER: ""
+      POSTGRES_PASSWORD: ""
+      SPRING_PROFILES_INCLUDE: production
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/
+      PUBLIC_HOST: ${PUBLIC_HOST:?Set trusted public hostname}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set HTTPS origin}
+      JWT_PRIVATE_KEY_PATH: /run/secrets/JWT_PRIVATE_KEY
+      JWT_PUBLIC_KEY_PATH: /run/secrets/JWT_PUBLIC_KEY
+      SPRING_MAIL_HOST: email-smtp.${SES_REGION:?Set SES region}.amazonaws.com
+      SPRING_MAIL_PORT: "587"
+      AUTH_FROM: ${SES_FROM:?Set verified sender}
+      FOOTBALL_INGESTION_ENABLED: ${REAL_SYNC_ENABLED:-false}
+    secrets:
+      - JWT_PRIVATE_KEY
+      - JWT_PUBLIC_KEY
+      - SMTP_USERNAME
+      - SMTP_PASSWORD
+      - WEB_PASSWORD
+      - FLYWAY_PASSWORD
+volumes:
+  football_pg19: !override
+    external: true
+    name: ${PRODUCTION_DB_VOLUME:?Set dedicated production volume}
+secrets:
+  JWT_PRIVATE_KEY:
+    file: ${AUTH_SECRET_DIR:?Set secret directory}/JWT_PRIVATE_KEY
+  JWT_PUBLIC_KEY:
+    file: ${AUTH_SECRET_DIR}/JWT_PUBLIC_KEY
+  SMTP_USERNAME:
+    file: ${AUTH_SECRET_DIR}/SMTP_USERNAME
+  SMTP_PASSWORD:
+    file: ${AUTH_SECRET_DIR}/SMTP_PASSWORD
+  WEB_PASSWORD:
+    file: ${AUTH_SECRET_DIR}/WEB_PASSWORD
+  FLYWAY_PASSWORD:
+    file: ${AUTH_SECRET_DIR}/FLYWAY_PASSWORD

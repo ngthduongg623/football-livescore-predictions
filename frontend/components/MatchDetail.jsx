@@ -1,3 +1,4 @@
+import FavoriteButton from './FavoriteButton'
 import MatchCard from './MatchCard'
 import './match-detail.css'
 
@@ -108,6 +109,7 @@ export default function MatchDetail({ match, mode }) {
           <small>{[match.round, date].filter(Boolean).join(' · ')}</small>
         </h2>
         <MatchCard match={match} mode={mode} />
+        {mode !== 'SIMULATION' && <FavoriteButton kind="matches" id={match.id} />}
       </section>
       <div className="detail-grid">
         <Timeline match={match} />

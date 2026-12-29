@@ -1,0 +1,36 @@
+.panel > [data-favorite], .match + [data-favorite] {
+  margin: 0 1rem .8rem;
+  font-size: .875rem;
+}
+.profile-row:has([data-favorite]) { flex-wrap: wrap; gap: .75rem; }
+[data-favorite]:focus-visible { outline-offset: 2px; }
+
+.accountActions, .accountOptions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.accountActions button, .accountOptions button { font-size: 14px; padding: 6px 12px; }
+.accountActions button:last-child { color: var(--lime); }
+.accountCard {
+  width: min(420px, 94vw);
+  color: inherit;
+  background: var(--surface);
+  padding: clamp(18px, 4vw, 32px);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+}
+.accountCard::backdrop { background: #020b10c9; }
+.accountCard h2, .accountCard h1 { margin: 0 0 14px; font-size: 24px; }
+.accountCard label { display: grid; gap: 4px; margin-bottom: 12px; }
+.accountCard input { min-width: 0; background: var(--bg); cursor: text; }
+.accountCard p { color: #c1d1d8; }
+.accountCard .accountPrimary { width: 100%; background: var(--lime); color: #112119; font-weight: bold; }
+.accountCard button:disabled { opacity: .6; }
+.accountOptions { justify-content: flex-start; }
+.completeAccount { margin: 10vh auto; }
+.completeAccount a { display: inline-block; margin-top: 20px; color: var(--lime); }

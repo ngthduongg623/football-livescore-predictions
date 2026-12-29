@@ -4,9 +4,17 @@ A Vietnamese-language web app for following football across the Premier League, 
 
 The current release focuses on match tracking. You can replay scripted match scenarios to see how the score changes, including what happens when a goal is overturned. Simulations run separately from recorded results and do not generate predictions.
 
+## Accounts and favorites
+
+Schedules, results and profiles remain public. Choose **Yêu thích** to register, open the verification email, set a password and sign in. Choose **Lưu đội** or **Lưu trận** again to confirm a selection. Open [Favorites](http://localhost:3000/favorites?date=2026-12-28) to see both saved matches and matches involving a saved team. The list refreshes on sign-in, navigation and reload. Simulated matches cannot be saved.
+
+Local mail goes to [Mailpit](http://127.0.0.1:8025). Use disposable addresses exclusively. A password reset revokes all sessions for that account and preserves its saved items. Demo, Free and Real keep separate credentials and keys.
+
+**Release blocked.** The [002 acceptance report](specs/002-restrict-favorites/acceptance.md) tracks staging verification and the ten-person usability trial. Review the [deployment guide](specs/002-restrict-favorites/quickstart.md) before applying migrations to any existing database. The production overlay requires pre-provisioned database roles, an external volume, HTTPS, signing keys and SES SMTP secrets.
+
 ## Run the demo
 
-You only need Docker with Docker Compose v2 and an available port 3000. The demo uses sample data and requires no API key. Run the following PowerShell commands from the repository root.
+Use Docker with Compose v2 supporting !override and !reset. Keep loopback ports 3000 and 8025 available. The demo uses sample data and requires no API key. Run the following PowerShell commands from the repository root.
 
 1. Create the local configuration if it does not already exist.
 
@@ -31,7 +39,7 @@ To stop the services and keep the database, run `docker compose down`.
 
 ## How it works
 
-The browser connects to Next.js on [localhost:3000](http://localhost:3000). Next.js forwards requests under `/api/v1` to Spring Boot at `backend:8080` on the Docker network. Spring Boot reads from PostgreSQL 19 and applies Flyway migrations at startup. Only port 3000 is published in the default configuration.
+The browser connects to Next.js on [localhost:3000](http://localhost:3000). Next.js forwards requests under `/api/v1` to Spring Boot at `backend:8080` on the Docker network. Spring Boot reads from PostgreSQL 19 and applies Flyway migrations at startup. The development stack publishes the web app on loopback port 3000 and the Mailpit inbox on loopback port 8025.
 
 | Directory | Contents |
 | --- | --- |
@@ -73,6 +81,8 @@ Set `API_FOOTBALL_KEY` in the root `.env`. Keep the key out of frontend configur
 
 Install JDK 21, Node.js 24.15 or later within the 24.x series, npm, and Docker Compose. Prepare `.env` as described above and stop the Docker demo to free port 3000.
 
+For a host JVM, set `JWT_PRIVATE_KEY_PATH` and `JWT_PUBLIC_KEY_PATH` to a separate local RSA pair outside the repository (PKCS#8 private PEM and X.509 public PEM). Set `SPRING_MAIL_HOST` and `SPRING_MAIL_PORT` to a local test SMTP sink reachable from the host. The full Docker demo handles these dependencies automatically.
+
 In one PowerShell terminal, start PostgreSQL and run the API with demo data.
 
 ```powershell
@@ -102,7 +112,7 @@ Run these commands from the indicated directories. Keep Docker running for backe
 | Frontend unit tests | `frontend/` | `npm run test:unit` |
 | Production frontend build | `frontend/` | `npm run build` |
 
-For browser tests against the running Docker demo, run the following from `frontend/` after `npm ci`. The `E2E_DOCKER` flag tells Playwright to reuse the server on port 3000.
+Run browser tests against the [isolated fav002test Demo](specs/002-restrict-favorites/quickstart.md) because the tests create accounts and send mail to Mailpit. Run the following from `frontend/` after `npm ci`. The `E2E_DOCKER` flag tells Playwright to reuse the server on port 3000.
 
 ```powershell
 npx playwright install chromium

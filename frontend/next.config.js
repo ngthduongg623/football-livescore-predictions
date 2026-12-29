@@ -1,6 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   ...(process.env.BACKEND_ORIGIN && { output: 'standalone' }),
+  async headers() {
+    return [{
+      source: '/auth/:path*',
+      headers: [
+        { key: 'Referrer-Policy', value: 'no-referrer' },
+        { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" },
+      ],
+    }]
+  },
   async rewrites() {
     return [
       {

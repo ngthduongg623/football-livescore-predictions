@@ -1,4 +1,7 @@
 services:
+  keygen:
+    volumes:
+      - jwt_real:/keys
   backend:
     environment:
       SPRING_PROFILES_ACTIVE: real
@@ -9,7 +12,11 @@ services:
       FOOTBALL_BATCH: "true"
     secrets: [API_FOOTBALL_KEY]
     volumes:
+      - jwt_real:/run/jwt:ro
       - ./backend/target/reports:/reports
 secrets:
   API_FOOTBALL_KEY:
     environment: API_FOOTBALL_KEY
+
+volumes:
+  jwt_real:

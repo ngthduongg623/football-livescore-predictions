@@ -1,6 +1,8 @@
 import './style.css'
 import './profiles.css'
 import './globals.css'
+import './account.css'
+import AuthProvider from '../components/AuthProvider'
 
 export const metadata = {
   title: 'Lịch thi đấu và kết quả bóng đá',
@@ -9,7 +11,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="vi">
-      <body>{children}</body>
+      <body><AuthProvider>{children}</AuthProvider></body>
     </html>
   )
 }

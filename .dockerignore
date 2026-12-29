@@ -16,3 +16,12 @@ Dockerfile*
 **/test-results
 .idea
 .vscode
+# Authentication development artifacts
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+**/secrets/
+**/mailpit/
+**/*.eml
+**/trace*.zip

@@ -1,4 +1,7 @@
 services:
+  keygen:
+    volumes:
+      - jwt_free:/keys
   backend:
     environment:
       SPRING_PROFILES_ACTIVE: free
@@ -7,6 +10,7 @@ services:
       SPRING_FLYWAY_DEFAULT_SCHEMA: free_archive
       FOOTBALL_REPORT_DIR: /reports
     volumes:
+      - jwt_free:/run/jwt:ro
       - ./.football-free:/archive:ro
       - ./backend/target/reports:/reports
   download:
@@ -24,3 +28,6 @@ services:
 secrets:
   API_FOOTBALL_KEY:
     environment: API_FOOTBALL_KEY
+
+volumes:
+  jwt_free:

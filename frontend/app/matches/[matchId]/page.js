@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
+import { favoriteReturn } from '../../../lib/navigation'
 import Link from 'next/link'
 import Shell from '../../../components/Shell'
 import DataState from '../../../components/DataState'
@@ -17,7 +18,7 @@ export default function MatchPage() {
     const from = new URLSearchParams(location.search).get('from')
     setZone(Intl.DateTimeFormat().resolvedOptions().timeZone)
     setBack(
-      from?.startsWith('/?') || /^\/teams\/\d+\?seasonId=\d+(&stageId=\d+)?$/.test(from) ? from : '/',
+      favoriteReturn(from) || from?.startsWith('/?') || /^\/teams\/\d+\?seasonId=\d+(&stageId=\d+)?$/.test(from) ? from : '/',
     )
     setState({ loading: true })
     const load = createLatestRequest(
@@ -28,13 +29,13 @@ export default function MatchPage() {
     return load.cancel
   }, [matchId, retry])
   return (
-    <Shell back={back.startsWith('/teams/') ? '/' : back} zone={zone}>
+    <Shell back={favoriteReturn(back) || back.startsWith('/teams/') ? '/' : back} zone={zone}>
       <Link
         href={back}
         className="return"
-        aria-label={back.startsWith('/teams/') ? 'Trở về đội' : 'Trở về lịch'}
+        aria-label={favoriteReturn(back) ? 'Trở về yêu thích' : back.startsWith('/teams/') ? 'Trở về đội' : 'Trở về lịch'}
       >
-        ‹ {back.startsWith('/teams/') ? 'Trở về đội' : 'Trở về lịch'}
+        ‹ {favoriteReturn(back) ? 'Trở về yêu thích' : back.startsWith('/teams/') ? 'Trở về đội' : 'Trở về lịch'}
       </Link>
       <h1>Chi tiết trận đấu</h1>
       <DataState {...state} onRetry={() => setRetry((n) => n + 1)}>

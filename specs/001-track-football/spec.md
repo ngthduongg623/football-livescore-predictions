@@ -125,13 +125,13 @@ một cầu thủ từng chơi cho hai đội trong cùng mùa.
 
 ### User Story 5 - Lưu đội và trận yêu thích (Priority: P3)
 
-Tôi muốn xem nhanh những trận mình theo dõi trong ngày, kể cả khi chúng thuộc nhiều giải.
+Sau khi đăng nhập, tôi muốn xem nhanh những trận mình theo dõi trong ngày, kể cả khi chúng thuộc nhiều giải.
 
 **Why this priority**: Đây là tiện ích đề xuất cho người xem thường xuyên, có thể
 triển khai sau các luồng tra cứu và phân tích.
 
-**Independent Test**: Lưu một đội và một trận có đội đó tham gia, sau đó mở lại
-ứng dụng trên cùng thiết bị.
+**Independent Test**: Đăng nhập, lưu một đội và một trận có đội đó tham gia, sau đó mở lại
+ứng dụng trên cùng thiết bị và đăng nhập cùng tài khoản trên thiết bị thứ hai.
 
 **Acceptance Scenarios**:
 
@@ -212,7 +212,7 @@ triển khai sau các luồng tra cứu và phân tích.
   kiến tạo theo đội, giải và mùa đã chọn. Cho chuyển đội nếu cầu thủ đã thi đấu cho
   nhiều đội trong cùng giải và mùa. Áp dụng quy tắc dữ liệu thiếu của FR-007.
   Mỗi giải và mùa phải có ít nhất một hồ sơ thật có số lần ra sân và số bàn thắng.
-- **FR-013** (P3): Cho lưu và bỏ lưu trận hoặc đội trên thiết bị. Khi mở lại, mục yêu thích
+- **FR-013** (P3): Chỉ người đã đăng nhập được xem và quản lý danh sách đội, trận yêu thích của mình. Đồng bộ theo tài khoản khi đăng nhập, mở hoặc tải lại trang liên quan. Mục yêu thích
   theo ngày phải hiển thị một lần mỗi trận được lưu riêng hoặc có đội đã lưu tham gia.
 
 ### Key Entities
@@ -225,7 +225,7 @@ triển khai sau các luồng tra cứu và phân tích.
 - **Thống kê trận đấu** ghi giá trị, đơn vị và tình trạng dữ liệu của mỗi chỉ số theo đội.
 - **Bảng xếp hạng** ghi thứ tự và thành tích các đội tại một thời điểm công bố.
 - **Đội bóng và cầu thủ** liên hệ qua thời gian thi đấu cho đội, giải và mùa.
-- **Mục yêu thích** ghi đội hoặc trận người xem đã chọn trên thiết bị.
+- **Mục yêu thích** ghi đội hoặc trận đã chọn theo từng tài khoản, dùng chung giữa các thiết bị của chủ tài khoản.
 
 ## Success Criteria *(mandatory)*
 
@@ -269,7 +269,8 @@ và chỉ kết luận đạt khi hoàn thành mọi phần áp dụng cho tiêu
 ## Assumptions
 
 - Người dùng đọc tiếng Việt và có thể tra cứu mà không cần đăng nhập. Mục yêu thích
-  ở P3 chỉ lưu trên thiết bị đang dùng.
+  ở P3 yêu cầu đăng nhập và đồng bộ theo tài khoản giữa các thiết bị.
+  Xem [điều kiện truy cập và nghiệm thu bổ sung](../002-restrict-favorites/spec.md).
 - Nguồn thật cung cấp lịch và kết quả. Trong bản đầu, luồng trực tiếp dùng dữ liệu
   mô phỏng có thứ tự phiên bản, trạng thái trận và mốc xác nhận. Mốc 30 giây tính
   từ lúc nhận thay đổi trong luồng mô phỏng.

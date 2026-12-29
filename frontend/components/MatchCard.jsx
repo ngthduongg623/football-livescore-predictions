@@ -1,3 +1,4 @@
+import FavoriteButton from './FavoriteButton'
 import Link from 'next/link'
 import { time } from '../lib/time'
 
@@ -37,7 +38,7 @@ export default function MatchCard({ match, mode, href, onOpen }) {
   const sim = mode === 'SIMULATION'
   const Row = href ? Link : 'article'
   return (
-    <Row className="match" data-match={match.id} id={'match-' + match.id} href={href} onClick={onOpen}>
+    <><Row className="match" data-match={match.id} id={'match-' + match.id} href={href} onClick={onOpen}>
       <div className="status">
         {sim && <small>Mô phỏng</small>}
         {kickoffAt && <time dateTime={kickoffAt}>{time(kickoffAt)}</time>}
@@ -69,5 +70,7 @@ export default function MatchCard({ match, mode, href, onOpen }) {
         </span>
       )}
     </Row>
+    {!sim && href && <FavoriteButton kind="matches" id={match.id} />}
+    </>
   )
 }

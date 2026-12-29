@@ -1,3 +1,32 @@
+let favoritePosition
+
+export function favoriteReturn(from) {
+  return /^\/favorites\?date=\d{4}-\d{2}-\d{2}$/.test(from)
+}
+
+export function rememberFavorite(viewId, date, elementId) {
+  const offset = document.getElementById(elementId)?.getBoundingClientRect().top ?? 0
+  favoritePosition = { viewId, date, elementId, offset }
+}
+
+export function restoreFavorite(viewId, date) {
+  const position = favoritePosition
+  favoritePosition = undefined
+  if (position?.viewId === viewId && position.date === date) restorePosition(position)
+}
+
+// The dialog never navigates away. Ignore return URLs supplied by third parties.
+export function rememberAuthContext(trigger) {
+  const path = location.pathname + location.search
+  const y = window.scrollY
+  return () => {
+    if (location.pathname + location.search !== path) return
+    const target = trigger.isConnected ? trigger : document.querySelector('.accountActions button:last-child')
+    target?.focus({ preventScroll: true })
+    window.scrollTo(0, y)
+  }
+}
+
 export function rememberPosition(filters, elementId) {
   const url = new URL(location.href)
   for (const [name, value] of Object.entries(filters)) {

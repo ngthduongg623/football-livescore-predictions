@@ -2,6 +2,33 @@ import { test, expect } from '@playwright/test'
 
 test.use({ viewport: { width: 320, height: 700 }, timezoneId: 'Asia/Ho_Chi_Minh' })
 
+test('keyboard invitation keeps scroll and public data on session error', async ({page})=>{
+  await page.route('**/api/v1/auth/session',r=>r.fulfill({status:503,json:{error:{code:'UNAVAILABLE'}}}))
+  await page.goto('/?date=2026-12-28')
+  const row=page.locator('[data-match="1"]')
+  const trigger=page.locator('[data-favorite="matches-1"]')
+  await expect(row).toBeVisible()
+  await expect(page.getByText('Không thể xác nhận phiên.')).toBeVisible()
+  await trigger.focus()
+  const y=await page.evaluate(()=>window.scrollY)
+  await trigger.press('Enter')
+  const dialog=page.getByRole('dialog')
+  await dialog.getByLabel('Email').fill('keyboard@example.test')
+  await dialog.getByLabel('Mật khẩu').fill('invalid')
+  await page.route('**/api/v1/auth/login',r=>r.fulfill({status:401,json:{error:{message:'Sai thông tin'}}}),{times:1})
+  await dialog.getByLabel('Mật khẩu').press('Enter')
+  await expect(dialog.getByRole('status')).toHaveText('Sai thông tin')
+  await page.route('**/api/v1/auth/login',r=>r.fulfill({json:{data:{viewId:'keyboard',email:'keyboard@example.test',
+    expiresAt:new Date(Date.now()+60000).toISOString()}}}))
+  await page.route('**/api/v1/favorites',r=>r.fulfill({json:{data:{viewId:'keyboard',teams:[],matches:[]}}}))
+  await dialog.getByLabel('Mật khẩu').press('Enter')
+  await expect(trigger).toBeFocused()
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toEqual(y)
+  await expect(trigger).toHaveAttribute('aria-pressed','false')
+  await row.press('Enter')
+  await expect(page.getByRole('heading',{name:'Diễn biến'})).toBeVisible()
+})
+
 async function fits(page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 }

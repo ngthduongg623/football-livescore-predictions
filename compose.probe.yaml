@@ -1,0 +1,9 @@
+# Use only with -p hly001probe and compose.real.yaml for T144.
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: probe
+      FOOTBALL_INGESTION_ENABLED: "false"
+volumes:
+  football_pg19:
+    name: hly001probe_pg19

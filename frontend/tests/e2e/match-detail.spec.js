@@ -71,3 +71,31 @@ test('simulation exposes the same statistics table', async ({ page }) => {
   await page.getByRole('button', { name: 'Chạy lại' }).click()
   await expect(target).toHaveText(['0', '0'])
 })
+
+test('Highlightly keeps source order within added time and leaves unverified totals blank', async ({ page }) => {
+  await page.route(/\/api\/v1\/matches\/\d+$/, async (route) => {
+    const response = await route.fetch()
+    const json = await response.json()
+    json.meta.mode = 'REAL'
+    const { events, stats } = json.data
+    events[0].kind = 'YELLOW_CARD'
+    Object.assign(events[1], { minute: 45, addedMinute: 2 })
+    stats.home.shots = null
+    stats.away.shots = 0
+    stats.away.shotsOnTarget = 0
+    await route.fulfill({ response, json })
+  })
+  await page.goto('/?date=2026-12-28')
+  await page.getByLabel('Lọc giải đấu').selectOption({ label: 'Giải mẫu Bắc' })
+  await expect(page.locator('[data-match]')).toHaveCount(3)
+  await page.locator('[data-match]').first().click()
+  const events = page.locator('.event')
+  await expect(events.nth(0)).toContainText(/45\+2′.*Thẻ vàng/)
+  await expect(events.nth(1)).toContainText(/45\+2′.*Thay người/)
+  await expect(events.nth(3)).toContainText('Bàn bị hủy')
+  await expect(page.getByText('Luân lưu 4–3')).toBeVisible()
+  await expect(page.getByRole('row').filter({ hasText: 'Tổng số cú sút' }).locator('td'))
+    .toHaveText(['Chưa có dữ liệu', '0'])
+  await page.getByRole('link', { name: 'Trở về lịch' }).click()
+  await expect(page.getByLabel('Lọc giải đấu').locator('option:checked')).toHaveText('Giải mẫu Bắc')
+})

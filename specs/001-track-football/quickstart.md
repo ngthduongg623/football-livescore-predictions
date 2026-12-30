@@ -1,6 +1,9 @@
 # Hướng dẫn kiểm chứng sau khi triển khai
 
-## Chạy demo bằng Docker Compose
+## Chạy demo 001 và 002 trên máy cá nhân
+
+Chỉ cần `compose.yaml` mặc định. Lệnh dưới đây chạy cả phần bóng đá, tài khoản
+và yêu thích bằng dữ liệu mẫu, không cần khóa API. Để trống cổng 3000 và 8025.
 
 Mở Docker Desktop và PowerShell tại thư mục gốc repo. Nếu chưa có `.env`,
 sao chép từ `.env.example` rồi đặt `POSTGRES_PASSWORD`. Giữ nguyên thông tin
@@ -16,7 +19,16 @@ Mở [lịch mẫu](http://localhost:3000/?date=2026-12-28) hoặc
 [API giải đấu](http://localhost:3000/api/v1/leagues) qua cùng cổng.
 Chế độ này chỉ cần Docker Compose. Next.js chuyển tiếp API đến
 `backend:8080` trong mạng Docker. Spring Boot dùng hồ sơ demo với
-`db:5432/football_demo`. Chỉ cổng 3000 được mở trên máy.
+`db:5432/football_demo`. Backend và PostgreSQL chỉ chạy trong mạng Docker.
+
+1. Trên lịch ngày 28/12/2026, chọn một trận và thử lưu trận khi chưa đăng nhập.
+2. Đăng ký bằng địa chỉ thử nghiệm. Mở [Mailpit](http://127.0.0.1:8025)
+   để lấy liên kết xác thực, đặt mật khẩu rồi đăng nhập trên `localhost:3000`.
+3. Lưu lại trận hoặc đội và mở [Yêu thích cùng ngày](http://localhost:3000/favorites?date=2026-12-28).
+   Tải lại trang để kiểm tra lựa chọn đã lưu. Trận mô phỏng không hỗ trợ lưu.
+
+Trong `docker compose ps -a`, dịch vụ `keygen` kết thúc với mã 0 sau khi
+chuẩn bị khóa JWT là bình thường. Bốn dịch vụ còn lại cần ở trạng thái `healthy`.
 
 Xem nhật ký bằng `docker compose logs --tail 100`. Dùng `docker compose down`
 để dừng hoặc chuyển sang chạy cục bộ và giữ lại volume dữ liệu.
@@ -25,7 +37,7 @@ Xem nhật ký bằng `docker compose logs --tail 100`. Dùng `docker compose do
 
 Chạy từ gốc repo. Đặt `API_FOOTBALL_KEY` trong `.env` cùng cấu hình PostgreSQL.
 Không đưa tệp này vào Git, trình duyệt, nhật ký hoặc ảnh Docker. Chỉ dịch vụ
-tải trong chế độ Free và backend Real được cấp khóa qua Docker secrets.
+tải trong chế độ Free được cấp khóa này qua Docker secrets.
 Giữ volume PostgreSQL khi chuyển chế độ. Các lệnh dưới đây dùng PowerShell.
 
 ```powershell
@@ -62,27 +74,168 @@ Lệnh kiểm tra nghiêm ngặt trả mã khác 0 cho dữ liệu lịch sử.
 `/api/v1/health` xác nhận kết nối dịch vụ và trả mode, độc lập với việc
 danh mục đã được công bố hay chưa. Khi danh mục chưa sẵn sàng, /leagues trả 503.
 
-## Chế độ Real trên Docker
+## Chạy thăm dò T144 trên Docker
+
+Chạy riêng từ gốc repo với `HIGHLIGHTLY_API_KEY` và cấu hình PostgreSQL
+trong `.env`. Overlay cuối đổi tên volume cố định của Compose gốc. Không
+chạy hai bản probe song song. Giữ volume để bảo toàn lịch sử hạn mức.
+Đợt bình thường có thể dùng 50 lượt, chưa tính lần thử lại. Nếu nhiều
+môi trường dùng chung khóa, số lượt còn lại phụ thuộc cả các môi trường đó.
 
 ```powershell
-docker compose -f compose.yaml -f compose.real.yaml build
-docker compose up -d --wait db
-docker compose -f compose.yaml -f compose.real.yaml run --rm --no-deps -e SPRING_PROFILES_ACTIVE=coverage backend
-if ($LASTEXITCODE -eq 0) {
-    $env:REAL_SYNC_ENABLED='true'
-    try {
-        docker compose -f compose.yaml -f compose.real.yaml up -d --wait
-    } finally {
-        Remove-Item Env:REAL_SYNC_ENABLED
-    }
-}
+$probe = @('-p','hly001probe','-f','compose.yaml','-f','compose.real.yaml','-f','compose.probe.yaml')
+docker compose @probe build backend
+if ($LASTEXITCODE -ne 0) { throw 'Không dựng được backend' }
+docker compose @probe up -d --wait db
+if ($LASTEXITCODE -ne 0) { throw 'DB chưa sẵn sàng' }
+docker compose @probe run --rm --no-deps backend
+if ($LASTEXITCODE -ne 0) { throw 'Không dùng lại báo cáo cũ' }
+Get-Content backend/target/reports/probe-report.json -Raw | ConvertFrom-Json | Select-Object checkedAt,stopReason
+docker compose @probe stop db
 ```
 
-Kiểm tra `backend/target/reports/coverage-report.json` cho mùa hiện tại
-và liền trước. Nếu chỉ chạy Compose Real, đồng bộ bị tắt theo mặc định.
-Đồng bộ theo đợt dùng schema public của football. Chạy lại lệnh demo để trở
-về football_demo. Không xóa volume. Khi chạy kiểm thử Playwright trực tiếp với
-Docker demo, đặt `$env:E2E_DOCKER='1'` trước lệnh E2E và bỏ biến sau khi chạy.
+Đọc từng cặp trong báo cáo theo [hợp đồng](contracts/highlightly.md).
+Hồ sơ probe không kích hoạt đồng bộ. Dừng tại đây khi làm T144.
+
+Khi cần khảo sát bổ sung T182, dùng cùng DB đang quản lý hạn mức, không
+chạy đồng thời hai project. Với DB thăm dò đã sẵn sàng và ảnh mới, thay
+lệnh run ở trên bằng lệnh sau. Dự trù 60 lượt trước retry cho 10 cặp.
+
+```powershell
+docker compose @probe run --rm --no-deps -e FOOTBALL_REPORT_DIR=/reports/discovery backend --discovery
+```
+
+Xem `backend/target/reports/discovery/probe-report.json`. Chế độ này bỏ qua
+hai trận kết thúc đầu trên trang mẫu, kiểm tra trận thứ ba, đội hình và hồ sơ.
+`profileVerified` chỉ kiểm tra ID hồ sơ và tên có dữ liệu. `lineupCandidates`
+liệt kê ID ứng viên theo đội. Không dùng báo cáo này thay cho coverage.
+
+## Chế độ Real trên Docker
+
+Real dùng Highlightly. Free tiếp tục đọc kho API-Football. Chỉ đặt
+`HIGHLIGHTLY_API_KEY` trong `.env` ở gốc repo cho backend qua Compose secret.
+Không in giá trị, đưa vào frontend hoặc gửi báo cáo chứa dữ liệu thô lên Git.
+Mặc định `REAL_SYNC_ENABLED=false`. Chọn Docker hoặc local và chạy tuần tự.
+Không dùng nhiều DB để vượt ngân sách của cùng khóa.
+
+**Quyền vận hành.** Các lệnh ghi dưới đây chỉ dành cho DB diễn tập riêng.
+Overlay `compose.production.yaml` luôn tắt đồng bộ kể cả khi máy chủ có
+`REAL_SYNC_ENABLED=true`. Tiến trình web production chỉ đọc dữ liệu bóng đá.
+`RealSyncGuard` từ chối bật đồng bộ, chuyển hoặc hoàn tác trong hồ sơ production
+với `READ_ONLY_PRODUCTION`. Giữ quyền tối thiểu của vai trò web. Chạy
+`.\scripts\test-compose-auth.ps1 -ProductionChecks` để thử cấu hình và quyền SQL.
+Không dùng tài khoản Flyway làm tài khoản web.
+
+### Kiểm tra báo cáo cho Docker và local
+
+Chạy từ gốc repo trong một phiên PowerShell. Script thử dùng dữ liệu cố định.
+Chỉ tiếp tục khi xác nhận đúng UUID vừa chạy, mã thoát 0, trong vòng 15 phút,
+đúng 10 cặp và cả năm mục mỗi cặp còn hạn, đều PASS. Backend kiểm tra lại
+bản lưu trong PostgreSQL, phiên bản dữ liệu và ID trước khi chuyển.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+. .\scripts\assert-highlightly-coverage.ps1
+.\scripts\test-highlightly-coverage.ps1
+```
+
+Chuẩn bị `backend/target/reports/registrations/<leagueId>-<season>.json` theo
+[mẫu bằng chứng đăng ký](../../backend/src/test/resources/provider/highlightly/README.md).
+Với dữ liệu cũ, đặt `identities.json` cùng cấp thư mục registrations. Mỗi phần tử
+trong mảng có `kind` (TEAM hoặc PLAYER), `internal` (ID nội bộ cũ), `external`
+(ID Highlightly) và `evidence` xác minh liên kết. Không suy từ tên. Xác nhận đủ
+biên từng mùa trong `backend/src/main/resources/highlightly/seasons.json` trước khi chạy.
+
+Để tiết kiệm lượt, coverage kiểm tra đầu vào của cả 10 cặp trước khi gửi
+yêu cầu đầu tiên. Khi báo `REGISTRATION_INCOMPLETE`, xem lỗi riêng trong
+`rows[].checks.roster.error`. `REGISTRATION_REQUIRED` nghĩa là thiếu tệp của
+cặp tương ứng. Sửa đủ đầu vào rồi tiếp tục cùng batch OPEN với runId mới
+nếu danh mục và DB gốc chưa thay đổi. Bộ nhập vẫn phải đối chiếu chính xác
+ID đội và cầu thủ khi có phản hồi. Một bộ tệp hợp lệ về cấu trúc chưa đủ để PASS.
+
+### Chạy coverage và Real trên Docker
+
+Dùng volume **hly001rehearsal_pg19** đã phục hồi từ bản sao Real được phép
+kiểm thử, DB football, PostgreSQL 19. Overlay yêu cầu volume tồn tại. Dừng các
+tiến trình ghi dữ liệu bóng đá. Giữ volume suốt diễn tập, kể cả khi đổi chế độ.
+Để kiểm tra nguồn riêng trên DB thăm dò T144, thay `$real` bằng tham số
+`$probe` của T144 trong các lệnh chuẩn bị và coverage. Khi đó dừng trước kích hoạt.
+Báo cáo và batch thuộc đúng DB đã tạo chúng.
+
+```powershell
+$real = @('-p','hly001rehearsal','-f','compose.yaml','-f','compose.real.yaml','-f','compose.rehearsal.yaml')
+$env:REAL_SYNC_ENABLED = 'false'
+docker compose @real build backend
+if ($LASTEXITCODE) { throw 'Build failed' }
+docker compose @real up -d --wait db
+if ($LASTEXITCODE) { throw 'DB unavailable' }
+$path = 'backend/target/reports/coverage-report.json'
+$resume = ''
+```
+
+Mỗi lần chạy khối sau tạo UUID mới. Sau lỗi, đọc tệp theo UUID, xem
+`remaining`, `rows.error` và `rows.checks`. Khi đủ lượt, đặt `$resume` bằng
+`batchId` của đợt OPEN để dùng lại các tập trang hoàn chỉnh còn hạn trên cùng
+DB. Nếu thay danh mục hoặc bản gốc, tạo đợt mới bằng `$resume = ''`.
+Khi nhận `BASE_CHANGED`, bỏ UUID tiếp tục, kiểm tra lại danh mục, ánh xạ và
+bản sao, rồi tạo runId và batch mới. Backend kiểm tra trước khi đọc cache,
+trước khi dùng lượt API và đối chiếu lại dưới khóa khi kích hoạt.
+`FUTURE_EVIDENCE` và `EXPIRED_EVIDENCE` yêu cầu xác minh lại mốc nguồn.
+Xem `checks.details.attempts` để tìm ID trận và danh sách trường thiếu
+của từng lần thử. Đối chiếu `requiredTeamIds` với `registeredTeamIds` trong
+bằng chứng roster. Đội chỉ đá play-off vẫn cần hồ sơ đăng ký và không được
+tính vào bảng chính. Không dùng báo cáo cũ thiếu các tập ID này.
+
+Giữ 5 lượt dự phòng, tối đa 100 lượt trong 24 giờ và tuân thủ Retry-After.
+Không dùng báo cáo thăm dò hoặc tệp của lần trước để kích hoạt.
+
+```powershell
+$coverageId = [guid]::NewGuid().ToString()
+$started = [DateTimeOffset]::UtcNow
+docker compose @real run --rm --no-deps -e SPRING_PROFILES_ACTIVE=coverage -e "FOOTBALL_COVERAGE_RUN_ID=$coverageId" -e "FOOTBALL_COVERAGE_RESUME=$resume" backend
+$code = $LASTEXITCODE
+$report = Get-Content "backend/target/reports/coverage-$coverageId.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+$report | Select-Object runId,batchId,checkedAt,remaining,passed,error
+$report.quota | Format-List
+if ($report.providerQuota) { $report.providerQuota | Format-List }
+$report.rows | Format-Table leagueId,season,period,error
+Assert-HighlightlyCoverage $path $code $coverageId $started
+```
+
+`quota.usedTodayVN` đếm yêu cầu ghi trên DB này từ 00:00 giờ Việt Nam.
+`used24h` dùng cửa sổ trượt. Hai số này có thể khác số trên dashboard.
+`providerBound` là giới hạn còn lại lưu trên DB sau khi trừ lượt, có mốc
+`observedAt` và hết hiệu lực sau 24 giờ. `remaining` áp dụng cả giới hạn
+cục bộ và thời gian chờ. `spendable` đã trừ dự phòng. Nếu có phản hồi
+chứa [header hạn mức Highlightly](https://highlightly.net/football-api/documentation/getting-started/pagination/),
+`providerQuota` ghi số liệu từ phản hồi gần nhất của lần chạy.
+Không gọi riêng API để lấy số liệu này hoặc tự đặt lại ngân sách lúc nửa đêm.
+
+Chỉ sau PASS và đối chiếu T165–T168 trên bản sao, chạy riêng khối kích hoạt.
+Ghi lại batchId để hoàn tác. Lần khởi động sau dùng runId đã kích hoạt.
+
+```powershell
+Assert-HighlightlyCoverage $path $code $coverageId $started
+$batchId = $report.batchId
+docker compose @real run --rm --no-deps -e "FOOTBALL_COVERAGE_RUN_ID=$coverageId" backend --spring.main.web-application-type=none --football.ingestion.enabled=false --football.switch.action=activate
+if ($LASTEXITCODE) { throw 'Activation failed' }
+$env:FOOTBALL_COVERAGE_RUN_ID = $coverageId
+$env:REAL_SYNC_ENABLED = 'true'
+docker compose @real up -d --wait --build
+```
+
+Nếu đối chiếu sai, dừng đồng bộ và khôi phục ảnh dữ liệu cùng publication.
+Kiểm tra lại hai tài khoản, mục lưu mới và mục ngoài phạm vi sau hoàn tác.
+
+```powershell
+$env:REAL_SYNC_ENABLED = 'false'
+docker compose @real stop backend
+if ($LASTEXITCODE) { throw 'Stop failed' }
+docker compose @real run --rm --no-deps backend --spring.main.web-application-type=none --football.ingestion.enabled=false --football.switch.action=rollback "--football.switch.batch=$batchId"
+if ($LASTEXITCODE) { throw 'Rollback failed' }
+$env:FOOTBALL_COVERAGE_RUN_ID = ''
+docker compose @real up -d --wait
+```
 
 ## Phát triển cục bộ
 
@@ -103,7 +256,7 @@ if (-not (Test-Path -LiteralPath .env)) {
 Đặt `POSTGRES_DB=football`, `POSTGRES_USER` và `POSTGRES_PASSWORD` trong `.env`
 ở gốc dự án. Cấu hình Spring Boot đọc cùng tệp qua hồ sơ local, kết nối localhost
 cổng `POSTGRES_PORT` (mặc định 5432, lần kiểm tra này dùng 5433). Chỉ cấp
-`API_FOOTBALL_KEY` ở backend khi dùng dữ liệu thật. Hồ sơ local đọc được khóa
+`HIGHLIGHTLY_API_KEY` ở backend khi dùng dữ liệu thật. Hồ sơ local đọc được khóa
 trong tệp `.env` ở gốc. Không đưa khóa vào mã nguồn hoặc cấu hình Next.js.
 Next.js chuyển tiếp `/api/v1` tới localhost cổng 8080.
 
@@ -201,36 +354,45 @@ nhập lại cùng dữ liệu, hai lần nhập chồng nhau, ngày qua nửa �
 đính chính, thiếu thống kê và các hành trình 1–4. Kiểm thử tự động dùng đồng hồ giả
 cho các mốc dài. Ghi lại kết quả kiểm tra với người dùng riêng.
 
+### Hồi quy chuyển nguồn với dữ liệu cố định
+
+Bổ sung các tình huống sau vào `verify`. Không cần key hoặc mạng Highlightly.
+
+| Đầu vào | Kết quả mong đợi |
+|---|---|
+| 340 trận, offset 0/100/200/300, trang cuối 40 dòng | Đúng 340 ID sau hai lần nhập. Đảo thứ tự đội trong thống kê không đổi số liệu. |
+| Trang giữa lặp ID, tổng đổi, HTTP 200 hạn chế gói, 403 hoặc 429 | Giữ bản cũ, ghi đúng lỗi. Với 429 dừng cả đợt, khởi động lại không cấp thêm lượt. |
+| Trận 1319237153 có hai tổng khác nhau, thiếu tổng trực tiếp | Sút trúng đích vẫn có giá trị, tổng thiếu hiển thị “Chưa có dữ liệu”, trận này không đạt FR-007. |
+| Cầu thủ 177254, thêm trường hợp trùng tên và chuyển đội | Đúng 35/27 và 16/15 theo mùa như [mẫu](research.md), không cộng hai đội. |
+| DB cũ có đội và trận đã lưu, trận hoãn đổi ngày, thêm mục sau chuyển rồi hoàn tác | ID cũ ổn định, một trận chỉ xuất hiện một lần. Mục ngoài phạm vi vẫn bỏ lưu được. Tài khoản khác không thấy dữ liệu riêng. |
+| Chạy Demo và Free sau Real | Không gọi Highlightly, không xuất hiện đội hoặc trận trùng giữa các chế độ. |
+
 ## 3. Đối chiếu nguồn thật
 
-Dùng cơ sở dữ liệu `football` cho cả `coverage` và `real`. Tài khoản cần quyền
-đọc các mùa mục tiêu và toàn bộ trang cầu thủ theo [giới hạn nguồn](research.md#quyền-truy-cập-cho-hai-mùa).
+Dùng bản sao cơ sở dữ liệu `football` cho cả `coverage` và `real`. Dùng khóa Highlightly của backend.
 Dừng backend demo. Cấp khóa bí mật qua môi trường
 của tiến trình hoặc tệp local. Hồ sơ `coverage` chạy một lần, không mở máy chủ web,
-sau đó thoát. Từ gốc repo chạy trong cửa sổ PowerShell mới.
+sau đó thoát. Từ gốc repo chạy khối [kiểm tra báo cáo](#kiểm-tra-báo-cáo-cho-docker-và-local)
+trước, rồi chạy cả khối bên dưới trong cùng cửa sổ.
 
 ```powershell
 Set-Location backend
 # Dùng JAR đã dựng ở bước verify.
-java -jar target/football-0.0.1-SNAPSHOT.jar --spring.profiles.active=local,coverage
-$coverageExit = $LASTEXITCODE
-$report = Get-Content target/coverage-report.json -Raw | ConvertFrom-Json
-$report.rows | Select-Object league,season,period,checkedAt,error
+$coverageId = [guid]::NewGuid().ToString()
+$started = [DateTimeOffset]::UtcNow
+java -jar target/football-0.0.1-SNAPSHOT.jar --spring.profiles.active=local,coverage "--football.coverage.run-id=$coverageId"
+Assert-HighlightlyCoverage 'target/coverage-report.json' $LASTEXITCODE $coverageId $started
+if (!$?) { throw 'Coverage failed' }
+# Chỉ chạy sau khi đã đối chiếu T165–T168. Giữ batchId để hoàn tác.
+$batchId = (Get-Content target/coverage-report.json -Raw | ConvertFrom-Json).batchId
+java -jar target/football-0.0.1-SNAPSHOT.jar --spring.profiles.active=local,real --spring.main.web-application-type=none "--football.coverage.run-id=$coverageId" --football.ingestion.enabled=false --football.switch.action=activate
+if ($LASTEXITCODE) { throw 'Activation failed' }
+java -jar target/football-0.0.1-SNAPSHOT.jar --spring.profiles.active=local,real "--football.coverage.run-id=$coverageId" --football.ingestion.enabled=true
 ```
 
-Kiểm tra `backend/target/coverage-report.json` theo [quy tắc 10 cặp](research.md).
-Thiếu khóa, thiếu quyền, hết hạn mức hoặc thiếu bất cứ cặp nào phải trả mã thoát
-khác 0 với nguyên nhân. Dùng bảng ở mục 4 để xác định bằng chứng cần thu cho từng chế độ.
-Nếu có `PLAN_RESTRICTION`, kiểm tra quyền mùa giải của gói API-Football.
-Các bước sau điểm dừng của từng cặp vẫn chưa được xác minh.
-Kiểm tra cả kết quả đọc trang cuối của danh sách cầu thủ. Sau khi đạt 10/10 cặp
-và có quyền truy cập đủ trang, chạy đồng bộ thật trong cùng cửa sổ.
-
-```powershell
-if ($coverageExit -eq 0 -and $report.passed -and $report.rows.Count -eq 10) {
-    java -jar target/football-0.0.1-SNAPSHOT.jar --spring.profiles.active=local,real
-}
-```
+Với cả hai cách, thử báo cáo cũ, UUID khác, cặp trùng, thiếu roster, bằng chứng
+hết hạn và mã thoát khác 0. Mỗi ca phải dừng trước khi bật đồng bộ. Backend
+xác minh lại theo [hợp đồng](contracts/highlightly.md) kể cả khi chạy trực tiếp.
 
 Chờ nhập xong các phạm vi cần kiểm tra. Mở lại Next.js, chọn cả hai mùa
 của từng giải, so sánh giao diện với báo cáo và dữ liệu nguồn. Ngắt đồng bộ

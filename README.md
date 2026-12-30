@@ -54,7 +54,7 @@ The browser connects to Next.js on [localhost:3000](http://localhost:3000). Next
 | --- | --- | --- |
 | Demo (default) | Bundled sample fixtures with external sync disabled | `football_demo` database |
 | Free | Cached API-Football snapshots for 2023/24 and 2024/25 | `football` database, `free_archive` schema |
-| Real | API-Football data for the current and previous seasons, subject to provider access | `football` database, `public` schema |
+| Real | Highlightly data for the current and previous seasons, subject to provider access | `football` database, `public` schema |
 
 Stop the current stack with `docker compose down` before switching modes. Keep the `football_pg19` volume. To return to Demo, repeat the demo startup command.
 
@@ -75,7 +75,7 @@ docker compose -f compose.yaml -f compose.free.yaml restart backend
 
 ### Provider sync (Real)
 
-Set `API_FOOTBALL_KEY` in the root `.env`. Keep the key out of frontend configuration. Real mode leaves synchronization disabled by default. Follow the [Real mode instructions](specs/001-track-football/quickstart.md#chế-độ-real-trên-docker) to check provider coverage and enable sync after the check passes. The report is written to `backend/target/reports/coverage-report.json`.
+Set `HIGHLIGHTLY_API_KEY` in the root `.env` for the backend only. Free still uses the API-Football archive. Real sync defaults to disabled. Follow the [PowerShell instructions](specs/001-track-football/quickstart.md#chế-độ-real-trên-docker) on a restored Real database copy. Check `remaining` in `backend/target/reports/coverage-report.json` and keep five requests in reserve. Resume an open batch with its `batchId` and a new run UUID. Activate only after all 50 checks pass within their validity windows. Keep the batch ID for rollback. On the isolated rehearsal copy, set `REAL_SYNC_ENABLED=true` only after activation. The production overlay disables ingestion and the production web role has read-only access to football data.
 
 ## Local development
 

@@ -208,4 +208,62 @@ class CoverageTest {
             assertFalse(run(reason).passed(), reason);
         }
     }
+    @Test void datesAreCheckedIndividuallyBeforeAggregation() {
+        var ttl=java.time.Duration.ofDays(7);
+        var now=java.time.Instant.now();
+        assertEquals("EXPIRED_EVIDENCE",assertThrows(IllegalStateException.class,
+            ()->EvidenceTime.check(now.minus(ttl),ttl)).getMessage());
+        assertEquals("FUTURE_EVIDENCE",assertThrows(IllegalStateException.class,
+            ()->EvidenceTime.check(now.plusSeconds(60),ttl)).getMessage());
+    }
+
+    @Test void exactFreshGenerationOnly() throws Exception {
+        var now=java.time.Instant.parse("2026-12-30T00:00:00Z");
+        var run=java.util.UUID.randomUUID();
+        var gate=new CoverageGate(json);
+        var good=passing(gate,run,now);
+        gate.validate(good,run,now);
+        assertThrows(IllegalStateException.class,()->gate.validate(good,java.util.UUID.randomUUID(),now));
+        assertThrows(IllegalStateException.class,()->gate.validate(good,run,now.plusSeconds(900)));
+        var rows=(tools.jackson.databind.node.ArrayNode)good.path("rows");
+        var last=rows.remove(9);
+        rows.add(rows.get(0));
+        assertThrows(IllegalStateException.class,()->gate.validate(good,run,now));
+        rows.set(9,last);
+        var check=(tools.jackson.databind.node.ObjectNode)last.at("/checks/details");
+        var proof=(tools.jackson.databind.node.ObjectNode)check.path("evidence");
+        proof.put("home_target",9);
+        assertThrows(IllegalStateException.class,()->gate.validate(good,run,now));
+        proof.put("home_target",0);
+        gate.validate(good,run,now);
+        check.put("expiresAt",now.plusSeconds(1).toString());
+        assertThrows(IllegalStateException.class,()->gate.validate(good,run,now.plusSeconds(1)));
+        check.put("expiresAt",now.plus(java.time.Duration.ofDays(40)).toString());
+        assertThrows(IllegalStateException.class,()->gate.validate(good,run,now));
+        check.put("status","NOT_CHECKED");
+        assertThrows(IllegalStateException.class,()->gate.validate(good,run,now));
+    }
+
+    static tools.jackson.databind.node.ObjectNode passing(CoverageGate gate,java.util.UUID run,java.time.Instant now) {
+        var report=gate.empty(run,now,90,"PENDING");
+        report.put("passed",true);
+        for(var item:report.path("rows")) {
+            var row=(tools.jackson.databind.node.ObjectNode)item;
+            row.putNull("error");
+            int teams=java.util.Set.of(67162,52695).contains(row.path("leagueId").asInt())?18:20;
+            var teamIds=java.util.stream.IntStream.rangeClosed(1,teams).boxed().toList();
+            for(String name:CoverageGate.KEYS)
+                gate.pass(row,name,now,now.plusSeconds(3600),switch(name) {
+                    case "schedule" -> java.util.Map.of("id",1,"match_id",91,"home_id",11,"away_id",12,
+                        "home_goals",0,"away_goals",0,"kickoff_at",now.toString());
+                    case "details" -> java.util.Map.of("id",1,"matchId",91,"home_shots",1,"away_shots",0,
+                        "home_target",0,"away_target",0);
+                    case "standings" -> java.util.Map.of("id",1,"teams",teams);
+                    case "player" -> java.util.Map.of("player_id",1,"team_id",11,"appearances",1,"goals",0);
+                    default -> java.util.Map.of("teams",teams,"registrations",teams*20,
+                        "requiredTeamIds",teamIds,"registeredTeamIds",teamIds);
+                });
+        }
+        return report;
+    }
 }

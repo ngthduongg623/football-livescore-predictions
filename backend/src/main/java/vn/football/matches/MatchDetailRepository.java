@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.*;
 import vn.football.api.ApiExceptionHandler.Failure;
 import vn.football.api.ApiResponse;
-import vn.football.ingestion.ImportPublisher;
+import vn.football.ingestion.ScheduleSource;
 import vn.football.matches.ScheduleRepository.Match;
 import vn.football.matches.ScheduleRepository.Ref;
 
@@ -24,28 +24,32 @@ public class MatchDetailRepository {
     record Detail(@JsonUnwrapped Match match, List<Event> events, Comparison stats) {}
     private static final Stats EMPTY = new Stats(null,null,null,null,null,null);
     private final JdbcTemplate db;
+    private final Environment env;
     private final boolean demo;
     private final boolean archive;
 
     public MatchDetailRepository(JdbcTemplate db, Environment environment) {
         this.db = db;
+        env=environment;
         archive=environment.matchesProfiles("free");
         demo = environment.matchesProfiles("demo");
     }
 
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public ApiResponse<Detail> read(long id) {
-        String provider = demo ? "demo" : ImportPublisher.PROVIDER;
+        var source=ScheduleSource.resolve(db,env);
         var matches = db.query("""
             select f.*,l.id league_id,l.name league_name,h.name home_name,a.name away_name
             from fixture f join season s on s.id=f.season_id join league l on l.id=s.league_id
             join season c on c.league_id=l.id and c.is_current
             join team h on h.id=f.home_id join team a on a.id=f.away_id
-            where f.id=? and f.provider=? and s.start_year in (c.start_year,c.start_year-1)
-            """,(rs,n)->ScheduleRepository.match(rs),id,provider);
+            where f.id=? and %s and s.start_year in (c.start_year,c.start_year-1)
+            """.formatted(source.highlightly()?source.fixture():"f.provider=?"),(rs,n)->ScheduleRepository.match(rs),id,source.provider());
         if (matches.isEmpty()) throw new Failure(404);
         var match = matches.getFirst();
-        var meta = metadata(provider,match);
+        var meta = metadata(source,match);
+        if (source.highlightly() && !"FINISHED".equals(match.status()))
+            return new ApiResponse<>(new Detail(match,List.of(),new Comparison(EMPTY,EMPTY)),meta);
         var events = db.query("""
             select e.*,p.name player_name,r.name related_player_name from match_event e
             left join player p on p.id=e.player_id left join player r on r.id=e.related_player_id
@@ -72,7 +76,7 @@ public class MatchDetailRepository {
         return id == null ? null : new Ref(id,rs.getString(key+"_name"));
     }
 
-    private ApiResponse.Meta metadata(String provider, Match match) {
+    private ApiResponse.Meta metadata(ScheduleSource source, Match match) {
         String schedule = demo ? "fixtures" : "fixtures:"+match.seasonId();
         String details = "details:"+match.id();
         return db.queryForObject("""
@@ -80,8 +84,8 @@ public class MatchDetailRepository {
                 bool_or(exists(select from import_run r where r.provider=p.provider and r.scope=p.scope
                     and r.id>p.import_id and r.status='FAILED')) stale,
                 bool_or(p.scope=?) has_details
-            from publication p where p.provider=? and p.scope in ('catalog',?,?)
-            """,(rs,n)->{
+            from publication p where p.provider=? and p.scope in ('catalog',?,?) and %s
+            """.formatted(source.published()),(rs,n)->{
                 if (rs.getInt("required")!=2) throw new Failure(503);
                 // A corrected result invalidates the previous publication until reconciliation.
                 if ("FINISHED".equals(match.status()) && !rs.getBoolean("has_details")) {
@@ -90,6 +94,6 @@ public class MatchDetailRepository {
                 }
                 return new ApiResponse.Meta(demo?"DEMO":archive?"FREE":"REAL",rs.getTimestamp("confirmed").toInstant(),
                     rs.getBoolean("stale"));
-            },schedule,details,provider,schedule,details);
+            },schedule,details,source.provider(),schedule,details);
     }
 }

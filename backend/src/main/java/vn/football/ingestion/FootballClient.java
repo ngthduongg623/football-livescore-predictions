@@ -3,14 +3,9 @@ package vn.football.ingestion;
 import java.time.*;
 import java.util.Map;
 import java.util.function.Consumer;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.stereotype.Component;
 import org.springframework.web.client.*;
 import tools.jackson.databind.JsonNode;
 
-@Component
 public class FootballClient {
     private final RestClient http;
     private final String key;
@@ -19,25 +14,11 @@ public class FootballClient {
     private int remaining;
     private Instant pausedUntil = Instant.MIN;
 
-    @Autowired
-    FootballClient(@Value("${API_FOOTBALL_KEY:}") String key,
-                   @Value("${football.ingestion.daily-limit:100}") int budget) {
-        this(buildClient(), key, budget);
-    }
-
     FootballClient(RestClient http, String key, int budget) {
         this.http = http;
         this.key = key;
         this.dailyLimit = budget;
         this.remaining = budget;
-    }
-
-    private static RestClient buildClient() {
-        var factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(5));
-        factory.setReadTimeout(Duration.ofSeconds(15));
-        return RestClient.builder().requestFactory(factory)
-            .baseUrl("https://v3.football.api-sports.io").build();
     }
 
     public boolean archive() { return false; }

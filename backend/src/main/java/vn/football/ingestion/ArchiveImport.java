@@ -11,7 +11,7 @@ import vn.football.matches.*;
 import vn.football.standings.StandingsImporter;
 
 @Component
-@Profile("free & !demo & !real & !coverage")
+@Profile("free & !probe & !demo & !real & !coverage")
 record ArchiveImport(JdbcTemplate db, CatalogImporter catalog, FixtureImporter fixtures,
                      StandingsImporter tables, MatchDetailImporter details) implements ApplicationRunner {
     @Override public void run(ApplicationArguments args) {

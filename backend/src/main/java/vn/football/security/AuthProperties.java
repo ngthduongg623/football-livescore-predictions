@@ -63,4 +63,6 @@ public record AuthProperties(String mode, String origin, boolean secure, KeyPair
     }
 
     public String cookieName() { return "football_" + mode; }
+    public String selectorName() { return cookieName()+"_view"; }
+    public String tokenName(java.util.UUID view) { return cookieName()+"_"+view; }
 }

@@ -36,7 +36,7 @@ class PublicRoutesIT extends WebFixture {
     @Test void coverageHasNoWebDependencies() {
         var failure = assertThrows(IllegalStateException.class, () ->
             new org.springframework.boot.builder.SpringApplicationBuilder(vn.football.FootballApplication.class)
-                .profiles("coverage").run("--API_FOOTBALL_KEY=", "--football.report-dir="+dir,
+                .profiles("coverage").run("--HIGHLIGHTLY_API_KEY=", "--football.report-dir="+dir,
                     "--spring.datasource.url="+pg.getJdbcUrl(),"--spring.datasource.username="+pg.getUsername(),
                     "--spring.datasource.password="+pg.getPassword(), "--auth.private-path=missing"));
         assertTrue(failure.getMessage().contains("MISSING_KEY"),failure::getMessage);

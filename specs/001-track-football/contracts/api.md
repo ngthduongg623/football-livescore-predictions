@@ -81,7 +81,15 @@ Sau khi xác thực cú pháp ngày, múi giờ và giải, dùng khoảng ngày
 Nếu bỏ `leagueId`, dùng hợp các khoảng của các giải. Gộp các khoảng liền kề hoặc
 giao nhau, sắp theo ngày bắt đầu. Cả hai ngày biên đều thuộc phạm vi.
 
-- Ngày hợp lệ đã đồng bộ và không có trận trả 200 với `data: []`.
+- Với REAL, biên mùa xác định ngày hợp lệ. Lịch công bố của ban tổ chức
+  hoặc xác nhận phạm vi đầy đủ của nguồn mới chứng minh ngày đã có lịch.
+  Kiểm tra cả khoảng ngày địa phương quy đổi theo múi giờ. Đủ trang API
+  hoặc có trận ở ngày muộn hơn không chứng minh một ngày trống.
+- Ngày đã xác nhận cho mọi giải áp dụng và không có trận trả 200 với `data: []`.
+  Nếu chưa xác nhận hết, trả 200 kèm `meta.unconfirmedLeagueIds` (mảng ID
+  chuỗi) và các trận đã biết, kể cả khi danh sách rỗng. Áp dụng khi đã có
+  bản lịch mùa nhưng thiếu bằng chứng của ngày. Giữ bản đã xác nhận và
+  `stale=true` khi làm mới thất bại. Khi chưa có bản lịch nào, áp dụng 503.
 - Ngày đúng cú pháp nhưng ngoài mọi khoảng trả 400 với `DATE_OUT_OF_RANGE`,
   `retryable: false` và `error.supportedRanges` theo ví dụ dưới đây.
 - Chưa xác nhận được phạm vi hoặc dữ liệu lịch và chưa có bản cũ trả 503

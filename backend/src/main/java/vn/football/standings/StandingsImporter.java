@@ -2,6 +2,7 @@ package vn.football.standings;
 
 import java.sql.Timestamp;
 import java.time.*;
+import vn.football.ingestion.HighlightlyImport;
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import vn.football.ingestion.FootballClient;
 import vn.football.ingestion.ImportPublisher;
 
 @Service
+@org.springframework.context.annotation.Profile("free & !real & !demo & !probe")
 public class StandingsImporter {
     private final JdbcTemplate db;
     private final FootballClient client;
@@ -33,7 +35,7 @@ public class StandingsImporter {
             left join publication p on p.provider=l.provider and p.scope='standings:'||g.id
             where l.provider=? order by p.confirmed_at nulls first,l.id
             """, (rs,n)->new Stage(rs.getLong(1),rs.getLong(2),rs.getInt(3),rs.getInt(4)),
-            current ? 0 : 1, ImportPublisher.PROVIDER);
+            current ? 0 : 1, vn.football.ingestion.FootballSource.ARCHIVE);
         FootballClient.syncIndependent(client,stages,this::refresh);
     }
 
@@ -94,7 +96,7 @@ public class StandingsImporter {
                        and t.id in (f.home_id,f.away_id))
                    or exists(select from fixture f where f.stage_id=? and t.id in (f.home_id,f.away_id)))
             for share of p
-            """,rs->{ teams.put(rs.getLong(1),rs.getLong(2)); },stage.season(),ImportPublisher.PROVIDER,stage.id());
+            """,rs->{ teams.put(rs.getLong(1),rs.getLong(2)); },stage.season(),vn.football.ingestion.FootballSource.ARCHIVE,stage.id());
         if (teams.size()!=rows.size()) throw new IllegalStateException("INCOMPLETE_STANDINGS");
         var participants=new HashSet<>(teams.keySet());
         for (var row:rows) {
@@ -112,6 +114,108 @@ public class StandingsImporter {
                 """,snapshot,team,number(row,"/rank"),number(row,"/all/played"),number(row,"/all/win"),
                 number(row,"/all/draw"),number(row,"/all/lose"),number(row,"/all/goals/for"),
                 number(row,"/all/goals/against"),number(row,"/goalsDiff"),number(row,"/points"));
+        }
+    }
+
+    @Service("highlightlyTables")
+    @org.springframework.context.annotation.Profile("real & !demo & !free & !probe & !coverage")
+    public record Highlightly(HighlightlyImport input) {
+        private record Group(long stage,String code,String league) {}
+
+        public void refresh(long season,Instant published) {
+            var scope=input.season(season,false);
+            var db=input.db();
+            var publisher=input.publisher();
+            var groups=db.query("""
+                select g.id,g.group_code,l.name from stage g join season s on s.id=g.season_id
+                join league l on l.id=s.league_id where g.season_id=? and g.has_table order by g.id
+                """,(rs,n)->new Group(rs.getLong(1),rs.getString(2),rs.getString(3)),season);
+            if (groups.isEmpty()) throw new IllegalStateException("NO_TABLE");
+            var runs=new LinkedHashMap<Group,Long>();
+            try {
+                for (var group:groups) runs.put(group,input.begin("standings:"+group.stage(),scope));
+                var data=input.standings(scope);
+                if (HighlightlyImport.id(data.at("/league/id"))!=scope.league()
+                        || HighlightlyImport.id(data.at("/league/season"))!=scope.year()
+                        || !groups.getFirst().league().equals(data.at("/league/name").asString(""))
+                        || !data.path("groups").isArray() || data.path("groups").size()!=groups.size())
+                    throw new IllegalStateException("WRONG_TABLE");
+                var tables=new HashMap<String,JsonNode>();
+                for (var group:data.path("groups")) {
+                    String name=group.path("name").asString("").strip();
+                    if (scope.league()==119924 && name.equals("Primera División")) name="La Liga";
+                    var rows=group.path("standings");
+                    if (name.isBlank() || !rows.isArray() || rows.isEmpty() || tables.put(name,rows)!=null)
+                        throw new IllegalStateException("INVALID_GROUP");
+                }
+                runs.forEach((group,run)->{
+                    var rows=tables.get(group.code().equals("ALL")?group.league():group.code());
+                    if (rows==null) throw new IllegalStateException("MISSING_GROUP");
+                    publisher.stage(run,1,1,rows.toString());
+                });
+                publisher.atomic(()->{
+                    input.check(scope);
+                    runs.forEach((group,run)->publisher.publishChecked(run,published,(pages,same)->
+                        save(scope,group,run,published,input.json().readTree(pages.getFirst()),same)));
+                });
+            } catch (RuntimeException e) {
+                runs.values().forEach(run->publisher.fail(run,e));
+                throw e;
+            }
+        }
+
+        private void save(HighlightlyImport.Season scope,Group group,long run,Instant time,JsonNode rows,boolean same) {
+            var db=input.db();
+            var teams=new HashMap<Long,Long>();
+            db.query("""
+                select t.external_id,t.internal_id from team_source t join participation a on a.team_id=t.internal_id
+                where t.provider='highlightly' and a.season_id=? and a.active and exists(
+                    select from fixture f join publication p on p.import_id=f.schedule_import
+                    join import_run r on r.id=p.import_id
+                    where p.scope='fixtures:'||a.season_id and r.batch_id=? and f.stage_id=?
+                    and a.team_id in (f.home_id,f.away_id)) for share of a
+                """,rs->{ teams.put(rs.getLong(1),rs.getLong(2)); },scope.id(),scope.batch(),group.stage());
+            if (teams.size()!=rows.size()) throw new IllegalStateException("INCOMPLETE_TABLE");
+            if (same && db.queryForObject("""
+                select exists(select from table_snapshot b join import_run r on r.id=b.import_id
+                    where b.stage_id=? and r.batch_id=? and r.status='SUCCEEDED')
+                """,Boolean.class,group.stage(),scope.batch())) {
+                for (var row:rows) requireTeam(teams,row);
+                return;
+            }
+            long snapshot=db.queryForObject("""
+                insert into table_snapshot(stage_id,published_at,import_id) values(?,?,?) returning id
+                """,Long.class,group.stage(),Timestamp.from(time),run);
+            var ranks=new HashSet<Integer>();
+            for (var row:rows) {
+                long team=requireTeam(teams,row);
+                int rank=number(row,"/position");
+                var total=row.path("total");
+                int played=number(total,"/games"),won=number(total,"/wins"),drawn=number(total,"/draws"),
+                    lost=number(total,"/loses");
+                if (rank<=0 || rank>rows.size() || !ranks.add(rank) || won<0 || drawn<0 || lost<0
+                        || played!=(long)won+drawn+lost) throw new IllegalStateException("INVALID_TABLE_ROW");
+                Integer gf=goals(total,"scoredGoals"),ga=goals(total,"receivedGoals");
+                Integer diff=row.hasNonNull("goalDifference")?number(row,"/goalDifference"):null;
+                if (gf!=null && ga!=null) {
+                    if (diff!=null && diff!=gf-ga) throw new IllegalStateException("INVALID_DIFFERENCE");
+                    diff=gf-ga;
+                }
+                db.update("""
+                    insert into table_row(snapshot_id,team_id,rank,played,won,drawn,lost,goals_for,goals_against,
+                        goal_difference,points) values(?,?,?,?,?,?,?,?,?,?,?)
+                    """,snapshot,team,rank,played,won,drawn,lost,gf,ga,diff,number(row,"/points"));
+            }
+        }
+
+        private long requireTeam(Map<Long,Long> teams,JsonNode row) {
+            var team=teams.remove(HighlightlyImport.id(row.at("/team/id")));
+            if (team==null) throw new IllegalStateException("INVALID_TABLE_TEAM");
+            return team;
+        }
+
+        private Integer goals(JsonNode total,String key) {
+            return total.hasNonNull(key)?HighlightlyImport.count(total.path(key)):null;
         }
     }
 }

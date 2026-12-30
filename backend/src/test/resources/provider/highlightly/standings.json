@@ -1,0 +1,33 @@
+{
+  "away": {
+    "wins": 11,
+    "draws": 5,
+    "games": 19,
+    "loses": 3,
+    "scoredGoals": 30,
+    "receivedGoals": 16
+  },
+  "home": {
+    "wins": 15,
+    "draws": 2,
+    "games": 19,
+    "loses": 2,
+    "scoredGoals": 41,
+    "receivedGoals": 11
+  },
+  "team": {
+    "id": 36526,
+    "logo": "https://highlightly.net/soccer/images/teams/36526.png",
+    "name": "Arsenal"
+  },
+  "total": {
+    "wins": 26,
+    "draws": 7,
+    "games": 38,
+    "loses": 5,
+    "scoredGoals": 71,
+    "receivedGoals": 27
+  },
+  "points": 85,
+  "position": 1
+}

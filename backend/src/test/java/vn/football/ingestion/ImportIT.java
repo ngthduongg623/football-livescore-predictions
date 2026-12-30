@@ -28,7 +28,7 @@ class ImportIT {
         var source = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
         Flyway.configure().dataSource(source).load().migrate();
         var db = new JdbcTemplate(source);
-        db.update("delete from sync_cursor where provider=?",ImportPublisher.PROVIDER);
+        db.update("delete from sync_cursor where provider=?",vn.football.ingestion.FootballSource.ARCHIVE);
         var budget=new java.util.concurrent.atomic.AtomicInteger();
         var client=new FootballClient(RestClient.create(),"test",2) {
             @Override public int remaining() { return budget.get(); }

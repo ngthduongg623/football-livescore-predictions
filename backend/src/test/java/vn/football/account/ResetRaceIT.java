@@ -11,6 +11,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class ResetRaceIT extends AccountFixture {
+    private static jakarta.servlet.http.Cookie[] sessionCookies(org.springframework.mock.web.MockHttpServletResponse login) {
+        // The login response also expires the old CSRF cookie. Browsers discard it.
+        return Arrays.stream(login.getCookies()).filter(c->c.getMaxAge()!=0 && c.getName().startsWith("football_demo_"))
+            .toArray(jakarta.servlet.http.Cookie[]::new);
+    }
     @Test void expiredVerificationCannotSetPassword() throws Exception {
         String pending="expired@example.test";
         var service=app.getBean(ChallengeService.class);
@@ -37,7 +42,7 @@ class ResetRaceIT extends AccountFixture {
         var json=new JsonMapper();
         var csrf=mvc.perform(get("/api/v1/auth/csrf")).andReturn().getResponse();
         var remove=delete("/api/v1/favorites/teams/1")
-            .cookie(one.getCookie("football_demo"),csrf.getCookie("XSRF-TOKEN"))
+            .cookie(sessionCookies(one)).cookie(csrf.getCookie("XSRF-TOKEN"))
             .header("X-XSRF-TOKEN",json.readTree(csrf.getContentAsString()).at("/data/token").asText())
             .header("Origin","http://localhost:3000")
             .header("X-Session-View",json.readTree(one.getContentAsString()).at("/data/viewId").asText());
@@ -64,13 +69,13 @@ class ResetRaceIT extends AccountFixture {
             for(int i=0;i<4;i++) assertEquals(List.of(401,400,401,0).get(i),pending.get(i).get());
         }
         for(var response:List.of(one,two))
-            mvc.perform(get("/api/v1/favorites").cookie(response.getCookie("football_demo"))).andExpect(status().isUnauthorized());
+            mvc.perform(get("/api/v1/favorites").cookie(sessionCookies(response))).andExpect(status().isUnauthorized());
         assertFalse(challenges.stillLeased(delayed));
         assertEquals(0,db().queryForObject("select count(*) from mail_challenge where account_id=? and state in ('ACTIVE','PENDING')",
             Integer.class,verify.account()));
         password=next;
         var fresh=login().andExpect(status().isOk()).andReturn().getResponse();
-        mvc.perform(get("/api/v1/favorites").cookie(fresh.getCookie("football_demo")))
+        mvc.perform(get("/api/v1/favorites").cookie(sessionCookies(fresh)))
             .andExpect(jsonPath("$.data.teams[0].id").value("1")).andExpect(jsonPath("$.data.matches[0].id").value("1"));
     }
 }

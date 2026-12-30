@@ -1,10 +1,10 @@
 'use client'
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Shell from '../../components/Shell'
 import MatchCard from '../../components/MatchCard'
 import FavoriteButton from '../../components/FavoriteButton'
-import { Favorites } from '../../lib/favorites'
+import { Favorites, sameSelections } from '../../lib/favorites'
 import { localDay } from '../../lib/time'
 import { rememberFavorite, restoreFavorite } from '../../lib/navigation'
 
@@ -16,7 +16,10 @@ function Source({ meta }) {
 
 function List({ data, viewId, api, expire, load, busy, error }) {
   const [date, setDate] = useState('')
-  const [day, setDay] = useState(null)
+  const state = useContext(Favorites)
+  const reconciling = useRef(false)
+  const [snapshot, setDay] = useState(null)
+  const day = snapshot?.summary === data && snapshot.date === date ? snapshot : null
   const [retry, setRetry] = useState(0)
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
   const from = '/favorites?date=' + date
@@ -33,21 +36,33 @@ function List({ data, viewId, api, expire, load, busy, error }) {
     let active = true
     setDay(null)
     api.request('favorites/matches?' + new URLSearchParams({ date, tz }))
-      .then(result => { if (active) setDay(result) })
+      .then(result => {
+        if (!active) return
+        if (sameSelections(data, result)) {
+          reconciling.current = false
+          setDay({ ...result, summary: data, date })
+        } else if (!reconciling.current) {
+          reconciling.current = true
+          load()
+        } else {
+          setDay({ summary: data, date, conflict: true, error: 'Danh sách vừa thay đổi. Hãy tải lại trước khi sửa.' })
+        }
+      })
       .catch(error => {
         if (!active) return
         if ([401,409].includes(error.status) || error.name === 'AbortError') expire()
-        else setDay({ error: error.message })
+        else setDay({ summary: data, date, error: error.message })
       })
     return () => { active = false }
-  }, [date, tz, data, api, retry, busy, error])
+  }, [date, tz, data, api, retry, busy, error, load])
   useEffect(() => {
     if (day?.matches) restoreFavorite(viewId, date)
   }, [day, date, viewId])
 
-  return <>
+  return <Favorites.Provider value={{ ...state, busy: !!(busy || !day || day.conflict) }}>
     <label>Ngày yêu thích <input type="date" value={date} onChange={event => {
       if (!event.target.value) return
+      reconciling.current = false
       setDay(null)
       load()
       setDate(event.target.value)
@@ -56,7 +71,7 @@ function List({ data, viewId, api, expire, load, busy, error }) {
     <section className="panel">
       <h2>Trận trong ngày</h2>
       {!day ? <p role="status">Đang tải lịch…</p> : day.error ?
-        <p role="alert">{day.error} <button onClick={() => { load(); setRetry(n => n + 1) }}>Thử lại</button></p> :
+        <p role="alert">{day.error} <button onClick={() => { reconciling.current = false; load(); setRetry(n => n + 1) }}>Thử lại</button></p> :
         <>
           <Source meta={day.meta} />
           {!day.matches.length && <p>Không có trận yêu thích trong ngày.</p>}
@@ -86,7 +101,7 @@ function List({ data, viewId, api, expire, load, busy, error }) {
         <FavoriteButton kind={kind} id={item.id} />
       </div>)}
     </section>)}
-  </>
+  </Favorites.Provider>
 }
 
 export default function Page() {

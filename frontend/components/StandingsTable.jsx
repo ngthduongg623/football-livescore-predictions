@@ -89,7 +89,7 @@ export default function StandingsTable({ league, season, stage, data, meta }) {
                     {columns.map(([key]) => (
                       <td key={key}>
                         {key === 'goalDifference' && row[key] > 0 ? '+' : ''}
-                        {row[key]}
+                        {row[key] ?? 'Chưa có dữ liệu'}
                       </td>
                     ))}
                   </tr>

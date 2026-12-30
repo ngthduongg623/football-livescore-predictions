@@ -11,7 +11,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Component
 @Primary
-@Profile("free & !demo & !real")
+@Profile("free & !probe & !demo & !real")
 class ArchiveClient extends FootballClient {
     private final JsonMapper json;
     private final Path dir;

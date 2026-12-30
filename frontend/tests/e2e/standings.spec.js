@@ -135,3 +135,33 @@ test('retired team stays ranked without a broken link until replacement is confi
   await expect(page.getByRole('heading', { name: 'Hà Nội', exact: true })).toBeVisible()
   expect(new URL(page.url()).searchParams.get('seasonId')).toBe(season)
 })
+
+test('Highlightly preserves missing goals and official rank across season and group changes', async ({ page }) => {
+  await page.route('**/standings?*', async (route) => {
+    const response = await route.fetch()
+    const json = await response.json()
+    json.meta.mode = 'REAL'
+    if (json.data.hasTable) {
+      json.meta.stale = true
+      const [first, second] = json.data.rows
+      Object.assign(first, { goalsFor: 41, goalsAgainst: 11, goalDifference: 30 })
+      Object.assign(second, { goalsFor: null, goalsAgainst: 11, goalDifference: null })
+      second.team.active = false
+    }
+    await route.fulfill({ response, json })
+  })
+  await page.goto('/?date=2026-12-28')
+  await page.getByRole('link', { name: 'Giải mẫu Bắc' }).click()
+  const rows = page.locator('tbody tr')
+  await expect(rows.first()).toContainText('+30')
+  await expect(rows.nth(1).getByText('Chưa có dữ liệu')).toHaveCount(2)
+  await expect(rows.nth(1)).toContainText('Không còn tham dự')
+  await expect(rows.nth(1).locator('a')).toHaveCount(0)
+  await page.getByLabel('Bảng đấu').selectOption({ label: 'Bảng B' })
+  await page.getByLabel('Mùa giải').selectOption({ label: '2025/2026' })
+  await expect(rows.first()).toContainText('Hải Phòng')
+  await expect(page.getByText('Dữ liệu có thể đã cũ')).toBeVisible()
+  await page.getByLabel('Bảng đấu').selectOption({ label: 'Loại trực tiếp' })
+  await expect(page.getByText(/không có bảng xếp hạng/i)).toBeVisible()
+  await expect(rows).toHaveCount(0)
+})

@@ -8,23 +8,163 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Profile;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
 import vn.football.catalog.CatalogImporter;
 import vn.football.catalog.PlayerImporter;
 import vn.football.matches.FixtureImporter;
 import vn.football.matches.MatchDetailImporter;
 import vn.football.standings.StandingsImporter;
 
-@Component
-@EnableScheduling
-@Profile("real & !demo & !coverage")
-@ConditionalOnProperty(name = "football.ingestion.enabled", havingValue = "true")
+// Legacy job definitions remain available for archive regression tests only.
 public class SyncScheduler {
+    static int cost(String work) { return work.startsWith("players:")?2:1; }
+
+    static List<String> due(java.time.Clock clock,Map<String,Instant> last,String interrupted) {
+        var now=clock.instant();
+        return last.keySet().stream().filter(work->{
+            var interval=switch(work.split(":")[0]) {
+                case "catalog","previous" -> Duration.ofDays(7);
+                case "missing" -> Duration.ofHours(6);
+                case "detail" -> Duration.ofHours(6);
+                default -> Duration.ofDays(1);
+            };
+            return work.equals(interrupted) || !last.get(work).plus(interval).isAfter(now);
+        }).sorted(Comparator.<String>comparingInt(work->work.equals(interrupted)?-1:
+                work.startsWith("players:")?1:work.startsWith("missing:")?3:work.startsWith("detail:")?2:0)
+            .thenComparing(last::get).thenComparing(Comparator.naturalOrder())).toList();
+    }
+
+    @org.springframework.stereotype.Component
+    @org.springframework.context.annotation.Profile("real & !coverage & !probe & !free & !demo")
+    public static final class Real {
+        private final HighlightlyImport input;
+        private final RequestBudget budget;
+        private final HighlightlySchedule schedules;
+        private final MatchDetailImporter.Highlightly details;
+        private final StandingsImporter.Highlightly tables;
+        private final PlayerImporter.Highlightly players;
+        private final java.nio.file.Path directory;
+        private volatile UUID enabled;
+
+        Real(HighlightlyImport input,RequestBudget budget,HighlightlySchedule schedules,
+             MatchDetailImporter.Highlightly details,StandingsImporter.Highlightly tables,
+             PlayerImporter.Highlightly players,@Value("${football.report-dir:target}") String dir) {
+            this.input=input;
+            this.budget=budget;
+            this.schedules=schedules;
+            this.details=details;
+            this.tables=tables;
+            this.players=players;
+            directory=java.nio.file.Path.of(dir,"registrations");
+        }
+
+        void enable(UUID batch) { enabled=batch; }
+
+        @Scheduled(fixedDelay=60000)
+        public synchronized void tick() {
+            if (enabled==null) return;
+            run(java.time.Clock.systemUTC());
+        }
+
+        void run(java.time.Clock clock) {
+            var db=input.db();
+            if (!db.queryForObject("select exists(select from provider_batch where batch_id=? and status='ACTIVE')",
+                Boolean.class,enabled)) return;
+            Map<String,Instant> last=new HashMap<>();
+            var epoch=Instant.EPOCH;
+            last.put("catalog",epoch);
+            db.query("""
+                select s.id,s.is_current from season s join publication p on p.import_id=s.schedule_import
+                join import_run r on r.id=p.import_id where r.batch_id=? and p.scope='catalog'
+                """,rs->{
+                long id=rs.getLong(1);
+                last.put((rs.getBoolean(2)?"current:":"previous:")+id,epoch);
+                last.put("players:"+id,epoch);
+            },enabled);
+            db.query("""
+                select f.id,d.confirmed_at from fixture f join publication p on p.import_id=f.schedule_import
+                join import_run r on r.id=p.import_id join season s on s.id=f.season_id
+                join publication cat on cat.import_id=s.schedule_import and cat.scope='catalog'
+                left join publication d on d.scope='details:'||f.id and d.provider=p.provider
+                    and exists(select from import_run i where i.id=d.import_id and i.batch_id=r.batch_id)
+                where r.batch_id=? and f.status='FINISHED' and (d.import_id is null
+                    or not exists(select from match_event where fixture_id=f.id)
+                    or (select count(*) from match_stats where fixture_id=f.id and shots is not null
+                        and shots_on_target is not null)<2)
+                """,rs->{
+                var confirmed=rs.getTimestamp(2);
+                last.put((confirmed==null?"detail:":"missing:")+rs.getLong(1),
+                    confirmed==null?epoch:confirmed.toInstant());
+            },enabled);
+            db.query("select work,checked_at from sync_due where batch_id=?",rs->{
+                String key=rs.getString(1);
+                if(last.containsKey(key)) last.put(key,rs.getTimestamp(2).toInstant());
+            },enabled);
+            String cursor=db.queryForList("""
+                select next_scope from sync_cursor where provider='highlightly' and error_code='QUOTA'
+                """,String.class).stream().findFirst().orElse(null);
+            var now=clock.instant();
+            boolean profileAttempted=false;
+            for(String key:due(clock,last,cursor)) {
+                if(key.startsWith("players:") && profileAttempted) continue;
+                if(budget.remaining()<5+cost(key)) {
+                    resume(key,now);
+                    return;
+                }
+                try {
+                    if(key.equals("catalog")) {
+                        schedules.refresh(now);
+                        for(String work:last.keySet()) if(work.startsWith("current:") || work.startsWith("previous:"))
+                            mark(work+":schedule",now);
+                    } else {
+                        long id=Long.parseLong(key.split(":")[1]);
+                        switch(key.split(":")[0]) {
+                            case "players" -> {
+                                profileAttempted=true;
+                                var scope=input.season(id,false);
+                                players.refresh(id,input.json().readTree(directory.resolve(scope.league()+"-"+scope.year()+".json").toFile()));
+                            }
+                            case "detail","missing" -> details.refresh(id,now);
+                            default -> {
+                                if(!db.queryForObject("""
+                                    select exists(select from sync_due where batch_id=? and work=? and checked_at>=?)
+                                    """,Boolean.class,enabled,key+":schedule",java.sql.Timestamp.from(now)))
+                                    schedules.refreshSeason(input,id,now);
+                                tables.refresh(id,now);
+                            }
+                        }
+                    }
+                    db.update("update sync_cursor set error_code=null where provider='highlightly' and next_scope=?",key);
+                } catch(Exception e) {
+                    if("QUOTA".equals(e.getMessage())) {
+                        resume(key,now);
+                        return;
+                    }
+                    log.warn("Highlightly sync deferred scope={} type={}",key,e.getClass().getSimpleName());
+                    if(Set.of("AUTH","MISSING_KEY","PLAN_RESTRICTION").contains(String.valueOf(e.getMessage()))) return;
+                }
+                mark(key,now);
+            }
+        }
+
+        private void resume(String key,Instant now) {
+            input.db().update("""
+                insert into sync_cursor(provider,next_scope,error_code,data_at) values('highlightly',?,'QUOTA',?)
+                on conflict(provider) do update set next_scope=excluded.next_scope,error_code='QUOTA',
+                work_id=case when sync_cursor.next_scope=excluded.next_scope then sync_cursor.work_id end,
+                data_at=excluded.data_at
+                """,key,java.sql.Timestamp.from(now));
+        }
+
+        private void mark(String work,Instant at) {
+            input.db().update("""
+                insert into sync_due(batch_id,work,checked_at) values(?,?,?)
+                on conflict(batch_id,work) do update set checked_at=excluded.checked_at
+                """,enabled,work,java.sql.Timestamp.from(at));
+        }
+    }
+
     private static final Logger log = LoggerFactory.getLogger(SyncScheduler.class);
     // Declaration order is the dependency order for a sync cycle.
     public enum Scope {
@@ -101,7 +241,7 @@ public class SyncScheduler {
     void restoreCursor(JdbcTemplate jdbc) {
         db=jdbc;
         var saved=db.queryForList("select next_scope from sync_cursor where provider=?",
-            String.class,ImportPublisher.PROVIDER);
+            String.class,vn.football.ingestion.FootballSource.ARCHIVE);
         for (int i=0;i<jobs.size();i++) {
             if (saved.contains(jobs.get(i).scope().name())) cursor=i;
         }
@@ -112,7 +252,7 @@ public class SyncScheduler {
         if (db!=null) db.update("""
             insert into sync_cursor(provider,next_scope) values(?,?)
             on conflict(provider) do update set next_scope=excluded.next_scope
-            """,ImportPublisher.PROVIDER,jobs.get(cursor).scope().name());
+            """,vn.football.ingestion.FootballSource.ARCHIVE,jobs.get(cursor).scope().name());
     }
 
     public SyncScheduler(FootballClient client, List<Job> jobs,

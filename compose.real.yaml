@@ -10,13 +10,14 @@ services:
       FOOTBALL_REPORT_DIR: /reports
       FOOTBALL_INGESTION_ENABLED: ${REAL_SYNC_ENABLED:-false}
       FOOTBALL_BATCH: "true"
-    secrets: [API_FOOTBALL_KEY]
+      FOOTBALL_COVERAGE_RUN_ID: ${FOOTBALL_COVERAGE_RUN_ID:-}
+    secrets: [HIGHLIGHTLY_API_KEY]
     volumes:
       - jwt_real:/run/jwt:ro
       - ./backend/target/reports:/reports
 secrets:
-  API_FOOTBALL_KEY:
-    environment: API_FOOTBALL_KEY
+  HIGHLIGHTLY_API_KEY:
+    environment: HIGHLIGHTLY_API_KEY
 
 volumes:
   jwt_real:

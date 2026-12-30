@@ -12,7 +12,7 @@ import vn.football.security.SessionRepository.Session;
 @Repository
 public class FavoriteScheduleRepository {
     public record Row(@JsonUnwrapped ScheduleRepository.Match match,boolean savedDirectly,List<String> savedTeamIds) {}
-    public record Day(UUID viewId,List<Row> matches) {}
+    public record Day(UUID viewId,List<Row> matches,Set<String> teamIds,Set<String> matchIds) {}
     private final JdbcTemplate db;
     private final ScheduleRepository schedule;
 
@@ -28,6 +28,6 @@ public class FavoriteScheduleRepository {
         var direct=new HashSet<>(db.queryForList("select fixture_id from favorite_fixture where account_id=?",String.class,owner));
         var rows=result.data().stream().map(m->new Row(m,direct.contains(m.id()),
             List.of(m.home().id(),m.away().id()).stream().filter(teams::contains).toList())).toList();
-        return new ApiResponse<>(new Day(session.viewId(),rows),result.meta());
+        return new ApiResponse<>(new Day(session.viewId(),rows,teams,direct),result.meta());
     }
 }

@@ -8,6 +8,7 @@ import tools.jackson.databind.json.JsonMapper;
 import vn.football.ingestion.*;
 
 @Service
+@org.springframework.context.annotation.Profile("free & !real & !demo & !probe")
 public class PlayerImporter {
     private final JdbcTemplate db;
     private final FootballClient client;
@@ -33,7 +34,7 @@ public class PlayerImporter {
             order by (select max(r.id) from import_run r
                 where r.provider=l.provider and r.scope='players:'||s.id
                   and r.error_code is distinct from 'QUOTA') nulls first,l.id
-            """,(rs,n)->new Season(rs.getLong(1),rs.getInt(2),rs.getInt(3)),current?0:1,ImportPublisher.PROVIDER);
+            """,(rs,n)->new Season(rs.getLong(1),rs.getInt(2),rs.getInt(3)),current?0:1,vn.football.ingestion.FootballSource.ARCHIVE);
         FootballClient.syncIndependent(client,seasons,this::refresh);
     }
 
@@ -89,7 +90,7 @@ public class PlayerImporter {
         long id=db.queryForObject("""
             insert into player(provider,external_id,name) values(?,?,?)
             on conflict(provider,external_id) do update set name=excluded.name returning id
-            """,Long.class,ImportPublisher.PROVIDER,player.path("id").asLong(),player.path("name").asString());
+            """,Long.class,vn.football.ingestion.FootballSource.ARCHIVE,player.path("id").asLong(),player.path("name").asString());
         boolean found=false;
         for (var line:row.path("statistics")) {
             if (!inSeason(s,line)) continue;
@@ -98,10 +99,171 @@ public class PlayerImporter {
                 insert into player_season_team(player_id,season_id,team_id,position,appearances,goals,assists)
                 select ?,?,id,?,?,?,? from team where provider=? and external_id=?
                 """,id,s.id,position.isString()?position.asString():null,stat(line,"/games/appearences"),
-                stat(line,"/goals/total"),stat(line,"/goals/assists"),ImportPublisher.PROVIDER,line.at("/team/id").asLong());
+                stat(line,"/goals/total"),stat(line,"/goals/assists"),vn.football.ingestion.FootballSource.ARCHIVE,line.at("/team/id").asLong());
             if (count!=1) throw new IllegalStateException("INVALID_TEAM");
             found=true;
         }
         if (!found) throw new IllegalStateException("MISSING_STATISTICS");
+    }
+
+    @Service("highlightlyPlayers")
+    @org.springframework.context.annotation.Profile("real & !demo & !free & !probe & !coverage")
+    public record Highlightly(HighlightlyImport input, HighlightlyRoster roster) {
+        record Numbers(Integer appearances,Integer goals,Integer assists) {}
+        private record Member(long external,String name,String position,Map<Long,Numbers> teams) {}
+
+        public java.time.Instant refresh(long season,JsonNode proof) {
+            var scope=input.season(season,false);
+            var publisher=input.publisher();
+            String key="players:"+season;
+            long run=input.begin(key,scope);
+            Long work=null;
+            try {
+                var plan=roster.verify(scope,proof);
+                prepare(scope,proof);
+                int page=0;
+                var members=new ArrayList<Member>();
+                for (long external:plan.players()) {
+                    work=external;
+                    cursor(key,external,null);
+                    var member=load(scope,plan,external);
+                    members.add(member);
+                    publisher.stage(run,++page,plan.players().size(),input.json().writeValueAsString(member));
+                }
+                var first=input.db().queryForObject("""
+                    select min(fetched_at) from roster_checkpoint where season_id=?
+                    """,java.sql.Timestamp.class,season).toInstant();
+                publisher.publishChecked(run,plan.through(),()->input.check(scope),(pages,same)->{
+                    roster.verify(scope,proof);
+                    vn.football.ingestion.EvidenceTime.check(first,roster.ttl(scope));
+                    if (!publisher.activeTeamIds(season).equals(plan.teams().keySet()))
+                        throw new IllegalStateException("ROSTER_CHANGED");
+                    publish(season,run,proof,plan,members);
+                    input.db().update("delete from roster_work where season_id=?",season);
+                    cursor(key,null,null);
+                });
+                return first;
+            } catch (RuntimeException e) {
+                publisher.fail(run,e);
+                boolean quota="QUOTA".equals(e.getMessage());
+                cursor(key,work,quota?"QUOTA":"INVALID_DATA");
+                if (!quota && work!=null) input.db().update(
+                    "delete from roster_checkpoint where season_id=? and external_id=?",season,work);
+                throw e;
+            }
+        }
+
+        private void cursor(String key,Long external,String error) {
+            input.db().update("""
+                insert into sync_cursor(provider,next_scope,work_id,data_at,error_code)
+                values('highlightly',?,?,clock_timestamp(),?)
+                on conflict(provider) do update set next_scope=excluded.next_scope,work_id=excluded.work_id,
+                    data_at=excluded.data_at,error_code=excluded.error_code
+                """,key,external==null?null:external.toString(),error);
+        }
+
+        private void prepare(HighlightlyImport.Season scope,JsonNode proof) {
+            input.publisher().atomic(()->{
+                input.check(scope);
+                input.db().update("""
+                    delete from roster_work where season_id=? and (catalog_id<>? or proof<>?::jsonb)
+                    """,scope.id(),scope.catalog(),proof.toString());
+                input.db().update("""
+                    insert into roster_work(season_id,catalog_id,proof) values(?,?,?::jsonb) on conflict do nothing
+                    """,scope.id(),scope.catalog(),proof.toString());
+                input.db().update("""
+                    delete from roster_checkpoint c using season s where c.season_id=s.id and s.id=?
+                    and c.fetched_at<=now()-case when s.is_current then interval '7 days' else interval '30 days' end
+                    """,scope.id());
+            });
+        }
+
+        private Member load(HighlightlyImport.Season scope,HighlightlyRoster.Plan plan,long external) {
+            var db=input.db();
+            var saved=db.queryForList("""
+                select profile::text as profile,statistics::text as stats,fetched_at from roster_checkpoint
+                where season_id=? and external_id=?
+                """,scope.id(),external);
+            JsonNode profile;
+            if (saved.isEmpty()) {
+                var started=java.time.Instant.now();
+                profile=roster.profile(external);
+                db.update("insert into roster_checkpoint(season_id,external_id,profile,fetched_at) values(?,?,?::jsonb,?)",
+                    scope.id(),external,profile.toString(),java.sql.Timestamp.from(input.api().originalTime(started)));
+            } else {
+                var at=((java.sql.Timestamp)saved.getFirst().get("fetched_at")).toInstant();
+                if(at.isAfter(java.time.Instant.now())) throw new IllegalStateException("FUTURE_EVIDENCE");
+                profile=input.json().readTree((String)saved.getFirst().get("profile"));
+            }
+            if (HighlightlyImport.id(profile.path("id"))!=external)
+                throw new IllegalStateException("WRONG_PROFILE");
+            String cached=saved.isEmpty()?null:(String)saved.getFirst().get("stats");
+            JsonNode rows=cached==null?input.one("players/"+external+"/statistics",external).path("perCompetition")
+                :input.json().readTree(cached);
+            if (!rows.isArray()) throw new IllegalStateException("INVALID_STATISTICS");
+            var mapped=statistics(scope.year(),plan,external,rows);
+            if (cached==null) db.update("""
+                update roster_checkpoint set statistics=?::jsonb,fetched_at=least(fetched_at,?)
+                where season_id=? and external_id=?
+                """,rows.toString(),java.sql.Timestamp.from(input.api().originalTime(java.time.Instant.now())),scope.id(),external);
+            return new Member(external,profile.path("name").asString(),profile.path("position").asString(null),mapped);
+        }
+
+        Map<Long,Numbers> statistics(int year,HighlightlyRoster.Plan plan,long external,JsonNode rows) {
+            String season=String.format(Locale.ROOT,"%02d/%02d",year%100,(year+1)%100);
+            var result=new TreeMap<Long,Numbers>();
+            for (var row:rows) {
+                if (!"national league".equals(row.path("type").asString("")) ||
+                        !season.equals(row.path("season").asString(""))) continue;
+                var alias=new HighlightlyRoster.Club(HighlightlyRoster.text(row,"league"),HighlightlyRoster.text(row,"club"));
+                if (plan.teams().values().stream().noneMatch(t->t.alias().league().equals(alias.league()))) continue;
+                var team=plan.teams().values().stream().filter(t->t.alias().equals(alias)).findFirst()
+                    .orElseThrow(()->new IllegalStateException("UNKNOWN_CLUB"));
+                if (!team.players().contains(external) || result.put(team.team(),
+                        new Numbers(stat(row,"/gamesPlayed"),stat(row,"/goals"),stat(row,"/assists")))!=null)
+                    throw new IllegalStateException("AMBIGUOUS_STATISTICS");
+            }
+            // A registered substitute may have no league line. Absence proves no numeric value.
+            for (var team:plan.teams().values()) if (team.players().contains(external))
+                result.putIfAbsent(team.team(),new Numbers(null,null,null));
+            return result;
+        }
+
+        private void publish(long season,long run,JsonNode proof,HighlightlyRoster.Plan plan,List<Member> members) {
+            var db=input.db();
+            var teams=new HashMap<Long,Long>();
+            for (var entry:plan.teams().values()) {
+                var team=input.ids().internal(ProviderIdentity.Kind.TEAM,"highlightly",entry.team());
+                int bound=db.update("""
+                    insert into club_alias(provider,season_id,league_label,club_label,team_id,evidence)
+                    values('highlightly',?,?,?,?,?)
+                    on conflict(provider,season_id,league_label,club_label) do update set evidence=excluded.evidence
+                    where club_alias.team_id=excluded.team_id
+                    """,season,entry.alias().league(),entry.alias().label(),team,entry.evidence());
+                if (bound!=1) throw new IllegalStateException("AMBIGUOUS_CLUB");
+                teams.put(entry.team(),team);
+            }
+            db.update("delete from player_season_team where season_id=?",season);
+            for (var member:members) {
+                long id=input.player(member.external(),member.name(),"verified registration import "+run);
+                db.update("update player set name=? where id=?",member.name(),id);
+                member.teams().forEach((club,n)->db.update("""
+                    insert into player_season_team(player_id,season_id,team_id,position,appearances,goals,assists)
+                    values(?,?,?,?,?,?,?)
+                    """,id,season,teams.get(club),member.position(),n.appearances(),n.goals(),n.assists()));
+            }
+            // Compare the actual provider IDs after binding, including members with no statistics.
+            var published=new HashMap<Long,Set<Long>>();
+            db.query("""
+                select b.team_id,p.external_id from player_season_team b
+                join player_source p on p.internal_id=b.player_id and p.provider='highlightly'
+                where b.season_id=?
+                """,rs->{ published.computeIfAbsent(rs.getLong(1),k->new HashSet<>()).add(rs.getLong(2)); },season);
+            for (var registration:plan.teams().values()) {
+                if (!registration.players().equals(published.get(teams.get(registration.team()))))
+                    throw new IllegalStateException("ROSTER_MISMATCH");
+            }
+            db.update("insert into roster_evidence(import_id,registration) values(?,?::jsonb)",run,proof.toString());
+        }
     }
 }

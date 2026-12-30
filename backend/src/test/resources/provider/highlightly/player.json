@@ -1,0 +1,46 @@
+[
+  {
+    "id": 177254,
+    "fullName": "Erling Braut Haaland",
+    "perCompetition": [
+      {
+        "club": "Manchester City",
+        "type": "national league",
+        "goals": 15,
+        "league": "Premier League",
+        "season": "26/27",
+        "assists": 0,
+        "ownGoals": 0,
+        "redCards": 0,
+        "cleanSheets": 3,
+        "gamesPlayed": 16,
+        "yellowCards": 0,
+        "goalsConceded": 21,
+        "minutesPlayed": 1430,
+        "substitutedIn": 0,
+        "substitutedOut": 1,
+        "penaltiesScored": 1,
+        "secondYellowCards": 0
+      },
+      {
+        "club": "Manchester City",
+        "type": "national league",
+        "goals": 27,
+        "league": "Premier League",
+        "season": "25/26",
+        "assists": 8,
+        "ownGoals": 0,
+        "redCards": 0,
+        "cleanSheets": 9,
+        "gamesPlayed": 35,
+        "yellowCards": 2,
+        "goalsConceded": 32,
+        "minutesPlayed": 2959,
+        "substitutedIn": 1,
+        "substitutedOut": 8,
+        "penaltiesScored": 3,
+        "secondYellowCards": 0
+      }
+    ]
+  }
+]

@@ -385,3 +385,44 @@ lịch công khai ngày 17/08/2024 theo Asia/Ho_Chi_Minh cho đúng 7 trận kh�
 nhau và đúng nguồn lưu trực tiếp hoặc qua đội ở từng tài khoản.
 
 T071 và T072 vẫn chặn phát hành. Giữ nguyên T120 và T121 của 001.
+
+## Phase 8 — T083–T086, 29/12/2026
+
+Thực hiện trên Docker Compose cô lập fav002test với compose.test.yaml cuối cùng.
+Trước khi sửa, hai ca Playwright giữ phản hồi đăng xuất và thay đổi lựa chọn
+giữa hai truy vấn đều thất bại. Kiểm thử hợp đồng đăng nhập cũng phát hiện
+cookie chọn phiên chưa có. Ca đăng ký trùng tích hợp đạt ngay trên mã cũ.
+
+| Nhóm | Kết quả | Bằng chứng cục bộ trong backend/target khi chạy |
+|---|---:|---|
+| Maven unit | 56/56 | verify8final.log |
+| Maven integration | 37/37 | verify8final.log |
+| Vitest | 35/35 | unit8.log |
+| Node | 3/3 | node --test scripts/auth-proxy.test.js backend/free.test.mjs |
+| Playwright Demo | 45/45 | e2e8.log và repeat8.log |
+
+Tổng 176 ca khác nhau. Lượt Maven đầu bị timeout ở ResetRaceIT do MockMvc
+gửi lại cookie CSRF đã hết hiệu lực cùng cookie mới. Sau khi chỉ chuyển
+cookie phiên còn hiệu lực và CSRF mới, chạy lại toàn bộ Maven thành công.
+Lượt Playwright chính đạt 43 ca, ca hai thiết bị nhấn Enter trước khi nút
+bỏ lưu được mở khóa. Đợi nút sẵn sàng, kiểm tra DELETE 204 và xác nhận mục
+biến mất. Chạy lại ca này và ca bất đồng kéo dài đều đạt. Xem [ma trận](regression.md).
+
+- T083 giữ phản hồi sau khi A đã bị thu hồi, kiểm tra 401, đăng nhập B ở tab
+  khác, lưu trận và trả phản hồi cũ. Cả hai tab nhận B, tải lại vẫn thấy
+  trận. Đăng xuất B xóa JWT của B. Bộ chọn phiên không cấp quyền.
+- T084 thử cả lưu và bỏ lưu giữa hai truy vấn. Khi tập ID tiếp tục khác
+  nhau sau một lượt đối chiếu, khóa thao tác và yêu cầu thử lại rõ ràng.
+- T085 thử hai IP thực trong mạng Docker, kiểm tra đúng khóa bộ đếm login-ip
+  và mail-ip, mỗi IP tăng hai lượt. Ca Node loại bỏ kết quả gộp, tin sai
+  header và trường hợp tổng đúng nhưng nguồn sai.
+- T086 đăng ký trùng tài khoản đã xác minh còn hạn mức. Đã kiểm tra thông báo
+  chung, không cấp phiên, giữ chủ và mật khẩu, không tạo công việc gửi thư.
+- SC-003 đo được 19 720, 19 749, 19 826 và 29 808 ms trên lịch, hồ sơ đội,
+  chi tiết trận và yêu thích. Mốc lâu nhất còn 192 ms trước giới hạn 30 giây.
+
+Demo, Real và Free qua kiểm tra cô lập, khởi động lại và quyền khóa. Real
+trống trả 503 và cho thử lại. Real và Free từ chối JWT Demo. Free đồng bộ
+8/8 thay đổi, giao diện hiển thị 5 giải và 10 cặp giải–mùa. Đối chiếu 57 tệp
+kho gốc và bản sao không thay đổi. Bốn dịch vụ Free healthy khi kết thúc.
+Kết quả nội bộ không thay thế T071, T072 hoặc T120, T121 của 001.

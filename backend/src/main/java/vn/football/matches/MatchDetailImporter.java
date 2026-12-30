@@ -1,5 +1,7 @@
 package vn.football.matches;
 
+import vn.football.ingestion.HighlightlyImport;
+import vn.football.ingestion.FootballSource;
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -8,6 +10,7 @@ import vn.football.ingestion.FootballClient;
 import vn.football.ingestion.ImportPublisher;
 
 @Service
+@org.springframework.context.annotation.Profile("free & !real & !demo & !probe")
 public class MatchDetailImporter {
     private final JdbcTemplate db;
     private final FootballClient source;
@@ -46,7 +49,7 @@ public class MatchDetailImporter {
             order by (p.import_id is null and f.detail_revision>0) desc,
                      p.confirmed_at nulls first,f.kickoff_at desc nulls last,f.id
             """, (rs,n)->new Fixture(rs.getLong(1),rs.getLong(2),rs.getLong(3),rs.getLong(4),
-                rs.getLong(5),rs.getLong(6),rs.getLong(7),rs.getLong(8),rs.getLong(9)),ImportPublisher.PROVIDER);
+                rs.getLong(5),rs.getLong(6),rs.getLong(7),rs.getLong(8),rs.getLong(9)),vn.football.ingestion.FootballSource.ARCHIVE);
         FootballClient.syncIndependent(source,due,fixture -> {
             if (source.remaining()>=2 && (!source.archive() || source.hasDetails(fixture.external()))) refresh(fixture);
         });
@@ -97,7 +100,7 @@ public class MatchDetailImporter {
         return db.queryForObject("""
             insert into player(provider,external_id,name) values (?,?,?)
             on conflict(provider,external_id) do update set name=excluded.name returning id
-            """,Long.class,ImportPublisher.PROVIDER,external,name);
+            """,Long.class,vn.football.ingestion.FootballSource.ARCHIVE,external,name);
     }
 
     private void saveEvent(Fixture fixture, JsonNode event, int ordinal) {
@@ -137,5 +140,144 @@ public class MatchDetailImporter {
             values (?,?,?,?,?,?,?,?)
             """,fixture.id(),fixture.team(side),values.get("Ball Possession"),values.get("Total Shots"),
             values.get("Shots on Goal"),values.get("Corner Kicks"),values.get("Yellow Cards"),values.get("Red Cards"));
+    }
+
+    @Service("highlightlyDetails")
+    @org.springframework.context.annotation.Profile("real & !demo & !free & !probe & !coverage")
+    public record Highlightly(HighlightlyImport input) {
+        private record Context(Fixture fixture,int home,int away,Integer homePen,Integer awayPen) {}
+        private Context context(long id,boolean lock) {
+            return input.db().query("""
+                select f.*,x.external_id match_ext,h.external_id home_ext,a.external_id away_ext
+                from fixture f join fixture_source x on x.internal_id=f.id and x.provider='highlightly'
+                join team_source h on h.internal_id=f.home_id and h.provider=x.provider
+                join team_source a on a.internal_id=f.away_id and a.provider=x.provider
+                join publication p on p.import_id=f.schedule_import and p.scope='fixtures:'||f.season_id
+                join import_run r on r.id=p.import_id join provider_batch b on b.batch_id=r.batch_id
+                where f.id=? and f.status='FINISHED' and p.provider=x.provider
+                and (b.status='ACTIVE' or (b.status='PREPARING' and starts_with(current_schema(),'hly_stage_')))
+                """+(lock?" for update of f":""),(rs,n)->new Context(new Fixture(id,rs.getLong("match_ext"),
+                rs.getLong("home_id"),rs.getLong("away_id"),rs.getLong("home_ext"),rs.getLong("away_ext"),
+                rs.getLong("season_id"),rs.getLong("stage_id"),rs.getLong("detail_revision")),
+                rs.getInt("home_goals"),rs.getInt("away_goals"),rs.getObject("home_pen",Integer.class),
+                rs.getObject("away_pen",Integer.class)),id).stream().findFirst()
+                .orElseThrow(()->new IllegalStateException("FIXTURE_CHANGED"));
+        }
+
+        /** True only for a complete SC-004 sample. Partial measurements remain readable. */
+        public boolean refresh(long id,java.time.Instant updated) {
+            var before=context(id,false);
+            var f=before.fixture();
+            var season=input.season(f.season(),false);
+            var publisher=input.publisher();
+            long run=input.begin("details:"+id,season);
+            try {
+                var row=input.one("matches/"+f.external(),f.external());
+                var events=row.path("events");
+                var score=row.at("/state/score");
+                if (!events.isArray() || HighlightlyImport.id(row.at("/league/id"))!=season.league()
+                        || HighlightlyImport.id(row.at("/league/season"))!=season.year()
+                        || HighlightlyImport.id(row.at("/homeTeam/id"))!=f.homeExternal()
+                        || HighlightlyImport.id(row.at("/awayTeam/id"))!=f.awayExternal()
+                        || !Set.of("Finished","Finished after extra time","Finished after penalties","Awarded")
+                            .contains(row.at("/state/description").asString(""))
+                        || !Objects.equals(FixtureImporter.pair(score.path("current")),
+                            new FootballSource.Score(before.home(),before.away()))
+                        || !Objects.equals(FixtureImporter.pair(score.path("penalties")),before.homePen()==null ? null :
+                            new FootballSource.Score(before.homePen(),before.awayPen())))
+                    throw new IllegalStateException("WRONG_DETAIL");
+                var stats=new TreeMap<Long,Map<String,Integer>>();
+                readStats(f,row.path("statistics"),stats);
+                if (stats.size()!=2 || stats.values().stream().anyMatch(v->!v.containsKey("shots"))) {
+                    if(input.api().optionalAvailable())
+                        readStats(f,input.get("statistics/"+f.external()),stats);
+                }
+                publisher.stage(run,1,1,input.json().writeValueAsString(Map.of("events",events,"stats",stats)));
+                publisher.publishChecked(run,updated,()->{
+                    input.check(season);
+                    if (!context(id,true).equals(before)) throw new IllegalStateException("FIXTURE_CHANGED");
+                },(pages,same)->{
+                    var db=input.db();
+                    db.update("delete from match_event where fixture_id=?",id);
+                    db.update("delete from match_stats where fixture_id=?",id);
+                    int index=0;
+                    for (var event:events) save(f,event,index++);
+                    stats.forEach((team,v)->db.update("""
+                        insert into match_stats(fixture_id,team_id,possession_pct,shots,shots_on_target,corners,yellow_cards,red_cards)
+                        values(?,?,?,?,?,?,?,?)
+                        """,id,team,v.get("possession"),v.get("shots"),v.get("target"),v.get("corners"),
+                        v.get("yellow"),v.get("red")));
+                });
+                return !events.isEmpty() && stats.size()==2 &&
+                    stats.values().stream().allMatch(v->v.containsKey("shots") && v.containsKey("target"));
+            } catch (RuntimeException e) {
+                publisher.fail(run,e);
+                throw e;
+            }
+        }
+
+        private void readStats(Fixture f,JsonNode sides,Map<Long,Map<String,Integer>> stats) {
+            if (sides.isMissingNode() || sides.isNull()) return;
+            if (!sides.isArray()) throw new IllegalStateException("INVALID_STATS");
+            var seen=new HashSet<Long>();
+            for (var side:sides) {
+                HighlightlyImport.id(side.at("/team/id"));
+                long team=f.team(side);
+                if (!seen.add(team) || !side.path("statistics").isArray()) throw new IllegalStateException("INVALID_STATS");
+                var values=stats.computeIfAbsent(team,k->new TreeMap<>());
+                for (var item:side.path("statistics")) {
+                    var key=switch(item.path("displayName").asString("")) {
+                        case "Possession" -> "possession";
+                        case "Total shots","Total Shots" -> "shots";
+                        case "Shots on target" -> "target";
+                        case "Yellow cards" -> "yellow";
+                        case "Red cards" -> "red";
+                        case "Corners" -> "corners";
+                        default -> null;
+                    };
+                    if (key==null || !item.hasNonNull("value")) continue;
+                    var value=item.path("value");
+                    int number;
+                    if (key.equals("possession")) {
+                        if (!value.isNumber() || value.asDouble()<0 || value.asDouble()>1)
+                            throw new IllegalStateException("INVALID_POSSESSION");
+                        number=(int)Math.round(value.asDouble()*100);
+                    } else number=HighlightlyImport.count(value);
+                    var old=values.putIfAbsent(key,number);
+                    if (old!=null && old!=number) throw new IllegalStateException("CONFLICTING_STAT");
+                }
+            }
+        }
+
+        private Long person(JsonNode event,String id,String name) {
+            if (!event.hasNonNull(id)) return null;
+            return input.player(HighlightlyImport.id(event.path(id)),event.path(name).asString(""),"/matches event");
+        }
+
+        private void save(Fixture f,JsonNode e,int ordinal) {
+            String time=e.path("time").asString("");
+            if (!time.matches("[0-9]{1,3}([+][0-9]{1,2})?")) throw new IllegalStateException("INVALID_TIME");
+            var parts=time.split("[+]");
+            int minute=Integer.parseInt(parts[0]),added=parts.length==2?Integer.parseInt(parts[1]):0;
+            String period=minute<=45?"FIRST_HALF":minute<=90?"SECOND_HALF":"EXTRA_TIME";
+            var type=e.path("type").asString("").toLowerCase(Locale.ROOT);
+            boolean revoked=Set.of("goal cancelled","goal disallowed","cancelled goal","disallowed goal","var goal cancelled","var goal disallowed").contains(type);
+            String kind=revoked?"GOAL":switch(type) {
+                case "goal","own goal","penalty" -> "GOAL";
+                case "missed penalty" -> "MISSED_PENALTY";
+                case "yellow card" -> "YELLOW_CARD";
+                case "red card","second yellow card" -> "RED_CARD";
+                case "substitution" -> "SUBSTITUTION";
+                case "var","var goal confirmed" -> "VAR";
+                default -> throw new IllegalStateException("UNKNOWN_EVENT");
+            };
+            HighlightlyImport.id(e.at("/team/id"));
+            String key=e.hasNonNull("id")?"id:"+e.path("id").asString():"index:"+ordinal;
+            input.db().update("""
+                insert into match_event(fixture_id,event_key,period,minute,added_minute,ordinal,kind,
+                    team_id,player_id,related_player_id,revoked) values(?,?,?,?,?,?,?,?,?,?,?)
+                """,f.id(),key,period,minute,added,ordinal,kind,f.team(e),person(e,"playerId","player"),
+                person(e,"assistingPlayerId",kind.equals("SUBSTITUTION")?"substituted":"assist"),revoked);
+        }
     }
 }

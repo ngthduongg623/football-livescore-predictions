@@ -114,6 +114,11 @@ export default function Schedule() {
     return () => cancelAnimationFrame(frame)
   }, [state, back])
   const matches = state.data || []
+  const missing = state.meta?.unconfirmedLeagueIds ?? []
+  const retrySchedule = () => {
+    rememberPosition({}, 'schedule-results')
+    setRetry((n) => n + 1)
+  }
   return (
     <Shell back={back} zone={tz}>
       <Hero title="Lịch thi đấu">
@@ -149,11 +154,25 @@ export default function Schedule() {
           <Calendar date={date} change={(date) => change({ date })} />
         </>
       )}
+      <div id="schedule-results" />
       <DataState
         {...state}
-        onRetry={() => setRetry((n) => n + 1)}
-        empty={!matches.length && 'Không có trận phù hợp'}
+        onRetry={retrySchedule}
+        empty={!matches.length && !missing.length && 'Không có trận phù hợp'}
       >
+        {missing.length > 0 && (
+          <div role="status" className="panel">
+            <p>
+              Lịch chưa được xác nhận cho{' '}
+              {missing.map((id) => leagues.find((league) => league.id === id)?.name ?? id).join(', ')}
+            </p>
+            {!state.error && (
+              <button type="button" disabled={state.loading} onClick={retrySchedule}>
+                Thử lại
+              </button>
+            )}
+          </div>
+        )}
         {leagues.map((league) => {
           const groups = Map.groupBy(
             matches.filter((m) => m.league.id === league.id),

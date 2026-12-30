@@ -1,6 +1,6 @@
 # Nghiên cứu kỹ thuật cho bản theo dõi bóng đá
 
-Ngày 2026-12-27 · [Đặc tả](spec.md) · [Kế hoạch](plan.md)
+Cập nhật 2026-12-30 · [Đặc tả](spec.md) · [Kế hoạch](plan.md)
 
 ## 1. Giao diện và công cụ kiểm thử
 
@@ -65,76 +65,73 @@ Giữ nguyên thứ tự, điểm và thời gian công bố của nguồn.
 
 ## 3. Nguồn dữ liệu thật và chi phí đồng bộ
 
-**Quyết định.** Chọn API-Football v3 làm nguồn dự kiến. Spring Boot giữ
-`API_FOOTBALL_KEY`, gửi qua `x-apisports-key` tới `https://v3.football.api-sports.io`.
-Mã nguồn ngoài chỉ được sử dụng khi nhập dữ liệu. Đọc qua PostgreSQL để người
-xem có thể tra cứu cùng một trận mà không tiêu tốn thêm lượt gọi.
-
-**Lý do.** Nhà cung cấp mô tả cả lịch, bảng, sự kiện, thống kê và cầu thủ theo
-giải và năm bắt đầu mùa. Cờ `coverage` là chỉ báo khả năng thu thập, dữ liệu từng
-trận phải được thử riêng. [Hướng dẫn API-Football](https://www.api-football.com/news/post/how-to-get-started-with-api-football-the-complete-beginners-guide)
-· [Độ phủ](https://www.api-football.com/coverage)
-
-**Phương án đã xét.** Gọi nhà cung cấp trực tiếp từ trình duyệt làm lộ thông tin
-truy cập và nhân số lượt gọi theo người xem. Một nguồn thứ hai sẽ cần đối chiếu
-định danh đội, cầu thủ và mùa. Chỉ đánh giá nguồn bổ sung nếu kiểm tra sau đây thiếu dữ liệu.
-
 ### Quyền truy cập cho hai mùa
 
-Tại ngày lập kế hoạch, hai mùa dự kiến là 2026/27 và 2025/26. Xác nhận lại năm
-bắt đầu của từng giải khi chạy. Trong năm 2026, gói Free của API-Football chỉ
-cho phép các mùa bắt đầu từ 2022 đến 2024 và ba trang đầu của `/players`.
-Vì vậy, cần tài khoản có quyền đọc hai mùa mục tiêu và đủ trang cầu thủ để
-nhập toàn giải. Nếu thiếu quyền, vẫn có thể chạy kiểm thử với hồ sơ `demo`.
-Ghi rõ phần thiếu trong báo cáo thật và giữ nguyên phạm vi đã chốt ở FR-001.
-[Giới hạn mùa và phân trang](https://www.api-football.com/news/post/how-to-get-all-data-from-a-league-with-api-football)
+**Quyết định.** Chọn [Highlightly Football API](https://highlightly.net/football-api/documentation/)
+cho Real và coverage. Giữ kho Free lịch sử độc lập. Loại phương án tự chuyển về
+API-Football khi lỗi vì khác ID, phạm vi mùa và định nghĩa chỉ số.
+
+**Bằng chứng 29/12/2026.** BASIC trả lịch, bảng và một trận kết thúc cho mỗi cặp.
+Số trận là `pagination.totalCount`. Đã lấy trang đầu và thêm offset 200 cho 2026/27.
+Mẫu trong `backend/target/highlightly-check/` có thể mất khi chạy clean.
+
+| Giải | ID | 2025/26 | 2026/27 | Đội mỗi bảng |
+|---|---:|---:|---:|---:|
+| Premier League | 33973 | 380 | 340 | 20 |
+| La Liga | 119924 | 380 | 340 | 20 |
+| Serie A | 115669 | 380 | 340 | 20 |
+| Bundesliga | 67162 | 308 | 279 | 18 |
+| Ligue 1 | 52695 | 308 | 270 | 18 |
+
+**Lý do.** Truy cập được hai mùa trên cùng gói. Lịch tương lai còn thiếu,
+có thể có play-off. Danh mục chỉ xác nhận năm. Khi thiếu biên mùa, dùng
+cấu hình ngày từ lịch chính thức kèm URL, múi giờ và thời điểm xác minh.
+Thiếu bằng chứng thì chặn công bố. Không lấy trận cuối trang làm ngày hết mùa.
 
 ### Kiểm tra trước khi nhập hàng loạt
 
-1. Dùng `/status` và `/leagues` để xác định hạn mức, quyền truy cập mùa, ID giải,
-   nước và năm bắt đầu mùa. Đọc cờ độ phủ theo mùa và thử các truy vấn bên dưới
-   để xác nhận quyền thực tế. Ghép Premier League với Anh, La Liga với Tây Ban Nha,
-   Serie A với Ý, Bundesliga với Đức và Ligue 1 với Pháp. Chọn mùa hiện tại theo
-   nguồn và mùa liền trước theo thứ tự năm. Nếu nguồn chưa xác nhận mùa mới,
-   giữ bộ đã công bố và báo thiếu dữ liệu của mùa mới.
-2. Cho mỗi cặp giải và mùa, đọc `/fixtures` và `/standings` với `league`,
-   `season`. Đối chiếu ít nhất một kết quả đã kết thúc và bảng có thứ hạng,
-   điểm, thống kê đội. Ghi lại mốc cập nhật. Đổi bảng được kiểm bằng mẫu riêng.
-3. Với **cùng một trận** đã kết thúc, đọc `/fixtures/events` và
-   `/fixtures/statistics` theo `fixture`. Phải có sự kiện cùng bốn số đã xác nhận
-   gồm `Total Shots` và `Shots on Goal` cho cả hai đội. Chấp nhận 0. Nếu thiếu,
-   thử trận khác trong cùng cặp. Kiểm tra cả lỗi trong nội dung khi HTTP trả 200.
-4. Duyệt `/players?league=…&season=…&page=…` tới `paging.total` khi nhập đầy đủ.
-   Trong lần kiểm tra độ phủ, thử đọc trang đầu và trang cuối theo nhà cung cấp.
-   Ghi riêng quyền đọc đủ trang và kết quả đối chiếu hồ sơ tối thiểu. Nếu bị chặn
-   giữa chừng, giữ nguyên đội hình đã công bố, đánh dấu lần nhập chưa hoàn tất.
-   Chọn đúng dòng thống kê theo giải, mùa và đội. Kiểm tra ít nhất một cầu thủ
-   có `games.appearences` và `goals.total` xác định, đối chiếu tên trường với
-   phản hồi thực. Không cộng dồn số liệu của hai đội.
-   [Ví dụ lấy dữ liệu theo giải](https://www.api-football.com/news/post/how-to-get-all-data-from-a-league-with-api-football)
-   · [Các trường thống kê](https://www.api-football.com/documentation-v3)
-5. Lưu báo cáo kiểm tra có 10 dòng, mỗi dòng chứa giải, mùa, thời điểm, mã trận,
-   kết quả, số sự kiện, bốn số về cú sút, mốc bảng, đội, mã cầu thủ, số lần ra sân,
-   bàn thắng và lý do thiếu. Chỉ đạt khi đủ **10/10**. Mẫu kiểm thử không thay
-   cho dữ liệu thật trong báo cáo này.
+**Quyết định.** Đánh giá riêng từng tiêu chí theo [hợp đồng nguồn](contracts/highlightly.md).
+
+- FR-007. Cả 10 trận có sự kiện và sút trúng đích hai đội, thiếu tổng trực tiếp.
+  Với Fiorentina (1319237153), 11 trúng đích + 11 ra ngoài + 5 bị chặn = 27,
+  còn 15 trong + 13 ngoài vòng cấm = 28. Loại phương án tự cộng.
+  Kiểm tra [thống kê trận](https://highlightly.net/football-api/documentation/statistics/)
+  và tìm trận có tổng đã xác nhận. Nếu thiếu, giữ null và báo chưa đạt SC-004.
+  Công thức mới cần đặc tả và ví dụ kiểm chứng trước khi dùng.
+- FR-010/012. [Danh sách cầu thủ](https://highlightly.net/football-api/documentation/players/)
+  tìm theo tên và phân trang toàn cục. [Đội hình trận](https://highlightly.net/football-api/documentation/lineups/)
+  chỉ xác nhận từng trận. Đối chiếu ID theo danh sách đăng ký đội từng mùa có nguồn
+  xác nhận. Nếu chưa chứng minh đủ đội hình, báo thiếu. [Thống kê](https://highlightly.net/football-api/documentation/players/statistics/)
+  của 177254 ở Manchester City có 35 trận, 27 bàn mùa 25/26 và 16 trận,
+  15 bàn mùa 26/27. Một cầu thủ chưa chứng minh SC-006 cho cả 10 cặp.
+- ID nguồn khác nhau. [Giữ ID nội bộ](data-model.md) vì xóa và nhập lại
+  làm mất liên kết yêu thích. Chỉ thay URL cũng không xử lý được JSON mới.
+
+### Điều kiện quyết định tại T144
+
+Đối chiếu từng giải và mùa theo [quy tắc chứng cứ](contracts/highlightly.md).
+Lưu mã trận, đường dẫn trường trả tổng, đơn vị, hai đội và mốc lấy. Nếu
+không tìm được tổng trực tiếp, ghi thiếu FR-007 ngay cả khi hai cách cộng
+khớp nhau. Với FR-010, dùng danh sách đăng ký và các đợt cập nhật do ban
+tổ chức từng giải công bố. Danh sách CLB hiện tại và đội hình ra sân không
+bao quát người đã rời đội hoặc chưa ra sân. Không giả định tài liệu công khai
+tồn tại cho tất cả các mùa. Nếu thiếu nguồn hoặc không thể đối chiếu ID,
+ghi rõ đội, mùa và lý do. Không giảm chuẩn nghiệm thu để đạt đủ số cặp.
 
 ### Lịch, hạn mức và độ tin cậy
 
-- Nhập lịch hai mùa, bảng và cầu thủ theo trang. Ưu tiên các trận kiểm chứng,
-  sau đó bổ sung trận đã kết thúc theo hạn mức. Mỗi giờ cập nhật lịch và bảng
-  của năm giải mùa hiện tại. Cập nhật cầu thủ và danh mục mỗi ngày. Với trận
-  mới kết thúc, lấy diễn biến và thống kê, thử lại phần còn thiếu sau 6 giờ
-  và khi đối soát hằng ngày. Kiểm tra lại mùa trước mỗi tuần.
-- Riêng lịch và bảng đã cần khoảng 5 × 2 × 24 = 240 lượt/ngày nếu mỗi truy vấn
-  dùng một lượt. Mức miễn phí công bố 100 lượt/ngày và giới hạn mùa. Dự toán
-  bằng số trang, số trận và lượt thử lại thực tế. Khi đủ quyền nhưng ít lượt, chuyển sang
-  nhập theo đợt có kiểm soát, hiển thị mốc dữ liệu và ghi nhận khoảng trống.
-  Chưa xác minh quyền tài khoản hay độ phủ thực tế. [Hạn mức API-Football](https://www.api-football.com/pricing)
-- Kiểm tra ngân sách trước khi gọi. Khi bị giới hạn, tôn trọng thời gian chờ
-  của nguồn hoặc dừng tới kỳ tiếp theo. Thử lại lỗi tạm thời tối đa ba lần với
-  khoảng chờ tăng dần. Lỗi quyền truy cập dừng lần nhập và báo nguyên nhân.
-  Giữ bản công bố gần nhất. Nhật ký chỉ ghi mã lần chạy, phạm vi, số trang,
-  số dòng, thời điểm, hạn mức còn lại và loại lỗi.
+**Quyết định.** Chạy theo đợt trên [BASIC 100 lượt/ngày](https://highlightly.net/football-api/).
+Với 100 trận/trang, hai mùa cần 39 lượt lịch (20 + 19), 10 bảng, 5 danh mục
+và ít nhất 10 chi tiết. Tổng cơ sở 64, chưa tính đội hình, thử lại, tìm kiếm
+và hai lượt hồ sơ/thống kê mỗi ID chưa lưu. 1.000 ID cần ít nhất 20 ngày
+nếu dành toàn bộ quota cho hồ sơ. Chia theo phạm vi, lưu tiến độ giữa các đợt.
+
+**Lý do.** Một trang lịch và một bảng mỗi giải mỗi giờ đã tốn 240 lượt/ngày.
+Chọn đồng bộ mùa hiện tại hằng ngày (19 trang lịch và 5 bảng theo mẫu),
+danh mục và mùa trước hằng tuần (thêm 30 lượt). Giữ 5 lượt dự phòng.
+Phần còn lại dành cho chi tiết trận mới kết thúc, thử lại dữ liệu thiếu
+sau ít nhất 6 giờ và luân phiên cầu thủ mỗi ngày. Ưu tiên việc dở dang.
+Hết lượt thì hoãn và giữ mốc xác nhận cũ. Không dùng quota để phát trực tiếp.
 
 ## 4. Mô phỏng có thể chạy lại
 

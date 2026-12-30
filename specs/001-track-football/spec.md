@@ -150,6 +150,10 @@ triển khai sau các luồng tra cứu và phân tích.
   Nếu ngày hợp lệ đã có dữ liệu nhưng không có trận, hiển thị “Không có trận phù hợp”
   và cho phép xóa lọc. Nếu chưa xác định được phạm vi hoặc tải thất bại và chưa
   có dữ liệu, hiển thị lỗi kèm thao tác thử lại.
+- Ngày trong mùa có thể chưa được công bố lịch. Nếu chưa có bản xác nhận,
+  ghi “Lịch chưa được xác nhận”, cho thử lại và vẫn cho mở mô phỏng.
+  Khi xem nhiều giải, giữ các trận đã biết và nêu những giải chưa xác nhận.
+  Chỉ kết luận không có trận khi mọi giải trong phạm vi đã xác nhận ngày đó.
 - Trận bắt đầu lúc 23:50 vẫn thuộc lịch ngày bắt đầu sau nửa đêm. Bộ lọc theo ngày
   dùng múi giờ hiển thị. Khi trận đổi ngày, chuyển trận sang lịch mới, giữ dấu yêu thích.
 - Trận hoãn chưa có lịch mới vẫn nằm ở ngày dự kiến với nhãn “Hoãn”. Trận bị hủy
@@ -199,11 +203,17 @@ triển khai sau các luồng tra cứu và phân tích.
 - **FR-008**: Cho chọn giải, mùa và bảng nếu có. Hiển thị thời điểm cập nhật,
   thứ hạng chính thức, đội, số trận, thắng, hòa, thua, bàn thắng, bàn thua, hiệu số
   và điểm. Dùng bảng được công bố gần nhất, kể cả khi có án trừ điểm.
+  Nếu nguồn chỉ cung cấp hai số bàn, hiệu số bằng bàn thắng trừ bàn thua.
+  Ví dụ 41 bàn thắng và 11 bàn thua cho hiệu số +30, đảo lại là −30.
+  Nếu thiếu hiệu số và thiếu một trong hai số bàn, ghi “Chưa có dữ liệu”.
+  Không dùng hiệu số tự tính để đổi thứ hạng chính thức.
 - **FR-009**: Tìm giải, đội và cầu thủ theo một phần tên, bỏ qua khác biệt hoa thường.
   Kết quả phải ghi loại đối tượng và cho mở đúng trang. Với cầu thủ, hiển thị thêm
   đội và vị trí khi có.
 - **FR-010**: Hồ sơ đội phải có tên, giải, mùa, đội hình, lịch sắp tới, kết quả
-  và phong độ. Cho mở hồ sơ cầu thủ từ đội hình và chi tiết trận từ lịch hoặc kết quả.
+  và phong độ. Đội hình theo mùa gồm cầu thủ đăng ký cho đội trong giải đó
+  từ đầu mùa đến mốc xác nhận, kể cả người đã chuyển đội và chưa ra sân.
+  Cho mở hồ sơ cầu thủ từ đội hình và chi tiết trận từ lịch hoặc kết quả.
 - **FR-011**: Tính phong độ bằng tối đa năm trận hoàn tất gần nhất trong giải và mùa
   đã chọn, xếp mới nhất trước. Tính thắng, hòa, thua theo kết quả cuối cùng của đội,
   kể cả luân lưu. Ví dụ đội thắng luân lưu, hòa, thua và thắng hai trận còn lại

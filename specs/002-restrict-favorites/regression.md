@@ -190,3 +190,19 @@ Kết quả chi tiết và các phép kiểm tra riêng xem [biên bản](accept
 | 002 | Playwright | privacy.spec.js · HTML headers prevent framing of account actions | Đạt |
 | 002 | Playwright | privacy.spec.js · delayed logout stays private on tab return | Đạt |
 | 002 | Playwright | privacy.spec.js · offline while awaiting PUT and DELETE requires reconciliation | Đạt |
+
+## Phase 8 — kiểm thử bổ sung ngày 29/12/2026
+
+Đối chiếu 171 ca cũ và 5 ca bổ sung, tổng cộng 176 ca đạt. Ca đồng bộ
+hai thiết bị được mở rộng trực tiếp, không cộng thêm vào tổng số. Playwright
+đạt 43 ca ở lượt chính và 2 ca ở lượt kiểm tra lại, gồm ca điều hướng
+bằng bàn phím sau khi chờ đối chiếu và ca hai lần đọc vẫn không khớp.
+Đã đối chiếu tên 45 ca Playwright đạt với đủ 42 tên của Phase 7.
+
+| Mốc | Bộ thử | Ca kiểm thử | Kết quả |
+|---|---|---|---|
+| 002 | IT | account.RegistrationContractIT.duplicateVerifiedRegistrationReachesRepositoryWithoutChangingOwner | Đạt |
+| 002 | Node | only actual peer counters are accepted, even with equal totals | Đạt |
+| 002 | Playwright | privacy.spec.js · late logout response cannot clear the next account in another tab | Đạt |
+| 002 | Playwright | favorites.spec.js · persistent mismatch blocks writes until explicit retry | Đạt |
+| 002 | Playwright | account.spec.js · duplicate verified registration with available mail quota | Đạt |

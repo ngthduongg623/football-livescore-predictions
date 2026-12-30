@@ -18,7 +18,13 @@ Mọi tuyến auth và favorites dùng Cache-Control: private, no-store.
 3. Đăng nhập thành công đặt cookie JWT HttpOnly, Path=/api/v1, SameSite=Lax,
    không Domain, Secure bắt buộc production. Tên riêng theo mode. Chỉ ngoại lệ
    Secure cho HTTP localhost development. Spring đọc JWT từ cookie trên tuyến riêng.
-   Đăng xuất xóa cookie cùng tên và đường dẫn. Không trả JWT trong JSON.
+   JWT của phiên mới dùng tên football_{mode}_{viewId}. Cookie HttpOnly
+   football_{mode}_view chỉ chọn phiên, có cùng đường dẫn và thời hạn 30 phút.
+   Backend xác minh JWT và đối chiếu viewId với phiên trong DB. Khi không có
+   bộ chọn, cookie football_{mode} cũ vẫn dùng được tới khi hết hạn hoặc bị thu hồi.
+   Đăng xuất thu hồi phiên và xóa đúng cookie JWT cùng tên, đường dẫn. Không
+   xóa bộ chọn chung vì có thể đã thuộc lần đăng nhập mới. Bộ chọn một mình
+   không cấp quyền và tự hết hạn. Không trả JWT trong JSON.
 4. Trước khi ghi yêu thích hoặc đăng xuất, gửi X-Session-View lấy từ phiên đang
    hiển thị. Nếu cookie chuyển sang tài khoản khác thì từ chối thao tác cũ,
    không tự gửi lại. Mọi truy vấn lấy chủ từ phiên. Từ chối trường accountId
@@ -55,7 +61,7 @@ quét thư không tiêu thụ mã. Không đưa mã vào liên kết quay lại.
 | Phương thức và tuyến | Kết quả |
 |---|---|
 | GET /favorites | 200, data gồm viewId, teams và matches đã lưu trực tiếp, độc lập với ngày |
-| GET /favorites/matches?date=YYYY-MM-DD&tz=Asia%2FHo_Chi_Minh | 200, data gồm viewId và matches theo lịch 001, mỗi trận thêm savedDirectly và savedTeamIds |
+| GET /favorites/matches?date=YYYY-MM-DD&tz=Asia%2FHo_Chi_Minh | 200, data gồm viewId và matches theo lịch 001, mỗi trận thêm savedDirectly và savedTeamIds. data.teamIds và data.matchIds là hai tập ID đã lưu trực tiếp trên mọi ngày, cùng giao dịch đọc với lịch |
 | PUT hoặc DELETE /favorites/teams/{teamId} | 204, thêm hoặc bỏ riêng đội |
 | PUT hoặc DELETE /favorites/matches/{matchId} | 204, thêm hoặc bỏ riêng trận |
 

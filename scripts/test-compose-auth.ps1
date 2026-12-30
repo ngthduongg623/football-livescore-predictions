@@ -19,7 +19,7 @@ if ($ProductionChecks) {
     $fixture = @{
         PUBLIC_ORIGIN='https://scores.example.org'; PUBLIC_HOST='scores.example.org'
         SES_REGION='us-east-1'; SES_FROM='mail@example.org'
-        PRODUCTION_DB_VOLUME='isolated_fixture'; AUTH_SECRET_DIR='/fixture'
+        REAL_SYNC_ENABLED='true'; PRODUCTION_DB_VOLUME='isolated_fixture'; AUTH_SECRET_DIR='/fixture'
     }
     $original = @{}
     try {
@@ -42,6 +42,9 @@ if ($ProductionChecks) {
                     $envs.SPRING_MAIL_HOST -notmatch '^email-smtp\.[a-z0-9-]+\.amazonaws\.com$' -or
                     $envs.SPRING_MAIL_PORT -ne '587' -or $envs.JWT_PRIVATE_KEY_PATH -ne '/run/secrets/JWT_PRIVATE_KEY' -or
                     $model.volumes.football_pg19.name -ne 'isolated_fixture') {return $false}
+                if ($envs.FOOTBALL_INGESTION_ENABLED -ne 'false' -or $envs.HIGHLIGHTLY_API_KEY -or $envs.API_FOOTBALL_KEY -or
+                    ($profile -eq 'real' -and $s.backend.secrets.source -notcontains 'HIGHLIGHTLY_API_KEY') -or
+                    ($profile -eq 'free' -and $s.backend.secrets.source -contains 'HIGHLIGHTLY_API_KEY')) {return $false}
                 foreach ($secret in 'SMTP_USERNAME','SMTP_PASSWORD','JWT_PRIVATE_KEY','JWT_PUBLIC_KEY','WEB_PASSWORD','FLYWAY_PASSWORD') {
                     if ($s.backend.secrets.source -notcontains $secret) {return $false}
                 }
@@ -130,7 +133,7 @@ $reader = $backend.volumes | Where-Object target -eq '/run/jwt'
 Assert-Config ($reader.read_only -and $writer.source -eq $reader.source -and
     $config.volumes.($reader.source).name -eq "fav002test_jwt_$Mode") 'JWT volume not isolated'
 Assert-Config ($backend.depends_on.keygen.condition -eq 'service_completed_successfully') 'Missing keygen dependency'
-Assert-Config (!$backend.environment.JWT_PRIVATE_KEY -and !$backend.environment.API_FOOTBALL_KEY) 'Secrets in environment'
+Assert-Config (!$backend.environment.JWT_PRIVATE_KEY -and !$backend.environment.API_FOOTBALL_KEY -and !$backend.environment.HIGHLIGHTLY_API_KEY) 'Secrets in environment'
 Assert-Config ((Get-Content backend/Dockerfile -Raw) -match '(?m)^USER 10001\s*$') 'Unexpected backend UID'
 Write-Output "$Mode auth config OK"
 if ($Audit) {
@@ -142,6 +145,12 @@ if ($Audit) {
         $paths = docker run --rm --network none --entrypoint find $image /app -type f
         Assert-Config ($LASTEXITCODE -eq 0) 'Cannot inspect image files'
         Assert-Config (!($paths -match '(/\.env($|\.)|\.(pem|key|eml|p12|jks)$|/secrets/)')) 'Sensitive image path'
+    }
+    foreach ($line in (Get-Content -LiteralPath '.env' -ErrorAction SilentlyContinue)) {
+        if ($line -match '^(HIGHLIGHTLY_API_KEY|API_FOOTBALL_KEY)=(.+)$') {
+            $value=$Matches[2].Trim().Trim('"').Trim("'")
+            if ($value.Length -ge 8) { Assert-Config (!$output.Contains($value)) 'Provider credential found' }
+        }
     }
     Assert-Config (!$output.Contains($services.db.environment.POSTGRES_PASSWORD)) 'Database credential found'
     Assert-Config ($output -notmatch '(?i)(BEGIN (RSA )?PRIVATE KEY|#token=[\w-]{20,}|eyJ[\w-]+\.eyJ[\w-]+\.|@example\.test|smtp_password=\S+)') 'Sensitive data found'

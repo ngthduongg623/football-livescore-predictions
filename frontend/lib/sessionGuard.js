@@ -9,7 +9,7 @@ export function announceChange() {
 
 export function watchSession(api, display) {
   let view, version = 0, checkTimer, deadlineTimer, deadline = 0
-  let suspended = false
+  let suspended = false, changedDuringLogout = false
   let pendingLogout, sending = false, disposed = false
   function retryNotice() {
     hide('Chưa xác nhận đăng xuất.', true)
@@ -75,7 +75,11 @@ export function watchSession(api, display) {
   const events = {
     pagehide: leave,
     pageshow: () => { if (suspended) { suspended = false; resume() } },
-    storage: event => { if (event.key === key) resume() },
+    storage: event => {
+      if (event.key !== key) return
+      if (sending) changedDuringLogout = true
+      else resume()
+    },
     offline: () => flushSync(() => hide('Mất mạng. Đã ẩn dữ liệu riêng.')),
     online: resume,
   }
@@ -115,6 +119,10 @@ export function watchSession(api, display) {
       } finally {
         clearTimeout(timeout)
         sending = false
+        if (changedDuringLogout && !disposed) {
+          changedDuringLogout = false
+          resume()
+        }
       }
     },
     dispose() {

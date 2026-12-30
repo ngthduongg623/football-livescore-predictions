@@ -33,6 +33,53 @@ Phân biệt thời điểm nguồn công bố và thời điểm lấy dữ li�
 | table_row | snapshot_id, team_id, rank, played, won, drawn, lost, goals_for, goals_against, goal_difference, points | Duy nhất (snapshot_id, team_id). Giữ điểm và thứ tự công bố kể cả khi có án phạt |
 | import_run | id, provider, scope, generation, started_at, lease_until, completed_at, status, page_cursor, error_code | Phạm vi gồm loại dữ liệu và khóa giải/mùa hoặc trận. Thứ tự lần nhập tăng trong từng phạm vi |
 
+### Chuyển định danh Real sang Highlightly
+
+Các thay đổi sau thuộc migration Flyway mới. Giữ các cột nguồn cũ làm
+bằng chứng nguồn tạo bản ghi. Mọi truy vấn theo nguồn đi qua ánh xạ.
+
+Sáu nhóm gồm ánh xạ nguồn, bí danh, bằng chứng mùa, ngân sách, tiến độ
+và đợt chuyển. Bốn bảng ánh xạ dùng khóa chính (provider, external_id),
+duy nhất (provider, internal_id). Lưu ID nội bộ bigint, chứng cứ truy nguyên
+và mốc UTC. Các trường bắt buộc trừ ngoại lệ ghi trong bảng.
+
+| Bảng | Trường | Ràng buộc |
+|---|---|---|
+| league_source | provider, external_id, internal_id, evidence, verified_at | FK internal_id tới league.id. Áp dụng khóa ánh xạ bên dưới. |
+| team_source | provider, external_id, internal_id, evidence, verified_at | FK internal_id tới team.id. Áp dụng khóa ánh xạ bên dưới. |
+| player_source | provider, external_id, internal_id, evidence, verified_at | FK internal_id tới player.id. Áp dụng khóa ánh xạ bên dưới. |
+| fixture_source | provider, external_id, internal_id, evidence, verified_at | FK internal_id tới fixture.id. Áp dụng khóa ánh xạ bên dưới. |
+| club_alias | provider, season_id, league_label, club_label, team_id, evidence | Khóa chính gồm bốn trường đầu. FK (season_id, team_id) tới participation. Chỉ dùng bí danh có chứng cứ. |
+| season_evidence | league_id, start_year, starts_on, ends_on, zone, source_url, verified_at, confirmed_ranges | Khóa (league_id, start_year), FK league_id tới league. Ngày tăng không giảm, zone IANA. confirmed_ranges là tập khoảng thời gian UTC đã xác nhận, có thể rỗng, không suy từ ngày trận cuối. |
+| request_budget | provider, quota_window, used, remaining, retry_after, request_times | Khóa (provider, quota_window). Số lượt nguyên không âm. remaining và retry_after được phép thiếu. request_times lưu mốc từng lượt trong 24 giờ để tính cửa sổ trượt khi thiếu mốc cấp lại. Khóa theo nguồn trước khi trừ lượt. |
+| sync_cursor | provider, next_scope, work_id, data_at, error_code | Giữ khóa provider và next_scope từ V8. Ba trường mới cho phép null khi chưa có việc, dữ liệu hoặc lỗi. Không lưu khóa API. |
+| provider_batch | batch_id, provider, previous_batch_id, status, coverage_run_id, activated_at | Khóa batch_id UUID, previous_batch_id tham chiếu đợt trước nếu có. Chỉ một ACTIVE cho Real. activated_at trống đến lúc kích hoạt. coverage_run_id bắt buộc từ VERIFIED cho đợt Highlightly thật. |
+
+Đợt cũ được khởi tạo ACTIVE khi nâng cấp DB đã có dữ liệu. Đợt mới bắt đầu
+ở PREPARING. Khi chuyển thành công, đợt trước chuyển từ ACTIVE sang SUPERSEDED
+và có thể quay lại ACTIVE khi hoàn tác. Với DB trống, lần chuyển đầu không có
+đợt trước, hoàn tác trả về trạng thái chưa công bố. Mẫu ACTIVE tạo trực tiếp
+chỉ dành cho DB kiểm thử cô lập, không thêm đường bỏ qua coverage trong Real.
+
+
+1. Tạo ánh xạ cho nguồn cũ rồi chuẩn bị dữ liệu Highlightly ngoài vùng đọc.
+   Ghép giải theo quốc gia và mã đã xác minh, đội và cầu thủ bằng đối chiếu
+   định danh có bằng chứng. Ghép trận qua giải, mùa, hai ID đội theo thứ tự,
+   giai đoạn, vòng và lịch sử giờ đá. Đổi lịch vẫn giữ ID. Chặn cặp mơ hồ,
+   không tự nối theo tên hoặc số ID tình cờ giống nhau.
+2. Chuyển `PREPARING → VERIFIED` sau khi kiểm tra độ phủ, khóa ngoại, tập ID và
+   liên kết yêu thích. Lỗi chuyển `FAILED` và giữ dữ liệu đọc. Mục ngoài
+   phạm vi vẫn giữ FK, báo `available=false` và cho phép chủ sở hữu bỏ lưu.
+3. Tạm dừng tác vụ ghi dữ liệu bóng đá. Lưu ảnh các dòng nghiệp vụ và
+   publication bị thay đổi. Trong một giao dịch, khóa đợt, kiểm tra lại phiên bản,
+   cập nhật qua ID nội bộ, đổi nguồn đọc và đánh dấu `ACTIVE`. Lọc theo tập
+   ID thuộc đợt đang hoạt động ở lịch, tra cứu, bảng, hồ sơ và yêu thích.
+   Giữ riêng dữ liệu tài khoản, phiên và yêu thích.
+4. Khi hoàn tác, dừng đồng bộ, khôi phục các dòng bóng đá và publication
+   từ ảnh trước chuyển trong một giao dịch, kích hoạt đợt cũ, đánh dấu đợt mới
+   `ROLLED_BACK`. Giữ ID phát sinh đã được tham chiếu ở trạng thái ngoài phạm vi.
+   Kiểm tra cả mục lưu sau chuyển. Không khôi phục đè dữ liệu tài khoản.
+
 ### Quy tắc nhập và công bố
 
 - Kiểm tra đội đang tham dự trong giao dịch công bố lịch, cầu thủ và bảng,

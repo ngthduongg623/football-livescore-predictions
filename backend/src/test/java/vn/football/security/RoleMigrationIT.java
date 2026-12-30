@@ -49,6 +49,11 @@ class RoleMigrationIT {
                     assertThrows(SQLException.class,()->s.execute("create table forbidden(n int)"));
                     assertThrows(SQLException.class,()->s.execute("delete from flyway_schema_history"));
                     assertThrows(SQLException.class,()->s.execute("drop table user_account"));
+                    if(schema.equals("public")) {
+                        assertThrows(SQLException.class,()->s.execute("delete from import_run"));
+                        assertThrows(SQLException.class,()->s.execute("update request_budget set used=0"));
+                        assertThrows(SQLException.class,()->s.execute("select * from sync_due"));
+                    }
                     if(schema.equals("free_archive"))assertThrows(SQLException.class,()->s.execute("select * from public.team"));
                 }
             }

@@ -43,19 +43,9 @@ spring:
 spring:
   config:
     activate:
-      on-profile: coverage
+      on-profile: "coverage | probe"
   main:
     web-application-type: none
-
----
-spring:
-  config:
-    activate:
-      on-profile: "real & !demo & !coverage"
-
-football:
-  ingestion:
-    enabled: true
 
 ---
 spring:

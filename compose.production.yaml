@@ -35,7 +35,7 @@ services:
       SPRING_MAIL_HOST: email-smtp.${SES_REGION:?Set SES region}.amazonaws.com
       SPRING_MAIL_PORT: "587"
       AUTH_FROM: ${SES_FROM:?Set verified sender}
-      FOOTBALL_INGESTION_ENABLED: ${REAL_SYNC_ENABLED:-false}
+      FOOTBALL_INGESTION_ENABLED: "false"
     secrets:
       - JWT_PRIVATE_KEY
       - JWT_PUBLIC_KEY

@@ -38,6 +38,30 @@ test('guest cannot read or change either selection',async ({page})=>{
   await expect(page.locator('[data-favorite]')).toHaveCount(0)
 })
 
+test('persistent mismatch blocks writes until explicit retry',async({page})=>{
+  const viewId=randomUUID()
+  const meta={mode:'DEMO',confirmedAt:new Date().toISOString()}
+  let reads=0, consistent=false
+  await page.route('**/auth/session',route=>route.fulfill({json:{data:{
+    viewId,email:'fixture@example.test',expiresAt:new Date(Date.now()+600000).toISOString()
+  }}}))
+  await page.route('**/api/v1/favorites',route=>route.fulfill({json:{meta,data:{
+    viewId,teams:[{id:'1',available:false}],matches:[]
+  }}}))
+  await page.route('**/favorites/matches?*',route=>{
+    reads++
+    return route.fulfill({json:{meta,data:{viewId,matches:[],teamIds:consistent?['1']:['2'],matchIds:[]}}})
+  })
+  await page.goto('/favorites?date=2026-07-02')
+  await expect(page.getByText(/Danh sách vừa thay đổi/)).toBeVisible()
+  expect(reads).toBe(2)
+  await expect(team(page)).toBeDisabled()
+  consistent=true
+  await button(page,'Thử lại').click()
+  await expect(team(page)).toBeEnabled()
+  expect(reads).toBe(3)
+})
+
 test('two devices, eight changes and context', async ({page, browser, request})=>{
   test.setTimeout(100000)
   const email=randomUUID()+'@example.test', password=randomUUID()
@@ -82,6 +106,26 @@ test('two devices, eight changes and context', async ({page, browser, request})=
   }
   await other.goto('http://localhost:3000/favorites?date=2026-07-02')
   await expect(other.getByText('Không có trận yêu thích trong ngày.')).toBeVisible()
+  // Change the direct selection after the other device has read its summary.
+  await page.goto(schedule)
+  for(const next of [true,false]){
+    await other.route('**/favorites/matches?date=2026-12-28*',async route=>{
+      await match(page).click()
+      await expect(match(page)).toHaveAttribute('aria-pressed',String(next))
+      await route.continue()
+    },{times:1})
+    await other.getByLabel('Ngày yêu thích').fill('2026-12-28')
+    if(next){
+      await expect(other.getByText(/Đã lưu riêng/).first()).toBeVisible()
+      await expect(match(other)).toHaveAttribute('aria-pressed','true')
+      await expect(other.locator('.profile-row a[href^="/matches/1?"]')).toHaveCount(1)
+    }else{
+      await expect(other.getByText('Không có trận yêu thích trong ngày.')).toBeVisible()
+      await expect(match(other)).toHaveCount(0)
+    }
+    await other.getByLabel('Ngày yêu thích').fill('2026-07-02')
+    await expect(other.getByText('Không có trận yêu thích trong ngày.')).toBeVisible()
+  }
   const day='/favorites?date=2026-12-28'
   await page.goto(profile)
   await team(page).click()
@@ -143,7 +187,42 @@ test('two devices, eight changes and context', async ({page, browser, request})=
   })
   await page.goto('/favorites?date=2026-07-02')
   await expect(page.getByText(/Không còn khả dụng/)).toBeVisible()
+  await expect(team(page)).toBeEnabled()
+  const removed=page.waitForResponse(r=>r.url().endsWith('/favorites/teams/1') && r.request().method()==='DELETE')
   await team(page).press('Enter')
+  expect((await removed).status()).toBe(204)
   await expect(team(page)).toHaveCount(0)
+  await other.close()
+})
+
+test('provider rollback preserves new saved ids privately and allows removal', async ({ page, browser }) => {
+  const other = await browser.newPage()
+  const saved = new Set(['41'])
+  for (const p of [page, other]) {
+    const viewId = randomUUID()
+    const mine = p === page ? saved : new Set()
+    const meta = { mode: 'REAL', confirmedAt: new Date().toISOString(), stale: false }
+    await p.route('**/auth/session', r => r.fulfill({ json: { data: {
+      viewId, email: viewId+'@example.test', expiresAt: new Date(Date.now()+600000).toISOString(),
+    } } }))
+    await p.route('**/api/v1/favorites', r => r.fulfill({ json: { meta, data: {
+      viewId, teams: [], matches: [...mine].map(id => ({ id, available:false })),
+    } } }))
+    await p.route('**/favorites/matches?*', r => r.fulfill({ json: { meta, data: {
+      viewId, matches: [], teamIds: [], matchIds: [...mine],
+    } } }))
+    await p.route('**/favorites/matches/41', r => {
+      expect(r.request().method()).toBe('DELETE')
+      mine.delete('41')
+      return r.fulfill({ status:204 })
+    })
+    await p.goto('http://localhost:3000/favorites?date=2026-12-06')
+    await expect(button(p,'Đăng xuất')).toBeVisible()
+  }
+  await expect(other.getByText(/Không còn khả dụng/)).toHaveCount(0)
+  await expect(page.getByText(/Không còn khả dụng.*41/)).toBeVisible()
+  await page.locator('[data-favorite="matches-41"]').click()
+  await expect(page.getByText(/Không còn khả dụng/)).toHaveCount(0)
+  expect(saved.size).toBe(0)
   await other.close()
 })

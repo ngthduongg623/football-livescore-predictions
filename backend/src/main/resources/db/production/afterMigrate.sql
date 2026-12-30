@@ -12,6 +12,13 @@ BEGIN
                                 'favorite_team','favorite_fixture'] LOOP
         EXECUTE format('GRANT SELECT,INSERT,UPDATE,DELETE ON %I.%I TO %I',ns,obj,app);
     END LOOP;
+    EXECUTE format('GRANT SELECT ON %I.provider_batch, %I.season_evidence TO %I',ns,ns,app);
+    IF ns='free_archive' THEN
+        EXECUTE format('GRANT INSERT ON %I.fixture_kickoff_history TO %I',ns,app);
+    ELSE
+        EXECUTE format('GRANT SELECT ON %I.team_source, %I.player_source TO %I',ns,ns,app);
+        EXECUTE format('REVOKE ALL ON %I.request_budget FROM %I',ns,app);
+    END IF;
     FOREACH obj IN ARRAY ARRAY['league','team','season','stage','participation','fixture','player',
         'import_run','import_page','publication','table_snapshot','table_row','player_season_team',
         'sync_cursor','match_event','match_stats'] LOOP

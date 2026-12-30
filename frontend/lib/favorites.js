@@ -2,6 +2,17 @@ import { createContext, useContext, useEffect } from 'react'
 
 export const Favorites = createContext(null)
 
+// The day and its complete membership sets come from one repeatable-read transaction.
+export function sameSelections(summary, day) {
+  function equal(items, ids) {
+    if (!Array.isArray(ids) || items.length !== ids.length) return false
+    const members = new Set(ids)
+    return members.size === items.length && items.every(item => members.has(item.id))
+  }
+  return summary.viewId === day.viewId && equal(summary.teams, day.teamIds) &&
+    equal(summary.matches, day.matchIds)
+}
+
 export function useScheduleSelections(date, league) {
   const load = useContext(Favorites)?.load
   useEffect(() => {

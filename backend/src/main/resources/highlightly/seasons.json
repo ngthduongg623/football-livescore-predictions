@@ -1,0 +1,150 @@
+[
+  {
+    "leagueId": 33973,
+    "name": "Premier League",
+    "country": "England",
+    "zone": "Europe/London",
+    "current": 2026,
+    "previous": 2025,
+    "years": [
+      {
+        "year": 2026,
+        "sourceUrl": "https://www.premierleague.com/en/news/4468487/dates-for-202627-premier-league-season-confirmed",
+        "startsOn": "2026-08-21",
+        "endsOn": "2027-05-30",
+        "verifiedAt": "2026-12-29T17:08:00Z",
+        "status": "OBSERVED",
+        "confirmedRanges": []
+      },
+      {
+        "year": 2025,
+        "sourceUrl": "https://www.premierleague.com/en/news/4171848",
+        "startsOn": "2025-08-15",
+        "endsOn": "2026-05-24",
+        "verifiedAt": "2026-12-29T17:08:00Z",
+        "status": "OBSERVED",
+        "confirmedRanges": []
+      }
+    ]
+  },
+  {
+    "leagueId": 119924,
+    "name": "La Liga",
+    "country": "Spain",
+    "zone": "Europe/Madrid",
+    "current": 2026,
+    "previous": 2025,
+    "years": [
+      {
+        "year": 2026,
+        "sourceUrl": "https://www.laliga.com/es-GB/noticias/horarios-de-la-primera-jornada-de-laliga-ea-sports-2026-27",
+        "startsOn": "2026-08-15",
+        "endsOn": "2027-05-30",
+        "verifiedAt": "2026-12-29T17:22:05Z",
+        "status": "OBSERVED",
+        "confirmedRanges": [],
+        "endSourceUrl": "https://www.laliga.com/calendario-2026-2027/laliga-easports"
+      },
+      {
+        "year": 2025,
+        "sourceUrl": "https://www.laliga.com/noticias/horarios-de-la-primera-jornada-de-laliga-ea-sports-2025-26",
+        "startsOn": "2025-08-15",
+        "endsOn": "2026-05-24",
+        "verifiedAt": "2026-12-29T17:22:05Z",
+        "status": "OBSERVED",
+        "confirmedRanges": [],
+        "endSourceUrl": "https://www.laliga.com/es-PE/noticias/horarios-de-la-jornada-38-de-laliga-ea-sports-2025-26"
+      }
+    ]
+  },
+  {
+    "leagueId": 115669,
+    "name": "Serie A",
+    "country": "Italy",
+    "zone": "Europe/Rome",
+    "current": 2026,
+    "previous": 2025,
+    "years": [
+      {
+        "year": 2026,
+        "sourceUrl": "https://www.legaseriea.it/serie-a/news/date-orari-e-programmazione-tv-delle-prime-cinque-giornate",
+        "startsOn": "2026-08-22",
+        "endsOn": "2027-05-30",
+        "verifiedAt": "2026-12-29T17:22:05Z",
+        "status": "OBSERVED",
+        "confirmedRanges": [],
+        "endSourceUrl": "https://www.legaseriea.it/serie-a/news/le-date-della-stagione-2026-2027"
+      },
+      {
+        "year": 2025,
+        "sourceUrl": "https://img.legaseriea.it/vimages/67eac2ea/197-date%20di%20inizio%20e%20conclusione%20Serie%20A%20Enilive%202025-2026.pdf#page=1",
+        "startsOn": "2025-08-23",
+        "endsOn": "2026-05-24",
+        "verifiedAt": "2026-12-29T17:22:05Z",
+        "status": "OBSERVED",
+        "confirmedRanges": [],
+        "endSourceUrl": "https://img.legaseriea.it/vimages/67eac2ea/197-date%20di%20inizio%20e%20conclusione%20Serie%20A%20Enilive%202025-2026.pdf#page=1"
+      }
+    ]
+  },
+  {
+    "leagueId": 67162,
+    "name": "Bundesliga",
+    "country": "Germany",
+    "zone": "Europe/Berlin",
+    "current": 2026,
+    "previous": 2025,
+    "years": [
+      {
+        "year": 2026,
+        "sourceUrl": "https://www.bundesliga.com/en/bundesliga/news/calendar-for-2026-27-season-world-cup-34676",
+        "startsOn": "2026-08-28",
+          "endsOn": "2027-05-31",
+          "endSourceUrl": "https://media.dfl.de/sites/3/2026/07/EN_eFyJmg6k_Bundesliga_Fixture-List_2026_27.pdf",
+          "verifiedAt": "2026-12-30T16:03:06Z",
+          "status": "OBSERVED",
+        "confirmedRanges": []
+      },
+      {
+        "year": 2025,
+        "sourceUrl": "https://www.bundesliga.com/en/bundesliga/news/fixtures-2025-26-release-june-bayern-munich-dortmund-leverkusen-32514",
+        "startsOn": "2025-08-22",
+        "endsOn": "2026-05-25",
+        "verifiedAt": "2026-12-29T17:22:05Z",
+        "status": "OBSERVED",
+        "confirmedRanges": [],
+        "endSourceUrl": "https://www.bundesliga.com/en/bundesliga/news/wolfsburg-paderborn-to-contest-play-off-for-place-in-2026-27-bundesliga-37445"
+      }
+    ]
+  },
+  {
+    "leagueId": 52695,
+    "name": "Ligue 1",
+    "country": "France",
+    "zone": "Europe/Paris",
+    "current": 2026,
+    "previous": 2025,
+    "years": [
+      {
+        "year": 2026,
+        "sourceUrl": "https://ligue1.com/fr/articles/l1_article_5284-ligue-1-mcdonald-s-le-calendrier-de-la-saison-26-27",
+        "startsOn": "2026-08-21",
+        "endsOn": "2027-06-06",
+        "verifiedAt": "2026-12-29T17:22:05Z",
+        "status": "OBSERVED",
+        "confirmedRanges": [],
+        "endSourceUrl": "https://ligue1.com/fr/articles/l1_article_3793-calendrier-26-27-reprise-fixee-le-week-end-du-23-aout"
+      },
+      {
+        "year": 2025,
+        "sourceUrl": "https://ligue1.com/fr/articles/l1_article_2891-programmation-tv-j1-l1-2526",
+        "startsOn": "2025-08-15",
+        "endsOn": "2026-05-29",
+        "verifiedAt": "2026-12-29T17:22:05Z",
+        "status": "OBSERVED",
+        "confirmedRanges": [],
+        "endSourceUrl": "https://ligue1.com/fr/articles/l1_article_4679-barrages-25-26-toutes-les-infos"
+      }
+    ]
+  }
+]

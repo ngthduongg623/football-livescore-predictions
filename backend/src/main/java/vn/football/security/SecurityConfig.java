@@ -83,10 +83,15 @@ public class SecurityConfig {
                             || path.equals("/api/v1/auth/logout")) {
                         SessionRepository.Session session;
                         try {
-                            String token = Arrays.stream(Optional.ofNullable(q.getCookies()).orElse(new Cookie[0]))
-                                .filter(c -> auth.cookieName().equals(c.getName())).map(Cookie::getValue)
-                                .findFirst().orElseThrow(SecurityException::new);
-                            session = jwt.verify(token);
+                            Cookie[] cookies=Optional.ofNullable(q.getCookies()).orElse(new Cookie[0]);
+                            String view=Arrays.stream(cookies).filter(c->auth.selectorName().equals(c.getName()))
+                                .map(Cookie::getValue).findFirst().orElse(null);
+                            // A selector is never a credential. Only pre-upgrade clients lack it.
+                            String name=view==null ? auth.cookieName() : auth.cookieName()+"_"+view;
+                            String token=Arrays.stream(cookies).filter(c->name.equals(c.getName()))
+                                .map(Cookie::getValue).findFirst().orElseThrow(SecurityException::new);
+                            session=jwt.verify(token);
+                            if(view!=null && !session.viewId().toString().equals(view)) throw new SecurityException();
                         } catch (SecurityException invalid) {
                             reject(r,401);
                             return;

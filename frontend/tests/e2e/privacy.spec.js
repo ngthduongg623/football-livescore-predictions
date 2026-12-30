@@ -98,6 +98,41 @@ test('offline while awaiting PUT and DELETE requires reconciliation',async({page
   }
 })
 
+test('late logout response cannot clear the next account in another tab',async({page,context,request})=>{
+  test.setTimeout(80000)
+  const a=await account(request), b=await account(request)
+  await page.goto(schedule)
+  await login(page,a)
+  let release, revoked
+  const gate=new Promise(resolve=>{release=resolve})
+  const serverDone=new Promise(resolve=>{revoked=resolve})
+  await page.route('**/auth/logout',async route=>{
+    // A separate HTTP context keeps the logout Set-Cookie off the browser until release.
+    const outgoing=route.request()
+    const response=await request.post(outgoing.url(),{headers:await outgoing.allHeaders()})
+    revoked(response.status())
+    await gate
+    await route.fulfill({response})
+  })
+  await button(page,'Đăng xuất').click()
+  expect(await serverDone).toBe(204)
+  const second=await context.newPage()
+  try {
+    expect((await second.request.get(origin+'/api/v1/favorites')).status()).toBe(401)
+    await second.goto(schedule)
+    await login(second,b)
+    await mark(second,'matches-1').click()
+    await expect(mark(second,'matches-1')).toHaveAttribute('aria-pressed','true')
+  } finally { release() }
+  await expect(page.getByText(b.email,{exact:true})).toBeVisible()
+  await second.reload()
+  await expect(mark(second,'matches-1')).toHaveAttribute('aria-pressed','true')
+  await logout(second)
+  const hasJwt=(await context.cookies(origin+'/api/v1')).some(c=>/^football_demo_[a-f0-9-]{36}$/.test(c.name))
+  expect(hasJwt).toBe(false)
+  expect((await second.request.get(origin+'/api/v1/favorites')).status()).toBe(401)
+})
+
 async function seed(p) {
   await p.goto(team)
   await mark(p,'teams-1').click()

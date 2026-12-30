@@ -35,6 +35,7 @@ class FormTest {
         var loss = game(9,false,1,1,new Score(5,4));
         var win = new Game(game(1,true,1,0,null).match(),Instant.EPOCH.plusSeconds(1));
         var form = FormService.calculate("1",List.of(loss,win));
+        assertEquals(3,FormService.calculate("1",List.of(loss,win,game(3,true,0,0,null))).played());
         assertEquals(2,form.played());
         assertEquals("W",form.matches().getFirst().outcome());
         assertEquals(1,form.lost());

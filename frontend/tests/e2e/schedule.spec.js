@@ -39,3 +39,49 @@ test('retry a failed publication and navigate to the previous season', async ({ 
   await page.getByRole('button', { name: 'Thử lại' }).click()
   await expect(page.locator('[data-score]')).toHaveText('0–0')
 })
+
+test('Highlightly keeps known fixtures while another league awaits confirmation', async ({ page }) => {
+  const meta = { mode: 'REAL', confirmedAt: '2026-12-30T00:00:00Z', stale: false }
+  const leagues = [{ id: '1', name: 'Premier League' }, { id: '2', name: 'Ligue 1' }]
+  const match = {
+    id: '3', league: leagues[0], seasonId: '4', stageId: '5', round: 'Regular Season - 14',
+    home: { id: '6', name: 'Tottenham' }, away: { id: '7', name: 'Arsenal' },
+    kickoffAt: '2026-12-06T16:30:00Z', status: 'FINISHED', score: { home: 1, away: 1 },
+  }
+  let confirmed = false
+  await page.setViewportSize({ width: 390, height: 320 })
+  await page.route('**/api/v1/leagues', route => route.fulfill({ json: { data: leagues, meta } }))
+  await page.route('**/api/v1/matches?*', route => {
+    const query = new URL(route.request().url()).searchParams
+    expect(query.get('date')).toBe('2026-12-06')
+    expect(query.get('tz')).toMatch(/^Asia\/(Ho_Chi_Minh|Saigon)$/)
+    return route.fulfill({ json: {
+      data: query.get('leagueId') === '2' ? [] : [match],
+      meta: confirmed ? meta : { ...meta, unconfirmedLeagueIds: ['2'] },
+    } })
+  })
+  await page.goto('/?date=2026-12-06')
+  await expect(page.locator('[data-score]')).toHaveText('1–1')
+  const warning = page.getByRole('status').filter({ hasText: 'Lịch chưa được xác nhận' })
+  await expect(warning).toContainText('Ligue 1')
+  await expect(warning).not.toContainText('Premier League')
+  await page.getByLabel('Lọc giải đấu').selectOption('2')
+  await expect(page.locator('[data-match]')).toHaveCount(0)
+  await expect(warning).toBeVisible()
+  await expect(page.getByText('Không có trận phù hợp')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Mở mô phỏng' })).toBeVisible()
+  const retry = warning.getByRole('button', { name: 'Thử lại' })
+  await retry.evaluate((button) => button.scrollIntoView({ block: 'center' }))
+  const before = await page.evaluate(() => scrollY)
+  expect(before).toBeGreaterThan(0)
+  const refreshed = page.waitForResponse(/matches\?.*leagueId=2/)
+  await retry.click()
+  await (await refreshed).finished()
+  await expect(retry).toBeEnabled()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before, 0)
+  confirmed = true
+  await warning.getByRole('button', { name: 'Thử lại' }).click()
+  await expect(page.getByText('Không có trận phù hợp')).toBeVisible()
+  await expect(warning).toHaveCount(0)
+  await expect(page).toHaveURL(/date=2026-12-06&leagueId=2/)
+})

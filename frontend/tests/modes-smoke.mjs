@@ -61,13 +61,16 @@ try{
   check('demo','-Runtime')
   const demo=await browser.newContext()
   assert.equal((await post(demo,'login',await create(demo))).status(),200)
-  const original=(await demo.cookies(api)).find(c=>c.name==='football_demo')
+  const cookies=await demo.cookies(api)
+  const selector=cookies.find(c=>c.name==='football_demo_view')
+  const original=cookies.find(c=>c.name==='football_demo_'+selector.value)
   assert(original)
   for(const name of ['real','free']){
     await mode(name)
     assert.equal((await demo.request.get(api+'favorites')).status(),401)
     const other=await browser.newContext()
-    await other.addCookies([{...original,name:'football_'+name}])
+    await other.addCookies([{...selector,name:'football_'+name+'_view'},
+      {...original,name:'football_'+name+'_'+selector.value}])
     assert.equal((await other.request.get(api+'favorites')).status(),401)
     await other.close()
     console.log(name,'rejects demo cookie even under target name')

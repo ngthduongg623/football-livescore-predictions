@@ -69,6 +69,19 @@ Khởi động lại backend, kiểm tra các lựa chọn vẫn còn sau đăng
    Trên Demo cô lập chạy `node scripts/test-auth-proxy.js` để kiểm tra hai IP
    và các header tự khai. Mỗi IP cần còn ít nhất hai lượt cho từng hạn mức.
 
+## Kiểm tra bổ sung Phase 8
+
+- Chạy `node --test scripts/auth-proxy.test.js backend/free.test.mjs` từ gốc.
+  Trên Demo cô lập, chạy riêng `node scripts/test-auth-proxy.js` khi không có
+  lượt đăng nhập hoặc gửi thư khác. Script chỉ so sánh bộ đếm trong bộ nhớ.
+- Playwright kiểm tra phản hồi đăng xuất tab A đến sau khi đăng nhập B.
+  Sau đăng xuất, cookie chọn phiên có thể còn tới khi hết hạn. Kiểm tra
+  JWT tương ứng đã bị xóa và không truy cập được dữ liệu khi chỉ có bộ chọn.
+- Khi danh sách tổng và lịch theo ngày khác tập ID, giao diện đọc lại một lần.
+  Nếu vẫn khác, các nút lưu bị khóa cho tới khi người dùng thử lại thành công.
+- Ca đăng ký trùng dùng email riêng đã xác minh, đợi 61 giây sau yêu cầu
+  gửi thư đầu tiên để bảo đảm còn hạn mức và kiểm tra lại mật khẩu cũ.
+
 ## Kịch bản nghiệm thu
 
 Dùng hai ngữ cảnh trình duyệt độc lập, hai email thử A và B trên miền example.test,

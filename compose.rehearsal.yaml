@@ -1,0 +1,5 @@
+# Use with compose.real.yaml on a restored PostgreSQL 19 copy only.
+volumes:
+  football_pg19:
+    external: true
+    name: hly001rehearsal_pg19

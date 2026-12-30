@@ -2,7 +2,12 @@
 
 **Phạm vi** — Tính năng `001-track-football`, bản đầu P1 + P2. US1 là mốc chạy thử.
 Nghiệm thu bản đầu cần cả US1–US4, FR-001 đến FR-012 và SC-001 đến SC-006.
-US5 thuộc P3 và được ghi ở cuối tài liệu để lập kế hoạch riêng.
+US5 thuộc P3 và được quản lý trong [002](../002-restrict-favorites/tasks.md).
+
+**Đợt chuyển nguồn ngày 29/12/2026** · [Bắt đầu từ T133](#highlightly).
+T001–T132 giữ lịch sử triển khai. Với Real, áp dụng [hợp đồng Highlightly](contracts/highlightly.md)
+cho T062, T066 và T120. Kiểm tra đủ trang lịch và bằng chứng đội hình theo mùa
+thay cho phép thử trang cuối cầu thủ riêng của API-Football.
 
 **Tài liệu đầu vào** — [Đặc tả](spec.md), [kế hoạch](plan.md), [nghiên cứu](research.md),
 [mô hình dữ liệu](data-model.md), [API](contracts/api.md), [giao diện](contracts/ui.md),
@@ -49,7 +54,7 @@ và npm ci cài được các phiên bản đã khóa.
 
 **Điểm kiểm tra** — Chạy T006–T008 trên lược đồ chung, kiểm tra /leagues ở chế độ
 demo và thành phần hiển thị lỗi. Chạy lại T006 sau mỗi migration bổ sung.
-Khi có quyền nguồn, chạy sớm quy trình coverage tại T062 để phát hiện phần thiếu
+Với Highlightly, chạy probe tại T144 rồi coverage tại T166 sau US1–4
 trước khi nhập hàng loạt. Các luồng demo tiếp tục độc lập.
 
 ## Phase 3: User Story 1 — Lịch, kết quả và mô phỏng (P1, MVP)
@@ -192,11 +197,11 @@ tìm kiếm và vị trí trận trên hồ sơ đội. Đối chiếu 10 cặp 
 
 **Mục tiêu** — Xác minh vận hành, độ phủ và kết quả sử dụng trên cả bốn hành trình.
 
-- [ ] T062 [P] Chạy hồ sơ coverage theo `specs/001-track-football/quickstart.md` khi có khóa và quyền thật. Kiểm tra `backend/target/coverage-report.json` cho Premier League, La Liga, Serie A, Bundesliga và Ligue 1 trong mùa hiện tại và liền trước, gồm quyền trang cuối. Ghi rõ từng phần thiếu, chỉ đánh dấu khi đạt đủ 10/10.
+- [ ] T062 Tiếp tục qua T166 sau khi có đủ bộ nhập theo `specs/001-track-football/quickstart.md`. Đối chiếu đủ trang lịch, bảng, chi tiết, hồ sơ và đội hình của 10 cặp Highlightly. Dùng đường dẫn báo cáo tương ứng Docker hoặc local.
 - [X] T063 [P] Hoàn thiện điều hướng bàn phím, thông báo tỷ số cho trình đọc màn hình, tiêu điểm, trạng thái tải, lỗi và bố cục điện thoại trong `frontend/app/globals.css`, `frontend/components/DataState.jsx` và `frontend/components/MatchCard.jsx`. Kiểm tra bốn hành trình theo contracts/ui.md.
 - [X] T064 [P] Trong `backend/src/test/java/vn/football/ingestion/RecoveryIT.java`, kiểm tra đồng bộ nhiều trang bị gián đoạn và chạy lại, nguồn từ chối quyền, giới hạn lượt, mất kết nối và tiếp quản lần nhập hết hạn. Xác nhận dữ liệu thật tách khỏi demo và nhật ký không chứa khóa.
 - [X] T065 Chạy toàn bộ Maven verify, Vitest, bản dựng Next.js và Playwright Chromium theo `specs/001-track-football/quickstart.md`. Kiểm tra khởi động từ môi trường sạch và chạy lại trên volume đã có dữ liệu. Cập nhật lệnh trong hướng dẫn nếu khác thực tế.
-- [ ] T066 Sau T062 và T065, chạy hồ sơ real theo `specs/001-track-football/quickstart.md`. Đối chiếu trên giao diện từng cặp với `backend/target/coverage-report.json` cho lịch, kết quả, bảng chính thức, diễn biến và bốn số sút trên cùng trận, số lần ra sân và bàn của cùng cầu thủ. Kiểm tra Match.minute ở REAL. Với SC-002, đối chiếu lịch và kết quả với nguồn thật trước và sau mô phỏng, xác minh mọi thay đổi có nguồn gốc thật. Ghi sai lệch và kiểm tra lại sau đồng bộ.
+- [ ] T066 Sau T062 và T065, chạy hồ sơ real theo `specs/001-track-football/quickstart.md`. Đối chiếu trên giao diện từng cặp với báo cáo đúng runId của T166 theo chế độ chạy cho lịch, kết quả, bảng chính thức, diễn biến và bốn số sút trên cùng trận, số lần ra sân và bàn của cùng cầu thủ. Kiểm tra Match.minute ở REAL. Với SC-002, đối chiếu lịch và kết quả với nguồn thật trước và sau mô phỏng, xác minh mọi thay đổi có nguồn gốc thật. Ghi sai lệch và kiểm tra lại sau đồng bộ.
 - [ ] T067 Đo SC-001, SC-004 và SC-006 với 10 người trên bộ mẫu cố định theo `specs/001-track-football/quickstart.md`. Với từng tiêu chí SC-001 đến SC-006, ghi các phần áp dụng vào `specs/001-track-football/acceptance.md` gồm kết quả tự động, thời gian và số người đạt, bằng chứng thật từ T066. Đối chiếu năm nguyên tắc trước khi kết luận đạt.
 
 **Điều kiện hoàn thành** — Có kết quả tự động và đối chiếu dữ liệu thật cho 10 cặp.
@@ -206,11 +211,13 @@ quickstart.md. Khi thiếu quyền nguồn, giữ mở T062 và các bước ngh
 
 ## Dependencies & Execution Order
 
+Sơ đồ này mô tả bản đầu. Với đợt thay nguồn, dùng [thứ tự Highlightly](#highlightly).
+
 ```mermaid
 flowchart TD
     A["Khởi tạo T001–T005"] --> B["Nền tảng T006–T019"]
     B --> C["US1 · Lịch và mô phỏng"]
-    B --> G["T062 · Kiểm tra quyền và độ phủ"]
+    F --> G["T062 qua T166 · Kiểm tra quyền và độ phủ"]
     C --> D["US2 · Chi tiết trận"]
     C --> E["US3 · Bảng xếp hạng"]
     D --> F["US4 · Tìm kiếm và hồ sơ"]
@@ -227,8 +234,8 @@ flowchart TD
 - **Nền tảng** — Viết T006–T008 trước. Có thể soạn T009–T014 ở các tệp riêng,
   áp dụng migration theo số phiên bản. T015 dùng T009–T012. T016 và T017 dùng
   T012, T017 cần thêm T013 và T015. Xác nhận T018–T019 trước khi chạy các câu chuyện.
-- **Dữ liệu thật** — T062 có thể bắt đầu ngay sau nền tảng. Nếu chạy sớm, đối chiếu lại
-  cặp giải và mùa khi có thay đổi trước T066. Giữ khóa trong tiến trình Java.
+- **Dữ liệu thật** — T144 thăm dò sớm. T062 dùng kết quả T166 sau các bộ nhập.
+  Kiểm tra lại khi đổi phiên bản trước T066. Giữ khóa trong tiến trình Java.
 - **Luồng P2** — US2 và US3 cùng dựa trên US1. Khi làm song song, ghép lần lượt
   T040 rồi T048 vì cùng sửa trang lịch. Chạy Flyway theo thứ tự V1 đến V7 trên
   cơ sở dữ liệu tích hợp. Nếu làm US3 riêng, dùng cơ sở dữ liệu thử tạm cho nhánh đó.
@@ -260,6 +267,20 @@ flowchart TD
 **Kết quả Phase 7 ngày 28/12/2026** — T063–T065 đạt 84/84 kiểm thử và build.
 T062 có 0/10 cặp qua bước bảng xếp hạng do `PLAN_RESTRICTION`. Chưa chạy
 T066. T067 đã có [biên bản và phiếu đo](acceptance.md), chưa có kết quả 10 người.
+
+## Đối chiếu các lần rà soát cũ
+
+Các dòng T068–T103 giữ nguyên hiện trạng tại lần rà soát. Dùng một lần
+kiểm chứng cho mỗi nhóm dưới đây, không tạo thêm lần thực thi theo từng
+mã cũ. Chỉ đánh dấu khi có bằng chứng cho mọi điều kiện của dòng đó.
+
+| Nhóm còn mở | Bằng chứng hiện có và đầu việc xác nhận |
+|---|---|
+| T068, T069 | [RecoveryIT và giới hạn nguồn](acceptance.md) xác nhận một phần. T137, T143, T166 và T167 kiểm tra lại DB, lỗi và quyền nguồn mới. |
+| T072, T081, T087, T096, T100 | T104–T107 và T126 đã xử lý các lỗi chi tiết. Dùng T150–T153 và đối chiếu thật T169. |
+| T073, T082, T088, T097, T101 | T127 đã xử lý vòng trụ hạng. Dùng T154–T156 và bảng thật T169. |
+| T074, T083, T089, T098, T102 | T113 đã bổ sung hành trình hồ sơ. Dùng T157–T161 và hồ sơ thật T169. |
+| T075, T084, T090, T099, T103 | T166 thay lần chạy T062, T169 bao quát T066 và T120. T121 ghi phần đo T067 riêng. Tổng hợp một lần ở [acceptance.md](acceptance.md). |
 
 ## Phase 8: Convergence
 
@@ -348,7 +369,7 @@ Các ca về hạn mức, lỗi nguồn, đổi đội và thiếu trang dùng p
 - [X] T117 F50 · HIGH — Điều chỉnh thứ tự thử lại trong PlayerImporter.java và SyncScheduler.java để một mùa lỗi dữ liệu cục bộ không chiếm hết lượt ở mọi chu kỳ. Trong ImportIT cho mùa đầu lỗi trang cuối, ngân sách chỉ đủ một mùa mỗi đợt, xác nhận mùa sau vẫn được công bố, mùa lỗi không công bố dở và hết hạn mức toàn nguồn vẫn dừng per T109, T055, plan luồng xử lý 2 (partial)
 - [X] T118 F51 · HIGH — Xử lý thiếu nguồn cầu thủ riêng trong ProfileSources.java, ProfileRepository.java và frontend/app/teams/[teamId]/page.js. Kiểm thử tìm và mở đội khi đã có danh mục và lịch nhưng chưa có bản công bố cầu thủ. Hiện lịch, kết quả và phong độ đã xác nhận, ghi rõ đội hình chưa có dữ liệu và kiểm tra khi nguồn phục hồi per FR-009, FR-010, T111 (partial)
 - [X] T119 F52 · HIGH — Truyền seasonId từ nhóm trận trong frontend/components/Schedule.jsx sang frontend/app/leagues/[leagueId]/page.js. Tách nhóm theo mùa nếu một giải có nhiều mùa trong ngày. Bổ sung Playwright mở bảng từ lịch mùa trước, kiểm tra đúng mùa và khi quay lại giữ ngày, bộ lọc, vị trí per FR-008, T048, US3 (partial)
-- [ ] T120 F53 · HIGH — Tiếp tục T062 khi nguồn cho phép truy cập bảng xếp hạng của năm giải trong hai mùa. Kiểm tra lại từng bước gồm trang cuối sau T116. Khi đạt 10/10, thực hiện T066, đối chiếu dữ liệu thật trước và sau mô phỏng và ghi bằng chứng từng cặp vào specs/001-track-football/acceptance.md per T062, T066, SC-002, SC-005 (partial)
+- [ ] T120 F53 · HIGH — Dùng bằng chứng T166 cho T062, sau đó T169 cho T066 và SC-002, SC-005. Ghi ID, thời điểm từng cặp cùng lịch trước và sau mô phỏng vào `specs/001-track-football/acceptance.md`. Không dùng báo cáo thăm dò để nghiệm thu.
 - [ ] T121 F54 · HIGH — Hoàn tất phần đo của T067 với 10 người trên bộ mẫu cố định, ghi thời gian và kết quả từng người trong specs/001-track-football/acceptance.md, tổng hợp số người đạt từng ngưỡng. Có thể đo độc lập với T120 và chỉ kết luận nghiệm thu toàn bộ sau khi có bằng chứng thật per T067, SC-001, SC-004, SC-006 (partial)
 
 **Kiểm chứng T114–T119 ngày 28/12/2026** — Đã tái hiện lỗi trước khi sửa.
@@ -392,3 +413,122 @@ thống kê đội. Premier League 2024/25 bị chặn trang cầu thủ 57/57. 
 Real giới hạn 3 lượt để thử đường lỗi PLAN_RESTRICTION và QUOTA. Báo cáo
 đạt được thử bằng nguồn cố định. T120 và T121 chưa nghiệm thu.
 Xem [hướng dẫn Docker](quickstart.md).
+
+<a id="highlightly"></a>
+
+## Phase 17: Setup — Chuyển nguồn Real sang Highlightly
+
+**Đầu vào** · [Kế hoạch](plan.md), [bằng chứng 29/12](research.md), [hợp đồng Highlightly](contracts/highlightly.md), [kiểm chứng](quickstart.md).
+Dùng đường dẫn từ gốc repo. Viết kiểm thử trước phần triển khai tương ứng.
+Giữ dữ liệu mô phỏng và Free riêng. Không dùng khóa thật trong CI.
+
+- [X] T133 [P] Tạo bộ mẫu đã loại bí mật trong `backend/src/test/resources/provider/highlightly/` từ các phản hồi ở `backend/target/highlightly-check/` trước khi clean. Ghi xuất xứ, ID và trường thiếu vào `backend/src/test/resources/provider/highlightly/README.md`, phân biệt mẫu quan sát với mẫu giả lập lỗi.
+- [X] T134 [P] Khai báo HIGHLIGHTLY_API_KEY rỗng ở `.env.example`, cấu hình secret backend cho Real và coverage trong `compose.real.yaml`, kiểm tra cấu hình chồng `compose.production.yaml`. Giữ đồng bộ tắt mặc định và API_FOOTBALL_KEY riêng cho trình tải `compose.free.yaml`. Truyền FOOTBALL_COVERAGE_RUN_ID cho backend Real qua `compose.real.yaml`. Thiếu UUID phải chặn khởi tạo đợt đồng bộ mới.
+- [X] T135 [P] Lập danh mục 5 giải và hai mùa theo [research.md](research.md) trong `backend/src/main/resources/highlightly/seasons.json`. Ghi nguồn xác minh biên ngày, múi giờ và mùa hiện hành theo [data-model.md](data-model.md) cho bằng chứng mùa. Đánh dấu chưa xác minh nếu thiếu, không lấy ngày trận cuối làm mốc. Dùng cấu trúc leagueId, current, previous theo `specs/001-track-football/quickstart.md`.
+
+## Phase 18: Foundational — Hợp đồng nguồn và định danh
+
+**Điều kiện qua giai đoạn** · Chạy được probe bằng mẫu, ghi đúng lỗi cho từng cặp và giữ nguyên bản đọc khi thất bại. Kết quả nguồn thật thiếu không cản trở phát triển ngoại tuyến.
+
+- [X] T136 [P] Viết `backend/src/test/java/vn/football/ingestion/HighlightlyClientTest.java` cho xác thực, chuyển hướng, timeout, HTTP 200 hạn chế gói, 400/401/403/429/5xx và 340 trận qua 4 trang. Thử lặp ID, trượt offset, trang rỗng sớm và đổi tổng theo [hợp đồng](contracts/highlightly.md).
+- [X] T137 [P] Tạo `backend/src/test/java/vn/football/ingestion/ProviderMigrationIT.java` trên PostgreSQL 19 từ DB trống và V11 có yêu thích. Thử ID hai nguồn trùng số, đổi ngày, ánh xạ mơ hồ, tranh lượt cuối, khởi động lại và tiếp quản sau hết hạn. Tạo `backend/src/test/resources/provider/highlightly/active-batch.sql` dùng riêng sau migration trong DB thử, nạp đợt ACTIVE để T145–T161 đọc được mẫu trước khi triển khai T164. Xác minh không đóng gói mẫu vào Real.
+- [X] T138 [P] Định nghĩa kiểu dữ liệu chuẩn và giao diện lịch, bảng, chi tiết, hồ sơ trong `backend/src/main/java/vn/football/ingestion/FootballSource.java`. Tách đường đọc `backend/src/main/java/vn/football/ingestion/ArchiveClient.java` và `backend/src/main/java/vn/football/ingestion/FootballClient.java` khỏi Real, giữ định dạng kho Free và Demo.
+- [X] T139 Sau T137, thêm `backend/src/main/resources/db/migration/V12__provider_transition.sql` cho ánh xạ từng loại, bí danh, bằng chứng mùa, ngân sách, tiến độ, vùng tạm và đợt chuyển theo [data-model.md](data-model.md#chuyển-định-danh-real-sang-highlightly). Khởi tạo ánh xạ từ V11, giữ FK, cập nhật quyền tối thiểu ở `backend/src/main/resources/db/production/afterMigrate.sql`. Giữ khóa và tiến độ sync_cursor V8. Kiểm tra trigger hủy chi tiết theo nguồn hoạt động khi đổi ngữ cảnh. Theo [data-model.md](data-model.md#chuyển-định-danh-real-sang-highlightly) `league_source.provider`, `league_source.external_id`, `league_source.internal_id`, `league_source.evidence`, `league_source.verified_at`, `team_source.provider`, `team_source.external_id`, `team_source.internal_id`, `team_source.evidence`, `team_source.verified_at`, `player_source.provider`, `player_source.external_id`, `player_source.internal_id`, `player_source.evidence`, `player_source.verified_at`, `fixture_source.provider`, `fixture_source.external_id`, `fixture_source.internal_id`, `fixture_source.evidence`, `fixture_source.verified_at`.
+- [X] T140 [P] Sau T139, triển khai `backend/src/main/java/vn/football/ingestion/RequestBudget.java` theo quy tắc ngân sách của [data-model.md](data-model.md). Trừ lượt trước mỗi yêu cầu kể cả thử lại, dùng chung giữa coverage và sync, xử lý cửa sổ trượt, header và 5 lượt dự phòng. Theo [data-model.md](data-model.md#chuyển-định-danh-real-sang-highlightly) `request_budget.provider`, `request_budget.quota_window`, `request_budget.used`, `request_budget.remaining`, `request_budget.retry_after`, `request_budget.request_times`.
+- [X] T141 [P] Sau T139, tạo `backend/src/main/java/vn/football/ingestion/ProviderIdentity.java` để tra ID hai chiều theo loại và bằng chứng. Ghép trận bằng ngữ cảnh giải, mùa, vòng, hai đội và lịch sử giờ. Cách ly xung đột. Thay hằng nguồn ở `backend/src/main/java/vn/football/ingestion/ImportPublisher.java`, kiểm tra thế hệ và quyền ghi theo [data-model.md](data-model.md) `import_run.id`, `import_run.provider`, `import_run.scope`, `import_run.generation`, `import_run.started_at`, `import_run.lease_until`, `import_run.completed_at`, `import_run.status`, `import_run.page_cursor`, `import_run.error_code`.
+- [X] T142 Sau T136, T138 và T140, triển khai `backend/src/main/java/vn/football/ingestion/HighlightlyClient.java` bằng RestClient theo [hợp đồng](contracts/highlightly.md). Kiểm tra JSON, phân trang, thời hạn, thử lại, che thông tin bí mật, không gọi /status và không tự chuyển về API-Football.
+- [X] T143 Viết ca thiếu dữ liệu và ngắt giữa chừng trong `backend/src/test/java/vn/football/ingestion/HighlightlyProbeTest.java`. Tạo `backend/src/main/java/vn/football/ingestion/HighlightlyProbe.java` cho hồ sơ probe theo [hợp đồng](contracts/highlightly.md). Chỉ ghi probe-report.json, không cấp quyền đồng bộ. Tách coverage Real cũ, giữ kiểm tra Free.
+- [X] T144 Chạy riêng probe theo `specs/001-track-football/quickstart.md`. Ghi vào `specs/001-track-football/acceptance.md` từng cặp, biên mùa, ID trận có diễn biến và hai tổng sút trực tiếp cùng số trúng đích, URL đăng ký và bổ sung của ban tổ chức từng giải, ID đội và hồ sơ. Nếu thiếu, ghi MISSING hoặc NOT_CHECKED theo lý do, dừng chuyển nguồn và chỉ tiếp tục khảo sát hoặc thử ngoại tuyến. Hoàn tất khảo sát không đồng nghĩa đạt T166.
+
+## Phase 19: US1 — Lịch, kết quả và cách ly mô phỏng (P1, MVP)
+
+**Mục tiêu và kiểm tra độc lập** · FR-001–005, SC-001–003. Trên DB thử nghiệm, chọn ngày qua nửa đêm, lọc hai giải, đối chiếu kết quả, chạy lại mô phỏng từ ngày trống. Danh sách thật giữ nguyên sau đính chính mô phỏng.
+
+- [X] T145 [P] [US1] Tạo `backend/src/test/java/vn/football/matches/HighlightlyScheduleIT.java` với mùa thiếu biên, giải có play-off, đổi ngày, hoãn, hủy, luân lưu, hai trang chồng nhau và dữ liệu cũ đến sau. Kiểm tra ID, thời gian và stale theo [API](contracts/api.md). Thử ngày xác nhận trống, ngày tương lai chưa xác nhận và truy vấn nhiều giải có mức xác nhận khác nhau trên mẫu ACTIVE của T137.
+- [X] T146 [P] [US1] Bổ sung `frontend/tests/e2e/schedule.spec.js` và `frontend/tests/e2e/simulation.spec.js` cho bộ mẫu Highlightly theo [UI](contracts/ui.md). Đo 20 cập nhật, thử mất kết nối, quá hạn 120 giây, chạy lại và phát lại bản cũ sau hủy bàn. Kiểm tra thông báo lịch chưa xác nhận, mở mô phỏng và thử lại khi thiếu lịch một giải.
+- [X] T147 [US1] Đọc danh mục qua `backend/src/main/java/vn/football/catalog/Competition.java` và `backend/src/main/java/vn/football/catalog/CatalogImporter.java`. Xác minh quốc gia, mùa, giai đoạn, đội và phạm vi thành viên theo [data-model.md](data-model.md) `league.id`, `league.provider`, `league.external_id`, `league.name`, `league.country`, `season.id`, `season.league_id`, `season.start_year`, `season.starts_on`, `season.ends_on`, `season.label`, `season.is_current`, `season.coverage`, `stage.id`, `stage.season_id`, `stage.name`, `stage.group_code`, `stage.has_table`, `team.id`, `team.provider`, `team.external_id`, `team.name`, `participation.season_id`, `participation.team_id`, `participation.active`. Giữ đội play-off ngoài bảng chính. Lưu biên và khoảng đã xác nhận. Theo [data-model.md](data-model.md#chuyển-định-danh-real-sang-highlightly) `season_evidence.league_id`, `season_evidence.start_year`, `season_evidence.starts_on`, `season_evidence.ends_on`, `season_evidence.zone`, `season_evidence.source_url`, `season_evidence.verified_at`, `season_evidence.confirmed_ranges`.
+- [X] T148 [US1] Chuẩn hóa /matches trong `backend/src/main/java/vn/football/matches/FixtureImporter.java` theo [data-model.md](data-model.md) `fixture.id`, `fixture.provider`, `fixture.external_id`, `fixture.season_id`, `fixture.stage_id`, `fixture.round`, `fixture.home_id`, `fixture.away_id`, `fixture.kickoff_at`, `fixture.scheduled_date`, `fixture.schedule_zone`, `fixture.status`, `fixture.home_goals`, `fixture.away_goals`, `fixture.home_pen`, `fixture.away_pen`, `fixture.finished_at`, `fixture.detail_revision`. Cách ly trạng thái lạ, tách luân lưu, kiểm tra đủ trang, vô hiệu chi tiết khi ngữ cảnh thay đổi và giữ bản cũ nếu lỗi.
+- [X] T149 [US1] Thay nguồn cố định trong `backend/src/main/java/vn/football/matches/ScheduleRepository.java` bằng đợt hoạt động. Giữ múi giờ, bộ lọc, phân biệt thiếu dữ liệu với ngày trống và ẩn phút hiện tại ở Real. Chạy T145–T146 trên bản thử độc lập. Trả meta.unconfirmedLeagueIds theo [API](contracts/api.md) và hiển thị cảnh báo trong `frontend/components/Schedule.jsx` theo [UI](contracts/ui.md).
+
+## Phase 20: US2 — Diễn biến và thống kê (P2)
+
+**Mục tiêu và kiểm tra độc lập** · FR-005–007, SC-004. Mở trực tiếp trận 1325438390 và mẫu 1319237153. Kiểm tra hai cột đúng đội, thiếu khác 0, quay lại lịch giữ bộ lọc và vị trí.
+
+- [X] T150 [P] [US2] Tạo `backend/src/test/java/vn/football/matches/HighlightlyDetailIT.java` với đội đảo thứ tự, sự kiện 45+2, bàn hủy, hai tổng 27 và 28, tỷ số thay đổi khi đang tải và phản hồi sai ID.
+- [X] T151 [P] [US2] Bổ sung `frontend/tests/e2e/match-detail.spec.js` kiểm tra sự kiện cùng phút, nhãn hủy bàn, thay người, thẻ, luân lưu, chỉ số thiếu và quay lại lịch theo [UI](contracts/ui.md).
+- [X] T152 [US2] Ánh xạ /matches/{id} trong `backend/src/main/java/vn/football/matches/MatchDetailImporter.java` theo [data-model.md](data-model.md) `match_event.fixture_id`, `match_event.event_key`, `match_event.period`, `match_event.minute`, `match_event.added_minute`, `match_event.ordinal`, `match_event.kind`, `match_event.team_id`, `match_event.player_id`, `match_event.related_player_id`, `match_event.revoked`. Xác minh đội, mùa và phiên bản, thay toàn bộ sự kiện khi thiếu khóa, bỏ qua dự đoán.
+- [X] T153 [US2] Chuẩn hóa thống kê theo ID đội trong `backend/src/main/java/vn/football/matches/MatchDetailImporter.java` và đọc theo đợt ở `backend/src/main/java/vn/football/matches/MatchDetailRepository.java` theo [data-model.md](data-model.md) `match_stats.fixture_id`, `match_stats.team_id`, `match_stats.possession_pct`, `match_stats.shots`, `match_stats.shots_on_target`, `match_stats.corners`, `match_stats.yellow_cards`, `match_stats.red_cards`. Chỉ gọi /statistics/{matchId} khi cần và đủ lượt. Để null khi tổng chưa xác nhận, loại trận khỏi bằng chứng SC-004 và chạy T150–T151.
+
+## Phase 21: US3 — Bảng xếp hạng (P2)
+
+**Mục tiêu và kiểm tra độc lập** · FR-008, SC-005. Dùng bảng 18 và 20 đội cùng mẫu hai bảng. Chuyển mùa và bảng phải đổi đúng thứ tự, điểm và mốc xác nhận, kể cả khi bằng điểm hoặc bị trừ điểm.
+
+- [X] T154 [P] [US3] Viết `backend/src/test/java/vn/football/standings/HighlightlyStandingsIT.java` cho bảng thiếu đội, đội trùng, đội chỉ đá play-off, trừ điểm, mốc cũ và lỗi giữa các nhóm. Đối chiếu hiệu số +30, −30 và bảng thiếu số bàn theo FR-008.
+- [X] T155 [P] [US3] Mở rộng `frontend/tests/e2e/standings.spec.js` cho đổi mùa và bảng liên tiếp, bảng cập nhật chậm, đội đã rời mùa và giai đoạn không xếp hạng.
+- [X] T156 [US3] Nhập groups[].standings và total trong `backend/src/main/java/vn/football/standings/StandingsImporter.java` theo [data-model.md](data-model.md) `table_snapshot.id`, `table_snapshot.stage_id`, `table_snapshot.published_at`, `table_snapshot.confirmed_at`, `table_snapshot.import_id`, `table_row.snapshot_id`, `table_row.team_id`, `table_row.rank`, `table_row.played`, `table_row.won`, `table_row.drawn`, `table_row.lost`, `table_row.goals_for`, `table_row.goals_against`, `table_row.goal_difference`, `table_row.points`. Chỉ đọc bản đầy đủ mới nhất của đúng đợt trong `backend/src/main/java/vn/football/standings/StandingsRepository.java`, đối chiếu T154–T155.
+
+## Phase 22: US4 — Tìm kiếm, đội hình, cầu thủ và phong độ (P2)
+
+**Mục tiêu và kiểm tra độc lập** · FR-009–012, SC-006. Tìm hai cầu thủ trùng tên, mở đúng đội và mùa, đổi CLB, kiểm tra 177254 với 35 trận/27 bàn và 16 trận/15 bàn. Kiểm tra phong độ khi có 0, 3 và 6 trận.
+
+- [X] T157 [P] [US4] Tạo `backend/src/test/java/vn/football/catalog/HighlightlyPlayerIT.java` cho ID thiếu, bí danh mơ hồ, chuyển đội, trùng dòng perCompetition, hết lượt giữa đội hình và khôi phục lần nhập.
+- [X] T158 [P] [US4] Bổ sung `frontend/tests/e2e/profiles.spec.js` cho tìm một phần tên, hồ sơ theo đội, bàn thắng 0, thiếu kiến tạo, đội hình chưa có, đổi mùa và phong độ kể cả thắng luân lưu.
+- [X] T159 [US4] Tạo `backend/src/main/java/vn/football/catalog/HighlightlyRoster.java` để tìm ứng viên từ lineups và players, xác minh ID và vị trí qua hồ sơ, đối chiếu danh sách đăng ký từng đội theo mùa. Lưu bằng chứng và chặn công bố đội hình dở dang theo [data-model.md](data-model.md) `player.id`, `player.provider`, `player.external_id`, `player.name`. Đối chiếu ID đăng ký đầu mùa và mọi bổ sung theo [hợp đồng](contracts/highlightly.md), gồm người chưa ra sân và đã chuyển đi.
+- [X] T160 [US4] Chuyển `backend/src/main/java/vn/football/catalog/PlayerImporter.java` sang perCompetition của giải quốc nội qua bí danh đã xác minh theo [data-model.md](data-model.md) `player_season_team.player_id`, `player_season_team.season_id`, `player_season_team.team_id`, `player_season_team.position`, `player_season_team.appearances`, `player_season_team.goals`, `player_season_team.assists`. Lưu lại tiến độ từng ID, không cộng các CLB và không dùng đội hiện tại để suy ngược. Theo [data-model.md](data-model.md#chuyển-định-danh-real-sang-highlightly) `club_alias.provider`, `club_alias.season_id`, `club_alias.league_label`, `club_alias.club_label`, `club_alias.team_id`, `club_alias.evidence`.
+- [X] T161 [US4] Lọc theo đợt đang hoạt động trong `backend/src/main/java/vn/football/catalog/SearchRepository.java` và `backend/src/main/java/vn/football/catalog/ProfileRepository.java`. Giữ lịch, kết quả và tối đa năm trận hoàn tất khi thiếu đội hình. Đối chiếu T157–T158.
+
+## Phase 23: Polish & Cross-Cutting Concerns — Chuyển nguồn và nghiệm thu
+
+- [X] T162 [P] Tạo `backend/src/test/java/vn/football/ingestion/ProviderSwitchIT.java` và mở rộng `frontend/tests/e2e/favorites.spec.js` cho tài khoản tách biệt, trận lưu trùng qua đội, mục ngoài phạm vi, lỗi giữa giao dịch và mục mới lưu sau chuyển. Đối chiếu [hợp đồng 002](../002-restrict-favorites/contracts/api.md).
+- [X] T163 [P] Điều chỉnh `backend/src/main/java/vn/football/ingestion/SyncScheduler.java` và `backend/src/test/java/vn/football/ingestion/HighlightlySchedulerTest.java` theo [ngân sách](research.md#lịch-hạn-mức-và-độ-tin-cậy). Dùng đồng hồ giả kiểm tra lịch ngày/tuần, thử lại sau 6 giờ, luân phiên hồ sơ, chi tiết một lượt, khởi động lại và không gọi nguồn khi người dùng đọc. Theo [data-model.md](data-model.md#chuyển-định-danh-real-sang-highlightly) `sync_cursor.provider`, `sync_cursor.next_scope`, `sync_cursor.work_id`, `sync_cursor.data_at`, `sync_cursor.error_code`.
+- [X] T164 Sau T162, tạo `backend/src/main/java/vn/football/ingestion/ProviderSwitch.java` theo [data-model.md](data-model.md#chuyển-định-danh-real-sang-highlightly) cho đợt chuyển nguồn. Kiểm tra báo cáo đúng thế hệ, trạng thái, tập ID và FK. Khóa ghi bóng đá, lưu ảnh trước chuyển, kích hoạt nguyên tử hoặc hoàn tác cả publication, giữ tài khoản và ID được tham chiếu. Thử báo cáo sai runId, cũ hơn ngưỡng, trùng cặp hoặc hết hạn khi kích hoạt theo [hợp đồng](contracts/highlightly.md). Theo [data-model.md](data-model.md#chuyển-định-danh-real-sang-highlightly) `provider_batch.batch_id`, `provider_batch.provider`, `provider_batch.previous_batch_id`, `provider_batch.status`, `provider_batch.coverage_run_id`, `provider_batch.activated_at`.
+- [X] T165 Thay lọc nguồn cứng trong `backend/src/main/java/vn/football/favorites/SelectionRepository.java` và kiểm tra `backend/src/main/java/vn/football/favorites/FavoriteScheduleRepository.java` theo đợt hoạt động. Giữ quyền của 002, mục ngoài phạm vi có available=false và bỏ lưu được. Chạy T162 và diễn tập hoàn tác trên bản sao DB trước khi dùng dữ liệu thật.
+- [ ] T166 Sau T144 và US1–4, bổ sung `backend/src/test/java/vn/football/ingestion/CoverageTest.java` rồi dùng chung bộ chuẩn hóa và xác thực của các bộ nhập trong `backend/src/main/java/vn/football/ingestion/CoverageRunner.java` ở chế độ không công bố. Kiểm tra đủ trang lịch, năm mục từng cặp, phiên bản, hạn từng bằng chứng, lưu tiến độ và báo cáo nguyên tử theo [hợp đồng](contracts/highlightly.md). Tiếp tục T062 và phần coverage của T120 theo `specs/001-track-football/quickstart.md`. Chỉ đánh dấu khi đúng runId, đúng 10 cặp, mọi mục PASS và mã thoát 0. Nếu thiếu, ghi lý do vào `specs/001-track-football/acceptance.md`.
+- [X] T167 [P] Kiểm tra không lộ khóa qua `scripts/test-compose-auth.ps1`, chạy Maven verify, Vitest, build, Playwright theo `specs/001-track-football/quickstart.md` và `frontend/tests/modes-smoke.mjs` với nguồn cố định. Kiểm tra khởi động Demo, Free, Real và chuyển lại không mất volume. Lưu kết quả ở `specs/001-track-football/highlightly-regression.md`.
+- [X] T168 [P] Cập nhật `README.md` và `specs/001-track-football/quickstart.md` theo lệnh thực tế để cấu hình khóa, chạy coverage, đọc giới hạn, tiếp tục đợt, chuyển nguồn và hoàn tác. Nêu rõ Free còn dùng kho API-Football. Thử khối PowerShell với báo cáo hợp lệ và các ca từ chối trước khi bật đồng bộ.
+- [ ] T169 Sau T165–T168, nhập vùng tạm trên bản sao Real, kiểm tra lại dữ liệu trước kích hoạt và thực hiện T066 cùng phần còn lại T120. Ghi vào `specs/001-track-football/acceptance.md` từng cặp, mốc nguồn, ID, bốn số sút, bảng, hồ sơ và lịch trước/sau mô phỏng. Hoàn tác nếu sai. Tách bằng chứng này khỏi T067/T121 và chỉ kết luận SC-001–006 khi đủ cả hai.
+
+## Dependencies & Execution Order — Highlightly
+
+- T133–T135 → T136–T144 → US1 → (US2, US3, US4) → T162–T165 → T169.
+- T136–T138 có thể chạy cùng nhau. Sau T139, chạy T140 cùng T141. T143 cần T141–T142. T144 kiểm tra khả năng nguồn trước khi nhập hàng loạt.
+- T166 cần T144 và các bộ nhập US1–4. T164 kiểm thử bằng báo cáo cố định trước khi chạy T166 thật. T167–T168 chạy song song sau T165 kể cả khi T166 chờ lượt. T169 cần cả T166. T121 có thể đo độc lập.
+- US5 thuộc 002. T162 và T165 chỉ kiểm tra tương thích khi chuyển nguồn. Giữ các nhiệm vụ nghiệm thu trước đây đang mở đến khi đối chiếu đủ bằng chứng.
+
+## Parallel Examples — Highlightly
+
+| Luồng | Cặp việc độc lập | Điểm kiểm tra |
+|---|---|---|
+| US1 | T145 và T146 | T149 |
+| US2 | T150 và T151 | T153 |
+| US3 | T154 và T155 | T156 |
+| US4 | T157 và T158 | T161 |
+
+## Implementation Strategy — Highlightly
+
+Dừng ở T149 để trình diễn MVP bằng mẫu cố định trong DB cách ly. Sau đó
+tích hợp từng luồng P2, chạy lại kiểm thử liên quan trước khi ghép. Khi
+nguồn thật chưa đủ bằng chứng, tiếp tục kiểm thử ngoại tuyến và giữ bản
+đang phục vụ. T169 là nghiệm thu trên bản sao, không tự chuyển production.
+
+## Phase 24: Convergence
+
+Phạm vi T133–T169. Dùng nguồn cố định và DB cách ly cho các sửa đổi dưới đây. Giữ T166 và T169 mở cho đến khi đạt riêng các điều kiện đã ghi ở Phase 23. Các đường dẫn Java tương đối tính từ `backend/src/main/java/vn/football/`, kiểm thử tương ứng trong `backend/src/test/java/vn/football/`.
+
+- [X] T170 CRITICAL F1 [US1] Kiểm tra lại ngữ cảnh ID đã liên kết trong `ingestion/ProviderIdentity.bindExistingFixture` và `matches/FixtureImporter.saveHighlightly` trước UPDATE, kể cả đường `HighlightlySchedule.refreshSeason`. Cách ly ID trùng giữa hai giải hoặc mùa và thay đổi đội, vòng, giai đoạn chưa có bằng chứng đính chính. Thử đồng bộ riêng từng mùa, giữ nguyên trận đã lưu khi xung đột và giữ ID khi đổi ngày hợp lệ theo Constitution I, FR-001, T141, T148 (contradicts)
+- [X] T171 CRITICAL F2 Đối chiếu từng bằng chứng với dữ liệu cùng batch và publication trong `ingestion/ProviderSwitch.checkIds` trước và sau install. Xác minh trận, hai đội, giờ và tỷ số, bảng đúng giai đoạn, diễn biến cùng bốn số sút trên trận mẫu chi tiết, hồ sơ đúng đội và tập đăng ký từng đội. Sửa `ProviderSwitchIT` đang kích hoạt được với publication rỗng và bằng chứng dựng rời. Thử sai ID, thiếu dữ liệu và sai đợt, giữ nguyên bản đang phục vụ theo Constitution I, III, T164, T166 (partial)
+- [X] T172 CRITICAL F3 Kiểm tra riêng từng mốc verifiedAt, through, fetchedAt và hạn của từng nguồn trước khi gộp trong `catalog/Competition`, `catalog/HighlightlyRoster`, `catalog/PlayerImporter` và `ingestion/CoverageRunner`. Giữ mốc lấy gốc khi dùng lại cache hoặc roster_checkpoint, kể cả khi không gọi mạng. Thử một thông báo tương lai giữa các mốc hợp lệ, bằng chứng hết hạn khi tiếp tục và khi kích hoạt. Không cấp PASS hay công bố hồ sơ từ bằng chứng sai hạn theo Constitution I, III, FR-010, T159–T160, T166 (partial)
+- [X] T173 CRITICAL F4 Bổ sung kiểm thử tích hợp PostgreSQL 19 cho `SyncScheduler.Real.run` với đồng hồ giả và `CoverageRunner.Highlightly.run` với phản hồi cố định. Kết nối bộ đếm vào client thực sự được sử dụng thay cho mock rời trong `HighlightlySchedulerTest`. Kiểm tra đọc API không tốn lượt, ngắt giữa trang, khởi động lại, 6 giờ, ngày, tuần, chi tiết một lượt, báo cáo 10 cặp × 5 mục và không đổi publication công khai. Thử cả thành công và thất bại, không tính mẫu là nghiệm thu thật theo Constitution V, T163, T166 (missing)
+- [X] T174 HIGH F5 Làm cho chu trình kích hoạt → lưu đội và trận mới → hoàn tác → chuẩn bị và kích hoạt lại an toàn trong `ingestion/ProviderSwitch.install`, `catalog/CatalogImporter` và `matches/FixtureImporter`. RETAIN giữ thực thể nhưng việc khôi phục bảng *_source làm mất liên kết mới, lần INSERT lại có thể trùng UNIQUE(provider,external_id). Thử hai chủ tài khoản, phục hồi đúng ID, không nhân bản và mục ngoài phạm vi vẫn bỏ lưu được theo FR-013, T162, T164–T165 (partial)
+- [X] T175 HIGH F6 Tách tập đội có đăng ký theo mùa khỏi số đội của bảng chính trong `catalog/HighlightlyRoster.verify`, `ingestion/CoverageRunner.checkPlayers`, `ingestion/CoverageGate` và `scripts/assert-highlightly-coverage.ps1`. Đối chiếu ID theo đúng phạm vi thay cho ép roster bằng 18 hoặc 20. Thử mùa đủ 18 đội bảng chính và thêm đội chỉ đá play-off, thiếu đăng ký một đội bắt buộc vẫn phải bị từ chối ở cả Java và PowerShell theo FR-008, FR-010, T147, T159, T166 (contradicts)
+- [X] T176 HIGH F7 Đối chiếu base_version với DB gốc và cấu hình ngay khi mở lại đợt OPEN trong `ingestion/ProviderSwitch.open`, trước khi `CoverageRunner` dùng cache hoặc tiêu lượt. Giữ kiểm tra dưới khóa lúc kích hoạt. Thử cùng batch với UUID mới, thay danh mục hoặc bản gốc phải dừng với lý do rõ và không trả PASS cho đợt không thể kích hoạt. Cập nhật `specs/001-track-football/quickstart.md` theo T164, T166, T168 (partial)
+- [X] T177 HIGH F8 Phân biệt thiếu ngân sách trước yêu cầu tùy chọn với HTTP 429 trong `ingestion/HighlightlyClient`, `matches/MatchDetailImporter` và `ingestion/SyncScheduler`. Khi /statistics trả 429, dừng đợt, lưu tiến độ và thời gian chờ, giữ bản đầy đủ cũ thay vì nuốt QUOTA rồi xóa và ghi lại thống kê. Thử cả trường hợp /matches đã đủ chỉ tốn một lượt và trường hợp chỉ có số trúng đích theo FR-007, plan bước 3, T140, T153, T163 (contradicts)
+- [X] T178 HIGH F9 Bảo đảm luân phiên hồ sơ qua các ngày trong `ingestion/SyncScheduler.Real` khi hàng đợi detail và missing liên tục vượt ngân sách. Lưu vị trí tiếp tục cả khi dừng ở kiểm tra remaining trước yêu cầu, ưu tiên việc dở dang và giữ 5 lượt dự phòng. Thử nhiều ngày với hàng trăm trận thiếu dữ liệu, kiểm tra lịch ngày, tuần, giới hạn thử lại và tiến độ hồ sơ qua khởi động lại theo plan luồng 2, T160, T163 (partial)
+- [X] T179 HIGH F10 Đồng bộ chính sách chạy Real giữa `compose.production.yaml`, `ingestion/RealSyncGuard`, `backend/src/main/resources/db/production/afterMigrate.sql` và `scripts/test-compose-auth.ps1`. Vai trò web hiện không đọc được sync_due và không được ghi import_run. Tách quyền tác vụ khỏi web hoặc chặn cấu hình bật đồng bộ trong tiến trình chỉ đọc và tài liệu hóa cách chạy được hỗ trợ. Thử với đúng vai trò PostgreSQL, giữ quyền tối thiểu, mặc định tắt và khóa chỉ ở backend theo plan bước 4, T134, T139, T167–T168 (partial)
+- [X] T180 MEDIUM F11 Ghi rõ cặp, mục, ID mẫu và các trường thiếu đã kiểm tra trong `ingestion/CoverageRunner` và `ingestion/CoverageGate`. Phân biệt thiếu sự kiện, thiếu từng số sút, sai bằng chứng và hết hạn thay cho DIRECT_TOTALS_OR_EVENTS_MISSING hoặc quy mọi lỗi xác thực thành EXPIRED_EVIDENCE. Kiểm thử báo cáo bị ngắt vẫn đủ 10 dòng, các mục chưa chạy là NOT_CHECKED và không chứa bí mật theo plan luồng 3, SC-004, T166 (partial)
+- [X] T181 MEDIUM F12 Kết nối hợp đồng `ingestion/FootballSource.java` với đường nhập Highlightly thực tế cho lịch, bảng, chi tiết và hồ sơ. Dùng chung dữ liệu chuẩn hóa giữa coverage và đồng bộ, tránh để interface cùng các kiểu Detail, Table, Player không có triển khai. Thử hợp đồng với mẫu cố định và kiểm tra cô lập Demo, Free theo plan bước 1, T138, T142 (partial)
+
+## Phase 25: Convergence
+
+- [ ] T182 HIGH F13 Chuẩn bị và đối chiếu 10 tệp cục bộ `backend/target/reports/registrations/<leagueId>-<season>.json` theo [hợp đồng](contracts/highlightly.md) trước khi chạy lại T166. Xác minh đăng ký đầu mùa, các bổ sung, URL, thời điểm và liên kết ID Highlightly theo đội, kể cả đội chỉ đá play-off. Kiểm tra đầu vào ngoại tuyến trước khi tiêu lượt. Ghi phạm vi còn thiếu vào [acceptance.md](acceptance.md), không dùng suy đoán theo tên hoặc mẫu thử để cấp PASS theo FR-010, T159, T166 (missing)
+- [X] T183 HIGH F14 Chuẩn bị bản sao Real được phép kiểm thử trên volume ngoài `hly001rehearsal_pg19` theo [quickstart](quickstart.md#chế-độ-real-trên-docker) và `compose.rehearsal.yaml`. Đối chiếu trạng thái nguồn, ID cũ, quyền sở hữu mục lưu, bằng chứng ánh xạ và ngân sách dùng chung trước khi chạy T166 trên chính bản sao. Không dùng báo cáo từ DB thăm dò để kích hoạt. Giữ T169 chờ T166 đạt 10/10 và mã thoát 0 theo plan bước 5, T164–T169 (partial)

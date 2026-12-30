@@ -1,6 +1,12 @@
 package vn.football.matches;
 
-import java.time.OffsetDateTime;
+import java.time.*;
+import java.sql.Timestamp;
+import vn.football.catalog.CatalogImporter;
+import vn.football.catalog.Competition;
+import vn.football.ingestion.ProviderIdentity;
+import vn.football.ingestion.FootballSource;
+import static vn.football.ingestion.FootballSource.*;
 import java.util.HashSet;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +18,7 @@ import vn.football.ingestion.FootballClient;
 import vn.football.ingestion.ImportPublisher;
 
 @Service
+@org.springframework.context.annotation.Profile("free & !real & !demo & !probe")
 public class FixtureImporter {
     private final JdbcTemplate db;
     private final FootballClient client;
@@ -21,6 +28,108 @@ public class FixtureImporter {
         this.db = db;
         this.client = client;
         this.publisher = publisher;
+    }
+
+    public static Fixture normalize(JsonNode row, Competition.Verified scope) {
+        long id = identifier(row.path("id"));
+        if (id<=0 || identifier(row.at("/league/id"))!=scope.league().id()
+                || identifier(row.at("/league/season"))!=scope.season().year()
+                || !scope.league().name().equals(row.at("/league/name").asString("")))
+            throw new IllegalStateException("WRONG_FIXTURE");
+        var home = team(row.path("homeTeam"));
+        var away = team(row.path("awayTeam"));
+        if (home.id()==away.id()) throw new IllegalStateException("INVALID_TEAMS");
+        String round = row.path("round").asString("");
+        boolean playoff = round.equals("Final") && List.of("Germany","France").contains(scope.league().country());
+        if (!playoff && !round.matches("Regular Season - [1-9][0-9]*"))
+            throw new IllegalStateException("UNKNOWN_STAGE");
+
+        var description = row.at("/state/description").asString("");
+        var status = switch (description) {
+            case "Not started" -> Status.SCHEDULED;
+            case "Postponed" -> Status.POSTPONED;
+            case "Cancelled" -> Status.CANCELLED;
+            case "Suspended" -> Status.SUSPENDED;
+            case "First half" -> Status.FIRST_HALF;
+            case "Half time" -> Status.HALF_TIME;
+            case "Second half" -> Status.SECOND_HALF;
+            case "Extra time" -> Status.EXTRA_TIME;
+            case "Penalties" -> Status.PENALTIES;
+            case "Finished", "Finished after extra time", "Finished after penalties", "Awarded" -> Status.FINISHED;
+            default -> throw new IllegalStateException("UNKNOWN_STATUS");
+        };
+        var score = pair(row.at("/state/score/current"));
+        var penalties = pair(row.at("/state/score/penalties"));
+        if ((status==Status.FINISHED && score==null)
+                || (description.equals("Finished after penalties") && penalties==null)
+                || (penalties!=null && (score==null || (!playoff && score.home()!=score.away())
+                    || (status!=Status.PENALTIES && status!=Status.FINISHED)
+                    || (status==Status.FINISHED && penalties.home()==penalties.away()))))
+            throw new IllegalStateException("AMBIGUOUS_SCORE");
+
+        Instant kickoff = null;
+        LocalDate day = null;
+        if (row.hasNonNull("date")) {
+            String date = row.path("date").asString("");
+            if (date.length()==10) day = LocalDate.parse(date);
+            else {
+                kickoff = OffsetDateTime.parse(date).toInstant();
+                day = kickoff.atZone(scope.zone()).toLocalDate();
+            }
+        } else if (status!=Status.POSTPONED && status!=Status.CANCELLED)
+            throw new IllegalStateException("MISSING_FIXTURE_DATE");
+        var finished = row.hasNonNull("finishedAt") ? OffsetDateTime.parse(row.path("finishedAt").asString()).toInstant() : null;
+        if (finished!=null && (status!=Status.FINISHED || kickoff!=null && finished.isBefore(kickoff)))
+            throw new IllegalStateException("INVALID_FINISH");
+        return new Fixture(id,new FootballSource.Season(scope.league().id(),scope.season().year()),
+            playoff ? "Relegation Round" : "Regular Season",round,home,away,kickoff,day,scope.zone(),
+            status,score,penalties,finished);
+    }
+
+    private static Team team(JsonNode node) {
+        long id = identifier(node.path("id"));
+        if (id<=0 || !node.path("name").isString() || node.path("name").asString().isBlank())
+            throw new IllegalStateException("INVALID_TEAM");
+        return new Team(id,node.path("name").asString().strip());
+    }
+
+    static Score pair(JsonNode node) {
+        if (node.isMissingNode() || node.isNull()) return null;
+        if (!node.isString() || !node.asString().matches("[0-9]{1,3} *- *[0-9]{1,3}"))
+            throw new IllegalStateException("INVALID_SCORE");
+        var parts = node.asString().split(" *- *");
+        return new Score(Integer.parseInt(parts[0]),Integer.parseInt(parts[1]));
+    }
+
+    public static void saveHighlightly(JdbcTemplate db, ProviderIdentity ids, CatalogImporter.Scope scope,
+                                       long run, Fixture game) {
+        var kind = ProviderIdentity.Kind.FIXTURE;
+        ids.bindExistingFixture(game.id(),scope.season(),scope.stages().get(game.stage()),game.round(),
+            scope.teams().get(game.home().id()),scope.teams().get(game.away().id()),game.kickoff());
+        Long internal = ids.internal(kind,HIGHLIGHTLY,game.id());
+        LocalDate day = game.scheduledDate();
+        if (day==null && internal!=null)
+            day = db.queryForObject("select scheduled_date from fixture where id=?",LocalDate.class,internal);
+        if (day==null) throw new IllegalStateException("MISSING_FIXTURE_DATE");
+        var score = game.score();
+        var pen = game.penalties();
+        // Preserve the original owner columns for previously mapped fixtures.
+        String sql = internal==null ? """
+            insert into fixture(season_id,stage_id,round,home_id,away_id,kickoff_at,scheduled_date,schedule_zone,
+                status,home_goals,away_goals,home_pen,away_pen,finished_at,schedule_import,provider,external_id)
+            values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'highlightly',?) returning id
+            """ : """
+            update fixture set season_id=?,stage_id=?,round=?,home_id=?,away_id=?,kickoff_at=?,scheduled_date=?,
+                schedule_zone=?,status=?,home_goals=?,away_goals=?,home_pen=?,away_pen=?,finished_at=?,schedule_import=?
+            where id=? returning id
+            """;
+        long id = db.queryForObject(sql,Long.class,scope.season(),scope.stages().get(game.stage()),game.round(),
+            scope.teams().get(game.home().id()),scope.teams().get(game.away().id()),
+            game.kickoff()==null ? null : Timestamp.from(game.kickoff()),day,game.zone().getId(),game.status().name(),
+            score==null ? null : score.home(),score==null ? null : score.away(),
+            pen==null ? null : pen.home(),pen==null ? null : pen.away(),
+            game.finishedAt()==null ? null : Timestamp.from(game.finishedAt()),run,internal==null ? game.id() : internal);
+        if (internal==null) ids.bind(kind,HIGHLIGHTLY,game.id(),id,"/matches fixture");
     }
 
     record Season(long id, int league, int year, long stage) {}
@@ -34,7 +143,7 @@ public class FixtureImporter {
             left join publication p on p.provider=l.provider and p.scope='fixtures:'||s.id
             where l.provider=? order by p.confirmed_at nulls first,l.id
             """, (rs,n) -> new Season(rs.getLong(1),rs.getInt(2),rs.getInt(3),rs.getLong(4)),
-            current ? 0 : 1, ImportPublisher.PROVIDER);
+            current ? 0 : 1, vn.football.ingestion.FootballSource.ARCHIVE);
         FootballClient.syncIndependent(client,seasons,season -> {
             long run = publisher.begin("fixtures:" + season.id());
             try {
@@ -170,10 +279,10 @@ public class FixtureImporter {
                 scheduled_date=excluded.scheduled_date,schedule_zone=excluded.schedule_zone,status=excluded.status,
                 home_goals=excluded.home_goals,away_goals=excluded.away_goals,
                 home_pen=excluded.home_pen,away_pen=excluded.away_pen
-            """, ImportPublisher.PROVIDER,row.id(),season.id(),stage,row.round(),
+            """, vn.football.ingestion.FootballSource.ARCHIVE,row.id(),season.id(),stage,row.round(),
             row.code().equals("TBD") ? null : date,date.toLocalDate(),date.getOffset().toString(),status(row.code()),
             result.home(),result.away(),result.homePen(),result.awayPen(),
-            ImportPublisher.PROVIDER,row.home(),row.away());
+            vn.football.ingestion.FootballSource.ARCHIVE,row.home(),row.away());
         if (changed!=1) throw new IllegalStateException("UNKNOWN_TEAM");
     }
 }

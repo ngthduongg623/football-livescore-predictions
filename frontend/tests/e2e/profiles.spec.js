@@ -133,3 +133,43 @@ test('missing squad preserves team form and fixtures until recovery', async ({ p
   await page.reload()
   await expect(page.getByRole('link', { name: /Minh Quân/ })).toBeVisible()
 })
+
+test('Highlightly partial search keeps zero goals distinct from missing assists after transfer', async ({ page }) => {
+  await page.route('**/api/v1/players/*?*', async (route) => {
+    const response = await route.fetch()
+    const json = await response.json()
+    json.meta.mode = 'REAL'
+    json.data.assists = null
+    if (json.data.team.name === 'Hà Nội') json.data.goals = 0
+    await route.fulfill({ response, json })
+  })
+  await page.goto('/search?q=INH%20Quân')
+  await page.locator('a[href^="/players/"]').filter({ hasText: 'Hà Nội' }).click()
+  await expect(page.getByTestId('goals')).toHaveText('0')
+  await expect(page.getByTestId('assists')).toHaveText('Chưa có dữ liệu')
+  await page.getByLabel('Đội bóng').selectOption({ label: 'Hải Phòng' })
+  await expect(page.getByTestId('goals')).toHaveText('2')
+  await expect(page.getByTestId('assists')).toHaveText('Chưa có dữ liệu')
+})
+
+test('season switch keeps the penalty win in form when the squad is missing', async ({ page }) => {
+  await page.route('**/api/v1/teams/*?*', async (route) => {
+    const response = await route.fetch()
+    const json = await response.json()
+    json.meta.stale = true
+    json.data.squad = null
+    await route.fulfill({ response, json })
+  })
+  await page.goto('/?date=2026-12-28')
+  await page.getByRole('link', { name: 'Giải mẫu Bắc' }).click()
+  const season = page.getByLabel('Mùa giải')
+  await season.selectOption({ label: '2025/2026' })
+  await expect(page.locator('tbody tr').first()).toContainText('Hải Phòng')
+  await season.selectOption({ label: '2026/2027' })
+  await page.getByRole('table').getByRole('link', { name: 'Hà Nội', exact: true }).click()
+  await expect(page.getByText('Chưa có dữ liệu đội hình cho mùa này.')).toBeVisible()
+  const card = page.locator('a[data-match]').filter({ hasText: 'Luân lưu 4–3' }).first()
+  const id = await card.getAttribute('data-match')
+  await expect(page.locator('.outcomes a.W[href^="/matches/' + id + '?"]')).toHaveText('Thắng')
+  await expect(page.getByText(/3 thắng.*1 hòa.*1 thua/)).toBeVisible()
+})

@@ -43,12 +43,29 @@ class SyncSchedulerTest {
     }
 
     @Test
-    void realOnly() {
-        var profiles = Profiles.of(SyncScheduler.class.getAnnotation(Profile.class).value());
-        assertTrue(profiles.matches(Set.of("local","real")::contains));
-        for (var disabled : List.of("demo", "coverage")) {
-            assertFalse(profiles.matches(Set.of("real", disabled)::contains));
+    void realAndProbeCannotStartTheArchiveScheduler() {
+        assertFalse(SyncScheduler.class.isAnnotationPresent(org.springframework.stereotype.Component.class));
+        var profiles=Profiles.of(ArchiveClient.class.getAnnotation(Profile.class).value());
+        assertTrue(profiles.matches(Set.of("free")::contains));
+        for (var disabled : List.of("demo","real","probe"))
+            assertFalse(profiles.matches(Set.of("free",disabled)::contains));
+
+        var env=new org.springframework.mock.env.MockEnvironment();
+        env.setActiveProfiles("real");
+        var guard=new RealSyncGuard(env,mock(org.springframework.jdbc.core.JdbcTemplate.class),
+            mock(org.springframework.transaction.PlatformTransactionManager.class),new tools.jackson.databind.json.JsonMapper(),
+            mock(SyncScheduler.Real.class));
+        assertDoesNotThrow(()->guard.run(null));
+        env.setProperty("football.ingestion.enabled","true");
+        for(var id:List.of("", "broken")) {
+            env.setProperty("football.coverage.run-id",id);
+            assertEquals("COVERAGE_RUN_ID_REQUIRED",assertThrows(IllegalStateException.class,
+                ()->guard.run(null)).getMessage());
         }
+        env.setProperty("football.coverage.run-id",UUID.randomUUID().toString());
+        assertThrows(IllegalStateException.class,()->guard.run(null));
+        env.setActiveProfiles("real","production");
+        assertEquals("READ_ONLY_PRODUCTION",assertThrows(IllegalStateException.class,()->guard.run(null)).getMessage());
     }
 
     @Test

@@ -14,7 +14,7 @@ class ConcurrentSelectionIT extends FavoriteFixture {
         var release=new CompletableFuture<Void>();
         try(var pool=Executors.newFixedThreadPool(2)) {
             var first=pool.submit(()->tx.executeWithoutResult(status->{
-                service.change(a,true,1,true);
+                service.change(a,SelectionRepository.Kind.teams,1,true);
                 pending.countDown();
                 release.orTimeout(10,TimeUnit.SECONDS).join();
             }));

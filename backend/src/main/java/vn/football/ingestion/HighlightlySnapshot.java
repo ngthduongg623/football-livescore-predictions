@@ -1,8 +1,18 @@
 package vn.football.ingestion;
 
-import java.time.*;
-import java.util.*;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+
 import org.springframework.jdbc.core.JdbcTemplate;
+
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import static vn.football.ingestion.CoverageGate.require;
@@ -25,6 +35,7 @@ final class HighlightlySnapshot implements FootballSource {
         this.json=json;
     }
 
+    @Override
     public String provider() { return HIGHLIGHTLY; }
 
     private long publication(String scope) {
@@ -46,6 +57,7 @@ final class HighlightlySnapshot implements FootballSource {
         return timestamp==null?null:timestamp.toInstant();
     }
 
+    @Override
     public List<Fixture> schedule(Season season) {
         long id=seasonId(season);
         return db.query("""
@@ -72,6 +84,7 @@ final class HighlightlySnapshot implements FootballSource {
             },id,publication("fixtures:"+id));
     }
 
+    @Override
     public Detail detail(long fixtureId) {
         if(!internal.containsKey(fixtureId)) {
             var season=db.queryForObject("""
@@ -103,6 +116,7 @@ final class HighlightlySnapshot implements FootballSource {
         return new Detail(fixtures.get(fixtureId),events,stats);
     }
 
+    @Override
     public List<Table> standings(Season season) {
         var result=new ArrayList<Table>();
         for(var group:db.queryForList("select id,name,group_code from stage where has_table and season_id=?",seasonId(season))) {
@@ -129,6 +143,7 @@ final class HighlightlySnapshot implements FootballSource {
         return result;
     }
 
+    @Override
     public List<Player> profiles(Season season,long teamId) {
         publication("players:"+seasonId(season));
         return db.query("""

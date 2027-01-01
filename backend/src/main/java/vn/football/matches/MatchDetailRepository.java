@@ -48,7 +48,11 @@ public class MatchDetailRepository {
         if (matches.isEmpty()) throw new Failure(404);
         var match = matches.getFirst();
         var meta = metadata(source,match);
-        if (source.highlightly() && !"FINISHED".equals(match.status()))
+        if (source.highlightly() && !"FINISHED".equals(match.status()) && !db.queryForObject("""
+            select exists(select from publication p join import_run r on r.id=p.import_id
+              join provider_batch b using(batch_id) where b.status='ACTIVE' and p.provider='highlightly'
+              and p.scope=?)
+            """,Boolean.class,"details:"+id))
             return new ApiResponse<>(new Detail(match,List.of(),new Comparison(EMPTY,EMPTY)),meta);
         var events = db.query("""
             select e.*,p.name player_name,r.name related_player_name from match_event e

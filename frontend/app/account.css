@@ -24,12 +24,12 @@
   border-radius: 18px;
   border: 1px solid var(--line);
 }
-.accountCard::backdrop { background: #020b10c9; }
+.accountCard::backdrop { background: var(--overlay); }
 .accountCard h2, .accountCard h1 { margin: 0 0 14px; font-size: 24px; }
 .accountCard label { display: grid; gap: 4px; margin-bottom: 12px; }
 .accountCard input { min-width: 0; background: var(--bg); cursor: text; }
-.accountCard p { color: #c1d1d8; }
-.accountCard .accountPrimary { width: 100%; background: var(--lime); color: #112119; font-weight: bold; }
+.accountCard p { color: var(--dim); }
+.accountCard .accountPrimary { width: 100%; background: var(--lime); color: var(--accentInk); font-weight: bold; }
 .accountCard button:disabled { opacity: .6; }
 .accountOptions { justify-content: flex-start; }
 .completeAccount { margin: 10vh auto; }

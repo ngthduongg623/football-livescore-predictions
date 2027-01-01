@@ -45,6 +45,7 @@ test('persistent mismatch blocks writes until explicit retry',async({page})=>{
   await page.route('**/auth/session',route=>route.fulfill({json:{data:{
     viewId,email:'fixture@example.test',expiresAt:new Date(Date.now()+600000).toISOString()
   }}}))
+  await page.route('**/api/v1/notifications?*',r=>r.fulfill({json:{meta,data:{viewId,items:[],unreadCount:0}}}))
   await page.route('**/api/v1/favorites',route=>route.fulfill({json:{meta,data:{
     viewId,teams:[{id:'1',available:false}],matches:[]
   }}}))
@@ -205,6 +206,7 @@ test('provider rollback preserves new saved ids privately and allows removal', a
     await p.route('**/auth/session', r => r.fulfill({ json: { data: {
       viewId, email: viewId+'@example.test', expiresAt: new Date(Date.now()+600000).toISOString(),
     } } }))
+    await p.route('**/api/v1/notifications?*',r=>r.fulfill({json:{meta,data:{viewId,items:[],unreadCount:0}}}))
     await p.route('**/api/v1/favorites', r => r.fulfill({ json: { meta, data: {
       viewId, teams: [], matches: [...mine].map(id => ({ id, available:false })),
     } } }))

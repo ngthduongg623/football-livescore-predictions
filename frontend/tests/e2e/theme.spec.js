@@ -1,0 +1,26 @@
+import {test,expect} from '@playwright/test'
+test.use({colorScheme:'dark'})
+test('mặc định sáng, lưu tối và báo lỗi ghi',async({page})=>{
+  await page.goto('/settings')
+  const root=page.locator('html')
+  await expect(root).toHaveAttribute('data-theme','light')
+  const dark=page.getByRole('radio',{name:'Tối'})
+  await dark.check()
+  await page.reload()
+  await expect(root).toHaveAttribute('data-theme','dark')
+  await expect(dark).toBeChecked()
+  await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('quota')}})
+  await page.getByRole('radio',{name:'Sáng'}).click()
+  await expect(page.getByText(/Không thể lưu giao diện/)).toBeVisible()
+  await expect(root).toHaveAttribute('data-theme','dark')
+})
+
+test('đổi giao diện giữ ngày và bộ lọc giải khi trở về lịch',async({page})=>{
+  await page.goto('/?date=2026-12-28&leagueId=1')
+  await page.getByRole('link',{name:'Cài đặt'}).click()
+  await page.getByRole('radio',{name:'Tối'}).check()
+  await page.getByRole('link',{name:'Lịch thi đấu',exact:true}).click()
+  await expect(page.getByLabel('Ngày thi đấu')).toHaveValue('2026-12-28')
+  await expect(page.getByLabel('Lọc giải đấu')).toHaveValue('1')
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark')
+})

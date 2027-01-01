@@ -24,13 +24,14 @@ public class SyncScheduler {
         var now=clock.instant();
         return last.keySet().stream().filter(work->{
             var interval=switch(work.split(":")[0]) {
+                case "live","events" -> Duration.ofMinutes(1);
                 case "catalog","previous" -> Duration.ofDays(7);
                 case "missing" -> Duration.ofHours(6);
                 case "detail" -> Duration.ofHours(6);
                 default -> Duration.ofDays(1);
             };
             return work.equals(interrupted) || !last.get(work).plus(interval).isAfter(now);
-        }).sorted(Comparator.<String>comparingInt(work->work.equals(interrupted)?-1:
+        }).sorted(Comparator.<String>comparingInt(work->work.startsWith("live:")?-3:work.startsWith("events:")?-2:work.equals(interrupted)?-1:
                 work.startsWith("players:")?1:work.startsWith("missing:")?3:work.startsWith("detail:")?2:0)
             .thenComparing(last::get).thenComparing(Comparator.naturalOrder())).toList();
     }
@@ -61,7 +62,7 @@ public class SyncScheduler {
 
         void enable(UUID batch) { enabled=batch; }
 
-        @Scheduled(fixedDelay=60000)
+        @Scheduled(fixedRate=60000)
         public synchronized void tick() {
             if (enabled==null) return;
             run(java.time.Clock.systemUTC());
@@ -97,6 +98,18 @@ public class SyncScheduler {
                 last.put((confirmed==null?"detail:":"missing:")+rs.getLong(1),
                     confirmed==null?epoch:confirmed.toInstant());
             },enabled);
+            // One schedule refresh per season. Keep polling live games past expected end.
+            db.query("""
+                select f.season_id,f.id,f.status from fixture f
+                join publication p on p.import_id=f.schedule_import and p.scope='fixtures:'||f.season_id
+                join import_run r on r.id=p.import_id
+                where r.batch_id=? and (f.status in ('FIRST_HALF','HALF_TIME','SECOND_HALF','EXTRA_TIME','PENALTIES')
+                    or (f.status='SCHEDULED' and f.kickoff_at between ?::timestamptz-interval '6 hours'
+                      and ?::timestamptz+interval '30 minutes'))
+                """, rs -> {
+                    last.put("live:"+rs.getLong(1),epoch);
+                    if(!"SCHEDULED".equals(rs.getString(3)))last.put("events:"+rs.getLong(2),epoch);
+                },enabled,java.sql.Timestamp.from(clock.instant()),java.sql.Timestamp.from(clock.instant()));
             db.query("select work,checked_at from sync_due where batch_id=?",rs->{
                 String key=rs.getString(1);
                 if(last.containsKey(key)) last.put(key,rs.getTimestamp(2).toInstant());
@@ -125,7 +138,12 @@ public class SyncScheduler {
                                 var scope=input.season(id,false);
                                 players.refresh(id,input.json().readTree(directory.resolve(scope.league()+"-"+scope.year()+".json").toFile()));
                             }
-                            case "detail","missing" -> details.refresh(id,now);
+                            case "live" -> {
+                                schedules.refreshSeason(input,id,now);
+                                mark("current:"+id+":schedule",now);
+                                mark("previous:"+id+":schedule",now);
+                            }
+                            case "events","detail","missing" -> details.refresh(id,now);
                             default -> {
                                 if(!db.queryForObject("""
                                     select exists(select from sync_due where batch_id=? and work=? and checked_at>=?)
@@ -143,6 +161,7 @@ public class SyncScheduler {
                     }
                     log.warn("Highlightly sync deferred scope={} type={}",key,e.getClass().getSimpleName());
                     if(Set.of("AUTH","MISSING_KEY","PLAN_RESTRICTION").contains(String.valueOf(e.getMessage()))) return;
+                    if(key.startsWith("live:") || key.startsWith("events:")) continue;
                 }
                 mark(key,now);
             }

@@ -1,3 +1,4 @@
+import { usePriority } from '../lib/favorites'
 import FavoriteButton from './FavoriteButton'
 import Link from 'next/link'
 import { time } from '../lib/time'
@@ -36,9 +37,10 @@ function Team({ team }) {
 export default function MatchCard({ match, mode, href, onOpen }) {
   const { home, away, kickoffAt, status, score, penalties, minute } = match
   const sim = mode === 'SIMULATION'
+  const { labels } = usePriority()
   const Row = href ? Link : 'article'
   return (
-    <><Row className="match" data-match={match.id} id={'match-' + match.id} href={href} onClick={onOpen}>
+    <>{!sim && labels(match).map(label => <small key={label} data-priority={match.id}>★ {label} </small>)}<Row className="match" data-match={match.id} id={'match-' + match.id} href={href} onClick={onOpen}>
       <div className="status">
         {sim && <small>Mô phỏng</small>}
         {kickoffAt && <time dateTime={kickoffAt}>{time(kickoffAt)}</time>}

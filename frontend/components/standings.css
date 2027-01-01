@@ -15,7 +15,7 @@
 .rank-filters select {
   min-width: 0;
   width: 100%;
-  color: white;
+  color: var(--ink);
   font-size: 15px;
 }
 .ranking h2 {
@@ -48,7 +48,7 @@
 }
 .ranking tbody tr:first-child td:first-child span {
   background: var(--lime);
-  color: var(--bg);
+  color: var(--accentInk);
 }
 .ranking td:first-child span {
   display: inline-grid;
@@ -63,7 +63,7 @@
   color: var(--lime);
   font-size: 18px;
   font-weight: bold;
-  background: #baff5908;
+  background: var(--highlight);
 }
 .rank-times,
 .rank-key {
@@ -76,7 +76,7 @@
   margin: 0;
 }
 .rank-times time {
-  color: white;
+  color: var(--ink);
 }
 .rank-key {
   padding-top: 0;

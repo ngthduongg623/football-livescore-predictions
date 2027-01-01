@@ -1,5 +1,5 @@
 .scoreboard .match {
-  background: radial-gradient(ellipse at top, #174739, #102427 80%);
+  background: radial-gradient(ellipse at top, var(--score), var(--scoreEnd) 80%);
   padding-block: 32px;
 }
 .scoreboard .result b {
@@ -38,14 +38,14 @@
 }
 .event[data-kind='REVOKED'] div,
 .event[data-kind='RED_CARD'] div {
-  border-color: #ff867c;
+  border-color: var(--error);
 }
 .event[data-kind='YELLOW_CARD'] div {
-  border-color: #ffcf57;
+  border-color: var(--yellow);
 }
 .event[data-kind='SUBSTITUTION'] div,
 .event[data-kind='VAR'] div {
-  border-color: #64d8ec;
+  border-color: var(--focus);
 }
 .event small,
 .event span + span {
@@ -71,7 +71,7 @@
   color: var(--lime);
 }
 .comparison th:last-child {
-  color: #75d3ff;
+  color: var(--blue);
 }
 .comparison td {
   font-size: 18px;
@@ -87,7 +87,7 @@
 .comparison .split {
   display: block;
   height: 5px;
-  background: #75d3ff;
+  background: var(--blue);
   border-radius: 3px;
   overflow: hidden;
   margin: 7px auto 0;

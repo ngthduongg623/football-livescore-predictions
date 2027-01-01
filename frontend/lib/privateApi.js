@@ -12,9 +12,10 @@ export function createPrivateApi(send = fetch) {
   }
 
   async function request(path, method = 'GET', data) {
-    if (!/^(auth|favorites)(\/|\?|$)/.test(path) || path.includes('..')) {
+    if (!/^(auth|favorites|notifications)(\/|\?|$)/.test(path) || path.includes('..')) {
       throw new TypeError('Invalid private route')
     }
+    const scoped = /^(favorites|notifications)(\/|\?|$)/.test(path)
     const { signal } = generation
     const owner = view
     const headers = { Accept: 'application/json' }
@@ -37,7 +38,7 @@ export function createPrivateApi(send = fetch) {
         if (csrf === pending) csrf = undefined
       }
       ensureCurrent()
-      if (path.startsWith('favorites/') && !owner) throw stale()
+      if (scoped && !owner) throw stale()
       if (owner) headers['X-Session-View'] = owner
     }
     if (data !== undefined) headers['Content-Type'] = 'application/json'
@@ -57,7 +58,7 @@ export function createPrivateApi(send = fetch) {
     if (response.status === 403 || path === 'auth/login' || path === 'auth/logout') csrf = undefined
     if (!response.ok) {
       const { status } = response
-      if (status === 401 || status === 409) setView(null)
+      if (status === 401 || (status === 409 && body?.error?.code !== 'VERSION_CONFLICT')) setView(null)
       throw Object.assign(new Error(body?.error?.message || 'Yêu cầu thất bại'), {
         status, code: body?.error?.code, retryable: body?.error?.retryable ?? false,
         retryAfter: response.headers.get('Retry-After'),
@@ -66,8 +67,8 @@ export function createPrivateApi(send = fetch) {
     if (path === 'auth/logout') setView(null)
     if (response.status === 204) return null
     if (!body?.data) throw new Error('Phản hồi không hợp lệ')
-    if (path.startsWith('favorites') && (!view || body.data.viewId !== view)) throw stale()
-    return path.startsWith('favorites') && body.meta ? { ...body.data, meta: body.meta } : body.data
+    if (scoped && (!view || body.data.viewId !== view)) throw stale()
+    return scoped && body.meta ? { ...body.data, meta: body.meta } : body.data
   }
 
   return { setView, request, isolated: () => createPrivateApi(send) }

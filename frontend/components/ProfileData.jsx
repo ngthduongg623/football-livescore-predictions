@@ -10,23 +10,27 @@ export function rememberMatch(url, id, prefix = 'match-') {
   pendingTeam = { url, position: rememberPosition({}, prefix + id) }
 }
 
-export default function ProfileData({ path, params, children }) {
+export default function ProfileData({ path, params, privateApi, children }) {
   const query = new URLSearchParams(params).toString()
   return (
-    <Request key={path + '?' + query} path={path} query={query}>
+    <Request key={path + '?' + query} path={path} query={query} privateApi={privateApi}>
       {children}
     </Request>
   )
 }
 
-function Request({ path, query, children }) {
+function Request({ path, query, privateApi, children }) {
   const [state, setState] = useState({ loading: true })
   const [attempt, retry] = useState(0)
   useEffect(() => {
     const load = createLatestRequest(setState, (error) => setState({ error }))
-    load((signal) => getData(path, Object.fromEntries(new URLSearchParams(query)), signal))
+    load(async signal => {
+      if (!privateApi) return getData(path, Object.fromEntries(new URLSearchParams(query)), signal)
+      const {meta, ...data} = await privateApi.request(path + '?' + query)
+      return {meta, data}
+    })
     return load.cancel
-  }, [path, query, attempt])
+  }, [path, query, attempt, privateApi])
   useEffect(() => {
     if (!state.data) return
     const returning = pendingTeam?.url === location.pathname + location.search

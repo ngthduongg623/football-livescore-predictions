@@ -1,11 +1,12 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { useRefresh } from '../lib/notifications'
 import Link from 'next/link'
 import { getData, createLatestRequest } from '../lib/api'
 import { localDay, shift } from '../lib/time'
 import { rememberPosition, restorePosition } from '../lib/navigation'
 import DataState from './DataState'
-import { useScheduleSelections } from '../lib/favorites'
+import { usePriority, useScheduleSelections } from '../lib/favorites'
 import MatchCard from './MatchCard'
 import Shell, { Hero } from './Shell'
 
@@ -17,12 +18,15 @@ function readFilters() {
   const value = query.get('date')
   return {
     date: /^\d{4}-\d{2}-\d{2}$/.test(value) && !isNaN(Date.parse(value)) ? value : localDay(),
+    ...(['fromTime','toTime'].every(k=>/^\d{10,15}$/.test(query.get(k))) ?
+      {fromTime:query.get('fromTime'),toTime:query.get('toTime')} : {}),
     leagueId: query.get('leagueId') || '',
     tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
   }
 }
 
-function url({ date, leagueId }) {
+function url({ date, leagueId, fromTime, toTime }) {
+  if(fromTime)return '/?' + new URLSearchParams({date,fromTime,toTime,...(leagueId?{leagueId}:{})})
   return '/?' + new URLSearchParams(leagueId ? { date, leagueId } : { date })
 }
 
@@ -64,6 +68,7 @@ export default function Schedule() {
   const [leagues, setLeagues] = useState([])
   const [state, setState] = useState({ loading: true })
   const [retry, setRetry] = useState(0)
+  useRefresh(() => setRetry(n => n + 1))
   useEffect(() => {
     const read = () => setFilters(readFilters())
     let active = true
@@ -101,7 +106,7 @@ export default function Schedule() {
   }, [filters, retry])
   const { date, leagueId, tz } = filters ?? {}
   useScheduleSelections(date, leagueId)
-  const change = (patch) => setFilters({ ...filters, ...patch })
+  const change = (patch) => setFilters({ ...filters, ...(patch.date ? {fromTime:null,toTime:null}:{}), ...patch })
   const back = filters ? url(filters) : '/'
   useEffect(() => {
     if (!state.data || state.key !== back || state.loading) return
@@ -109,10 +114,12 @@ export default function Schedule() {
     if (!saved) return
     const frame = requestAnimationFrame(() => {
       restorePosition(saved)
+      history.replaceState({ ...history.state, footballPosition: null }, '')
       pendingReturn = null
     })
     return () => cancelAnimationFrame(frame)
   }, [state, back])
+  const { saved, labels, first } = usePriority()
   const matches = state.data || []
   const missing = state.meta?.unconfirmedLeagueIds ?? []
   const retrySchedule = () => {
@@ -143,14 +150,15 @@ export default function Schedule() {
               onChange={(e) => change({ leagueId: e.target.value })}
             >
               <option value="">Tất cả giải đấu</option>
-              {leagues.map((l) => (
+              {first(leagues, l => saved('leagues', l.id)).map((l) => (
                 <option key={l.id} value={l.id}>
-                  {l.name}
+                  {saved('leagues', l.id) && '★ Giải yêu thích · '}{l.name}
                 </option>
               ))}
             </select>
             {leagueId && <button onClick={() => change({ leagueId: '' })}>Xóa lọc</button>}
           </div>
+          {filters.fromTime && <p role="status">Kết quả xác nhận từ {new Date(+filters.fromTime).toLocaleString('vi-VN')} đến {new Date(+filters.toTime).toLocaleString('vi-VN')}. <button onClick={()=>change({date})}>Xem lịch ngày</button></p>}
           <Calendar date={date} change={(date) => change({ date })} />
         </>
       )}
@@ -173,13 +181,13 @@ export default function Schedule() {
             )}
           </div>
         )}
-        {leagues.map((league) => {
+        {[true, false].flatMap(priority => leagues.map((league) => {
           const groups = Map.groupBy(
-            matches.filter((m) => m.league.id === league.id),
+            matches.filter((m) => m.league.id === league.id && Boolean(labels(m).length) === priority),
             (m) => m.seasonId,
           )
           return Array.from(groups, ([seasonId, group]) => {
-            const anchor = 'league-' + league.id + '-' + seasonId
+            const anchor = 'league-' + league.id + '-' + seasonId + (priority ? '-priority' : '')
             const season = league.seasons?.find((s) => s.id === seasonId)
             const playoff = season?.stages.find((stage) =>
               stage.name === 'Relegation Round' && group.every((m) => m.stageId === stage.id),
@@ -216,7 +224,7 @@ export default function Schedule() {
               </section>
             )
           })
-        })}
+        }))}
       </DataState>
       {state.meta?.mode === 'DEMO' && !matches.length && date !== '2026-12-28' && (
         <button onClick={() => change({ date: '2026-12-28' })}>Xem lịch mẫu 28/12/2026</button>

@@ -4,6 +4,11 @@ auth:
   public-path: ${JWT_PUBLIC_KEY_PATH:/run/jwt/public.pem}
 
 spring:
+  task:
+    scheduling:
+      # Keep the five-second reminder check independent of slow provider calls.
+      pool:
+        size: 3
   mail:
     host: ${SPRING_MAIL_HOST:mailpit}
     port: ${SPRING_MAIL_PORT:1025}
@@ -19,6 +24,9 @@ spring:
     password: ${POSTGRES_PASSWORD}
 
 football:
+  push:
+    enabled: ${PUSH_ENABLED:false}
+    public-key: ${VAPID_PUBLIC_KEY:}
   ingestion:
     enabled: false
     daily-limit: ${FOOTBALL_DAILY_LIMIT:100}
@@ -70,3 +78,26 @@ spring:
       mail.smtp.starttls.required: true
       mail.smtp.ssl.checkserveridentity: true
       mail.debug: false
+
+---
+spring:
+  config:
+    activate:
+      on-profile: sender
+  main:
+    web-application-type: none
+  flyway:
+    enabled: false
+football:
+  push:
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: "sender & production"
+  datasource:
+    username: football_${spring.flyway.default-schema:public}_sender
+    password: ${SENDER_PASSWORD}

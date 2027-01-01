@@ -47,7 +47,7 @@
   justify-content: space-between;
 }
 .profile-row:hover {
-  background: #21313a;
+  background: var(--hover);
 }
 .profile-row span,
 .fixture-date,
@@ -83,11 +83,11 @@
 }
 .outcomes .W {
   color: var(--lime);
-  background: #264532;
+  background: var(--win);
 }
 .outcomes .L {
-  color: #ffafaf;
-  background: #492c32;
+  color: var(--error);
+  background: var(--loss);
 }
 .fixture-date {
   padding: 12px 22px 0;

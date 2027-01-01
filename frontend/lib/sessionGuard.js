@@ -1,3 +1,5 @@
+import { clearNotifications } from './push'
+import { clearInboxPosition } from './navigation'
 import { flushSync } from 'react-dom'
 
 const key = 'football-session-change'
@@ -23,6 +25,7 @@ export function watchSession(api, display) {
   }
   function hide(reason = '', pending = false) {
     stop()
+    if (!pending) { clearInboxPosition(); clearNotifications() }
     display(pending ? undefined : null, reason)
   }
   function expire() {
@@ -35,6 +38,7 @@ export function watchSession(api, display) {
     pendingLogout = null
     if (view !== data.viewId) {
       stop()
+      clearNotifications()
       view = data.viewId
       api.setView(view)
       display(data)

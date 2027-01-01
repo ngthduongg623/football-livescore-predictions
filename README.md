@@ -130,3 +130,14 @@ try {
 - **A container fails to start.** Run `docker compose logs --tail 100` and check the database credentials and port availability. PostgreSQL runs `db/init/` only when it initializes an empty volume.
 
 See the [Vietnamese verification guide](specs/001-track-football/quickstart.md) for additional setup commands and manual test scenarios.
+
+
+## Thông báo và Cài đặt
+
+Mọi người có thể mở /settings, chọn Sáng (mặc định) hoặc Tối và bật/tắt đẩy cho trình duyệt hiện tại. Phông Be Vietnam Pro và Noto Sans được đóng gói cục bộ. Khách bật đẩy chọn giờ Việt Nam cho bản tin kết quả, tối đa một lần mỗi ngày. Thành viên nhận diễn biến liên quan đến trận, đội hoặc giải yêu thích và có thể chỉnh 10 loại tin theo tài khoản. Tắt đẩy vẫn giữ hộp tin /notifications trong 720 giờ.
+
+1. Nâng cấp đến V23, kiểm tra quyền và hộp tin với PUSH_ENABLED=false. Chưa chạy tiến trình đồng bộ Real. Kiểm tra ưu tiên sau khi lọc và tính riêng tư khi đổi phiên.
+2. Trên bản thử Real có nguồn hợp lệ, bật REAL_SYNC_ENABLED=true để chạy nhập và nhắc trước 15 phút. Kiểm tra lịch bị đổi hoặc hủy trước khi mở đẩy. Demo và kho Free không thay cho luồng trực tiếp.
+3. Trên Demo dùng khóa VAPID thử riêng, cấu hình PUBLIC_ORIGIN, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT và PUSH_ENABLED=true theo [quickstart](specs/003-add-notification-settings/quickstart.md). Chạy `docker compose --profile push up -d --build --wait`. Chỉ sender nhận khóa riêng. Không dùng sender Demo cho schema khác.
+
+Khi có lỗi, dừng sender và làm theo [quy trình phục hồi](specs/003-add-notification-settings/quickstart.md#dừng-và-khôi-phục). Trong thử nghiệm với bộ nhận giả, 2.000 lượt quá hạn không được gửi lại, 1.000 lượt mới được nhận. Phép thử không đo tốc độ nhà cung cấp. [Độ phủ](specs/003-add-notification-settings/coverage.md) còn thiếu quyết định phạt đền độc lập của Highlightly. [Báo cáo nghiệm thu](specs/003-add-notification-settings/validation.md) tách kết quả dữ liệu thử và nguồn thực.

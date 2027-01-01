@@ -1,12 +1,20 @@
 package vn.football.ingestion;
 
-import java.sql.*;
-import java.time.*;
-import java.util.*;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.*;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import static vn.football.ingestion.CoverageGate.require;
@@ -89,6 +97,8 @@ public final class ProviderSwitch {
     }
 
     record Work(Connection connection,JdbcTemplate db,DataSourceTransactionManager manager) implements AutoCloseable {
+    @Override
+    @SuppressWarnings("ConvertToTryWithResources")
         public void close() throws SQLException {
             try { connection.setSchema("public"); } finally { connection.close(); }
         }

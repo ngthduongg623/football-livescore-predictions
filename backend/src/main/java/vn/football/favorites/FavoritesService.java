@@ -24,7 +24,7 @@ public class FavoritesService {
     public ApiResponse<?> summary(Session session) {
         var matches=selections.matches(session.accountId(),null);
         return new ApiResponse<>(Map.of("viewId",session.viewId(),"teams",selections.teams(session.accountId(),null),
-            "matches",matches),selections.meta(matches));
+            "leagues",selections.leagues(session.accountId(),null),"matches",matches),selections.meta(matches));
     }
 
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
@@ -33,8 +33,8 @@ public class FavoritesService {
     }
 
     @Transactional
-    public void change(Session session,boolean team,long id,boolean save) {
+    public void change(Session session,SelectionRepository.Kind kind,long id,boolean save) {
         var current=sessions.lockCurrent(session);
-        selections.change(current.accountId(),team,id,save);
+        selections.change(current.accountId(),kind,id,save);
     }
 }

@@ -1,0 +1,62 @@
+[
+    {
+        "file":  "bevietnampro-OFL.txt",
+        "source":  "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/OFL.txt",
+        "sha256":  "6B7F8F73609A25EA78C891E34CF37B06F8A676B7EA986E941E43B009110F2A85"
+    },
+    {
+        "file":  "BeVietnamPro-Regular.ttf",
+        "source":  "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-Regular.ttf",
+        "sha256":  "CD1EF6E9D7DB28AD5CDB88A65CCBE693870E60D340B791F349D248342B4FE4C3"
+    },
+    {
+        "file":  "BeVietnamPro-Italic.ttf",
+        "source":  "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-Italic.ttf",
+        "sha256":  "A33EBB3F68E0E260A7D3874D64259AD309971A2DAF969E7CE5F444D70BCE535F"
+    },
+    {
+        "file":  "BeVietnamPro-SemiBold.ttf",
+        "source":  "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-SemiBold.ttf",
+        "sha256":  "BD8E27EB02720B9D91E59E4F10A90878643219F25CE6A8D9A4F06A8A88D3BB71"
+    },
+    {
+        "file":  "BeVietnamPro-SemiBoldItalic.ttf",
+        "source":  "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-SemiBoldItalic.ttf",
+        "sha256":  "F7DBF8A63F4B4A6F7D7F1F4F27443495D01475663BB8FE5CB1A6FC6740E82A27"
+    },
+    {
+        "file":  "BeVietnamPro-Bold.ttf",
+        "source":  "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-Bold.ttf",
+        "sha256":  "7F738FE5C43C8872807B20E2D30D42163618DE8A4DAF7F48A939ADAC32C16847"
+    },
+    {
+        "file":  "BeVietnamPro-BoldItalic.ttf",
+        "source":  "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-BoldItalic.ttf",
+        "sha256":  "A2A65BDF9B251BEB3D658AE691889D71CE63C0290940C87CA60B449CEB0BDAEE"
+    },
+    {
+        "file":  "BeVietnamPro-Black.ttf",
+        "source":  "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-Black.ttf",
+        "sha256":  "DD0EC461782DA7F4A58698B431A67C455CED7C09DEB9C40D7B47E61975D3FFDB"
+    },
+    {
+        "file":  "BeVietnamPro-BlackItalic.ttf",
+        "source":  "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/BeVietnamPro-BlackItalic.ttf",
+        "sha256":  "D55266C614D1FB013A6661C5CD1D98F31F2E03418D83E90F509B210F452C0CDF"
+    },
+    {
+        "file":  "notosans-OFL.txt",
+        "source":  "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/OFL.txt",
+        "sha256":  "CEE9892F9F0CC8FE882C9E9537EE6A89621D86EE7CEAF70B02E2B2B1C25C061A"
+    },
+    {
+        "file":  "NotoSans-Variable.ttf",
+        "source":  "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans[wdth,wght].ttf",
+        "sha256":  "BFB7BB691513F12E734DC346C03A03F784912432D7E3FA8E56EFCF906FE86B3D"
+    },
+    {
+        "file":  "NotoSans-Italic-Variable.ttf",
+        "source":  "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans-Italic[wdth,wght].ttf",
+        "sha256":  "58E6E0EBD1931B29A365AA2D3E2EE9A9E831A3AF7CF3AD1462D4E72154F0B291"
+    }
+]

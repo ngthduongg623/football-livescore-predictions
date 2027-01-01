@@ -10,7 +10,7 @@ export function sameSelections(summary, day) {
     return members.size === items.length && items.every(item => members.has(item.id))
   }
   return summary.viewId === day.viewId && equal(summary.teams, day.teamIds) &&
-    equal(summary.matches, day.matchIds)
+    equal(summary.matches, day.matchIds) && equal(summary.leagues ?? [], day.leagueIds ?? [])
 }
 
 export function useScheduleSelections(date, league) {
@@ -74,4 +74,16 @@ export function createSelections(api, viewId, publish, expire, uncertain = {}) {
     }
   }
   return { load, change, cancel: () => { cancelled = true; sequence++; data = undefined } }
+}
+
+export function usePriority() {
+  const data = useContext(Favorites)?.data
+  const saved = (kind, id) => !!data?.[kind]?.some(item => item.id === id)
+  const labels = match => [
+    saved('matches', match.id) && 'Trận yêu thích',
+    [match.home, match.away].some(t => saved('teams', t.id)) && 'Đội yêu thích',
+    saved('leagues', match.league?.id) && 'Giải yêu thích',
+  ].filter(Boolean)
+  const first = (items, predicate) => [...items.filter(predicate), ...items.filter(x => !predicate(x))]
+  return { saved, labels, first }
 }

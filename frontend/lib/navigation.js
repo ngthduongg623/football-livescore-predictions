@@ -51,3 +51,16 @@ export function restorePosition(position = history.state?.footballPosition) {
     window.scrollTo(0, 0)
   }
 }
+
+let inboxPosition
+export function rememberInbox(viewId, elementId, count) {
+  inboxPosition = { viewId, elementId, pages: Math.ceil(count / 20), offset: document.getElementById(elementId)?.getBoundingClientRect().top ?? 0 }
+}
+export function inboxPages(viewId) {
+  return inboxPosition?.viewId === viewId ? inboxPosition?.pages || 1 : 1
+}
+export function restoreInbox(viewId) {
+  if (inboxPosition?.viewId === viewId) restorePosition(inboxPosition)
+  inboxPosition = undefined
+}
+export function clearInboxPosition() { inboxPosition = undefined }

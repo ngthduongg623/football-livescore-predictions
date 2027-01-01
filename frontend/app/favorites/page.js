@@ -86,11 +86,11 @@ function List({ data, viewId, api, expire, load, busy, error }) {
     </section>
     <h2>Tất cả mục đã lưu</h2>
     <Source meta={data.meta} />
-    {['teams','matches'].map(kind => <section className="panel" key={kind}>
-      <h3>{kind === 'teams' ? 'Đội bóng' : 'Trận lưu riêng'}</h3>
-      {!data[kind].length && <p>Chưa lưu mục nào.</p>}
-      {data[kind].map(item => <div className="profile-row" key={item.id}>
-        {!item.available ? <span>Không còn khả dụng · #{item.id}</span> : kind === 'teams' ?
+    {['leagues','teams','matches'].map(kind => <section className="panel" key={kind}>
+      <h3>{kind === 'teams' ? 'Đội bóng' : kind === 'leagues' ? 'Giải đấu' : 'Trận lưu riêng'}</h3>
+      {!data[kind]?.length && <p>Chưa lưu mục nào.</p>}
+      {data[kind]?.map(item => <div className="profile-row" key={item.id}>
+        {!item.available ? <span>Không còn khả dụng · #{item.id}</span> : kind === 'leagues' ? <Link href={'/leagues/' + item.id}>★ {item.name}</Link> : kind === 'teams' ?
           <Link href={'/teams/' + item.id + '?seasonId=' + item.seasonId}>
             {item.name} · {item.leagueName} · {item.seasonLabel}
           </Link> :

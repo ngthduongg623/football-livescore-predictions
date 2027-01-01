@@ -108,12 +108,12 @@ public class MatchDetailImporter {
         int added = event.at("/time/extra").asInt(0);
         String period = minute<=45 ? "FIRST_HALF" : minute<=90 ? "SECOND_HALF" : "EXTRA_TIME";
         String detail = event.path("detail").asString("").toLowerCase(Locale.ROOT);
-        boolean revoked = detail.contains("goal cancelled") || detail.contains("goal disallowed");
+        boolean revoked = detail.equals("penalty cancelled") || detail.contains("goal cancelled") || detail.contains("goal disallowed");
         String kind = switch(event.path("type").asString("").toLowerCase(Locale.ROOT)) {
             case "goal" -> detail.contains("missed penalty") ? "MISSED_PENALTY" : "GOAL";
             case "card" -> detail.contains("red") ? "RED_CARD" : "YELLOW_CARD";
             case "subst" -> "SUBSTITUTION";
-            case "var" -> revoked ? "GOAL" : "VAR";
+            case "var" -> Set.of("penalty confirmed","penalty cancelled").contains(detail) ? "PENALTY_AWARDED" : revoked ? "GOAL" : "VAR";
             default -> throw new IllegalStateException("UNKNOWN_EVENT");
         };
         String key = event.hasNonNull("id") ? "id:"+event.get("id").asString() : "index:"+ordinal;
@@ -145,7 +145,7 @@ public class MatchDetailImporter {
     @Service("highlightlyDetails")
     @org.springframework.context.annotation.Profile("real & !demo & !free & !probe & !coverage")
     public record Highlightly(HighlightlyImport input) {
-        private record Context(Fixture fixture,int home,int away,Integer homePen,Integer awayPen) {}
+        private record Context(Fixture fixture,int home,int away,Integer homePen,Integer awayPen,String status) {}
         private Context context(long id,boolean lock) {
             return input.db().query("""
                 select f.*,x.external_id match_ext,h.external_id home_ext,a.external_id away_ext
@@ -154,13 +154,13 @@ public class MatchDetailImporter {
                 join team_source a on a.internal_id=f.away_id and a.provider=x.provider
                 join publication p on p.import_id=f.schedule_import and p.scope='fixtures:'||f.season_id
                 join import_run r on r.id=p.import_id join provider_batch b on b.batch_id=r.batch_id
-                where f.id=? and f.status='FINISHED' and p.provider=x.provider
+                where f.id=? and f.status in ('FINISHED','FIRST_HALF','SECOND_HALF','HALF_TIME','EXTRA_TIME','PENALTIES') and p.provider=x.provider
                 and (b.status='ACTIVE' or (b.status='PREPARING' and starts_with(current_schema(),'hly_stage_')))
                 """+(lock?" for update of f":""),(rs,n)->new Context(new Fixture(id,rs.getLong("match_ext"),
                 rs.getLong("home_id"),rs.getLong("away_id"),rs.getLong("home_ext"),rs.getLong("away_ext"),
                 rs.getLong("season_id"),rs.getLong("stage_id"),rs.getLong("detail_revision")),
                 rs.getInt("home_goals"),rs.getInt("away_goals"),rs.getObject("home_pen",Integer.class),
-                rs.getObject("away_pen",Integer.class)),id).stream().findFirst()
+                rs.getObject("away_pen",Integer.class),rs.getString("status")),id).stream().findFirst()
                 .orElseThrow(()->new IllegalStateException("FIXTURE_CHANGED"));
         }
 
@@ -179,8 +179,7 @@ public class MatchDetailImporter {
                         || HighlightlyImport.id(row.at("/league/season"))!=season.year()
                         || HighlightlyImport.id(row.at("/homeTeam/id"))!=f.homeExternal()
                         || HighlightlyImport.id(row.at("/awayTeam/id"))!=f.awayExternal()
-                        || !Set.of("Finished","Finished after extra time","Finished after penalties","Awarded")
-                            .contains(row.at("/state/description").asString(""))
+                        || !FixtureImporter.highlightlyStatus(row.at("/state/description").asString("")).name().equals(before.status())
                         || !Objects.equals(FixtureImporter.pair(score.path("current")),
                             new FootballSource.Score(before.home(),before.away()))
                         || !Objects.equals(FixtureImporter.pair(score.path("penalties")),before.homePen()==null ? null :
@@ -189,7 +188,7 @@ public class MatchDetailImporter {
                 var stats=new TreeMap<Long,Map<String,Integer>>();
                 readStats(f,row.path("statistics"),stats);
                 if (stats.size()!=2 || stats.values().stream().anyMatch(v->!v.containsKey("shots"))) {
-                    if(input.api().optionalAvailable())
+                    if(before.status().equals("FINISHED") && input.api().optionalAvailable())
                         readStats(f,input.get("statistics/"+f.external()),stats);
                 }
                 publisher.stage(run,1,1,input.json().writeValueAsString(Map.of("events",events,"stats",stats)));
@@ -261,8 +260,10 @@ public class MatchDetailImporter {
             int minute=Integer.parseInt(parts[0]),added=parts.length==2?Integer.parseInt(parts[1]):0;
             String period=minute<=45?"FIRST_HALF":minute<=90?"SECOND_HALF":"EXTRA_TIME";
             var type=e.path("type").asString("").toLowerCase(Locale.ROOT);
-            boolean revoked=Set.of("goal cancelled","goal disallowed","cancelled goal","disallowed goal","var goal cancelled","var goal disallowed").contains(type);
-            String kind=revoked?"GOAL":switch(type) {
+            boolean goalRevoked=Set.of("goal cancelled","goal disallowed","cancelled goal","disallowed goal","var goal cancelled","var goal disallowed").contains(type);
+            boolean revoked=goalRevoked || type.equals("var penalty cancelled");
+            String kind=goalRevoked?"GOAL":switch(type) {
+                case "var penalty","var penalty cancelled" -> "PENALTY_AWARDED";
                 case "goal","own goal","penalty" -> "GOAL";
                 case "missed penalty" -> "MISSED_PENALTY";
                 case "yellow card" -> "YELLOW_CARD";

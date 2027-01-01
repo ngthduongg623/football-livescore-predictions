@@ -6,6 +6,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HighlightlySchedulerTest {
+    @Test void liveCadence() {
+        var last=Map.of("live:1",Instant.EPOCH,"events:2",Instant.EPOCH);
+        assertTrue(SyncScheduler.due(Clock.fixed(Instant.ofEpochSecond(59),ZoneOffset.UTC),last,null).isEmpty());
+        assertEquals(List.of("live:1","events:2"),SyncScheduler.due(Clock.fixed(Instant.ofEpochSecond(60),ZoneOffset.UTC),last,null));
+    }
+
     @Test void restartRotationAndRetry() {
         var start=Instant.parse("2026-12-30T00:00:00Z");
         var last=new HashMap<String,Instant>();

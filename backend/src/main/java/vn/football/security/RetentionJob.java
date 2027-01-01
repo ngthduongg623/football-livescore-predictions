@@ -19,6 +19,15 @@ public class RetentionJob {
     private final Clock clock;
     RetentionJob(JdbcTemplate db,Clock clock) { this.db=db; this.clock=clock; }
 
+    @Scheduled(fixedDelay=60000,initialDelay=60000)
+    @Transactional
+    public void cleanInbox() {
+        SessionRepository.detachExpired(db);
+        db.update("delete from push_challenge where expires_at<=now()");
+        db.update("delete from delivery where deadline<=now() and (digest_date is null or digest_date<(now() at time zone 'Asia/Ho_Chi_Minh')::date)");
+        db.update("delete from inbox_item where expires_at<=now()");
+    }
+
     @Scheduled(fixedDelay=3600000,initialDelay=60000)
     @Transactional
     public void clean() {

@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { createLatestRequest, getData } from '../../../lib/api'
+import FavoriteButton from '../../../components/FavoriteButton'
 import Shell, { Hero } from '../../../components/Shell'
 import DataState from '../../../components/DataState'
 import StandingsTable, { stageLabel } from '../../../components/StandingsTable'
@@ -115,6 +116,7 @@ export default function Page() {
         empty={!league && 'Không tìm thấy giải đấu.'}
       >
         <Suspense fallback={<p>Đang tải…</p>}>
+          {league && <FavoriteButton kind="leagues" id={league.id} />}
           {league && <Selection league={league} leagues={catalog.data} />}
         </Suspense>
       </DataState>

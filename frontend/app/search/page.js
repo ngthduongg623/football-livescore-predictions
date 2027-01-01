@@ -1,12 +1,13 @@
 'use client'
-import { Suspense } from 'react'
+import { Suspense, useContext } from 'react'
+import { Favorites, usePriority } from '../../lib/favorites'
 import Link from 'next/link'
 import { rememberPosition } from '../../lib/navigation'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Shell, { Hero } from '../../components/Shell'
 import ProfileData, { playerUrl, teamUrl, positionName } from '../../components/ProfileData'
 
-function Item({ item }) {
+function Item({ item, selected }) {
   const { id, type, name, team, position, seasonId, leagueName, season } = item
   const href =
     type === 'LEAGUE'
@@ -24,13 +25,17 @@ function Item({ item }) {
       id={'item-' + href}
       onClick={() => rememberPosition({}, 'item-' + href)}
     >
-      <b>{name}</b>
+      <b>{selected && (type === 'TEAM' ? '★ Đội yêu thích · ' : '★ Giải yêu thích · ')}{name}</b>
       <span>{context.join(' · ')} ›</span>
     </Link>
   )
 }
 
 function Search() {
+  const { saved } = usePriority()
+  const { viewId, api, data } = useContext(Favorites) ?? {}
+  const selectionKey = JSON.stringify([viewId, data?.teams?.map(t=>t.id), data?.leagues?.map(l=>l.id)])
+  const selected = item => item.type === 'TEAM' ? saved('teams', item.id) : item.type === 'LEAGUE' && saved('leagues', item.id)
   const params = useSearchParams()
   const router = useRouter()
   const q = params.get('q')?.trim() || ''
@@ -61,7 +66,7 @@ function Search() {
         </form>
       </Hero>
       {q && (
-        <ProfileData path="search" params={{ q, page }}>
+        <ProfileData key={selectionKey} path={viewId ? "favorites/search" : "search"} privateApi={viewId ? api : null} params={{ q, page }}>
           {({ items, total, page, missingPlayerSeasons = [] }) => (
             <section className="panel">
               {missingPlayerSeasons.length > 0 && (
@@ -72,7 +77,7 @@ function Search() {
               </h2>
               {!items.length && <p>Không tìm thấy kết quả trên trang này.</p>}
               {items.map((item) => (
-                <Item key={[item.type, item.id, item.team?.id, item.seasonId].join(':')} item={item} />
+                <Item selected={selected(item)} key={[item.type, item.id, item.team?.id, item.seasonId].join(':')} item={item} />
               ))}
               {(page > 1 || page * 20 < total) && (
                 <div className="pages">

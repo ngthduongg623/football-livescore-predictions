@@ -129,6 +129,8 @@ public class ImportPublisher {
                 fetched_at=excluded.fetched_at, confirmed_at=excluded.confirmed_at,
                 source_updated_at=coalesce(excluded.source_updated_at,publication.source_updated_at)
                 """, provider, scope.getFirst(), run, sourceUpdated == null ? null : Timestamp.from(sourceUpdated), run);
+            new vn.football.notifications.EventDiff(db).capture(provider,scope.getFirst(),run);
+            vn.football.notifications.NotificationMetrics.source(sourceUpdated,duplicate);
             discardOldPages(scope.getFirst());
         });
     }
@@ -150,6 +152,7 @@ public class ImportPublisher {
     }
 
     public void fail(long run,RuntimeException failure) {
+        vn.football.notifications.NotificationMetrics.importFailure();
         String error = "IMPORT_FAILED";
         if (failure!=null && FootballSource.HIGHLIGHTLY.equals(provider)) {
             error = switch (String.valueOf(failure.getMessage())) {

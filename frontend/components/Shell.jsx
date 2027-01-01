@@ -1,5 +1,6 @@
 'use client'
 import { usePathname } from 'next/navigation'
+import { useInbox } from '../lib/notifications'
 import Link from 'next/link'
 import { AccountActions } from './AuthProvider'
 import { useContext, useEffect, useState } from 'react'
@@ -18,9 +19,27 @@ export function Ball() {
   )
 }
 
+function Bell() {
+  const { viewId } = useContext(Favorites) ?? {}
+  const { unreadCount } = useInbox(true)
+  if (!viewId) return null
+  return <Link className="noticeBell" href="/notifications" aria-label={unreadCount == null ? 'Thông báo' : 'Thông báo, ' + unreadCount + ' chưa đọc'}>
+    <span aria-hidden="true">🔔<span className="noticeTitle"> Thông báo</span>{unreadCount > 0 && <b>{unreadCount}</b>}</span>
+  </Link>
+}
+
 export default function Shell({ sim = false, back = '/', zone, children }) {
   const favorites = useContext(Favorites)
   const path = usePathname()
+  const [calendar,setCalendar]=useState('/')
+  useEffect(()=>{
+    if(path==='/settings'){
+      try{
+        const previous=sessionStorage.getItem('calendar-return')
+        if(/^\/\?date=\d{4}-\d{2}-\d{2}(&leagueId=\d+)?$/.test(previous))setCalendar(previous)
+      }catch{}
+    }
+  },[path])
   const [mode, setMode] = useState('')
   useEffect(() => {
     if (!sim) fetch('/api/v1/health').then(r => r.json()).then(x => setMode(x.mode)).catch(() => {})
@@ -44,11 +63,11 @@ export default function Shell({ sim = false, back = '/', zone, children }) {
             <Ball />
             Sân Cỏ
           </Link>
-          <nav>
+          <nav><Bell />
             <Link href="/search" aria-current={path === '/search' ? 'page' : undefined}>
               Tìm kiếm
             </Link>
-            <Link href={back} aria-current={path === '/' ? 'page' : undefined}>
+            <Link href={path==='/settings'?calendar:back} aria-current={path === '/' ? 'page' : undefined}>
               Lịch thi đấu
             </Link>
             <Link
@@ -56,6 +75,11 @@ export default function Shell({ sim = false, back = '/', zone, children }) {
               aria-current={sim ? 'page' : undefined}
             >
               Mô phỏng
+            </Link>
+            <Link href="/settings" onClick={()=>{
+              if(path==='/')try{sessionStorage.setItem('calendar-return',location.pathname+location.search)}catch{}
+            }} aria-current={path === '/settings' ? 'page' : undefined}>
+              Cài đặt
             </Link>
           </nav>
           {zone && (

@@ -17,6 +17,7 @@ const labels = {
   YELLOW_CARD: 'Thẻ vàng',
   SUBSTITUTION: 'Thay người',
   VAR: 'Xem lại VAR',
+  PENALTY_AWARDED: 'Được hưởng phạt đền',
   MISSED_PENALTY: 'Đá hỏng phạt đền',
 }
 
@@ -79,7 +80,7 @@ function Timeline({ match }) {
                 {event.addedMinute ? '+' + event.addedMinute : ''}′
               </b>
               <div>
-                <strong>{event.revoked ? 'Bàn bị hủy' : labels[event.kind]}</strong>
+                <strong>{event.revoked ? (event.kind === 'PENALTY_AWARDED' ? 'Hủy phạt đền' : 'Bàn bị hủy') : labels[event.kind]}</strong>
                 <small>{team.name}</small>
                 {event.player && <span>{event.player.name}</span>}
                 {event.relatedPlayer && (

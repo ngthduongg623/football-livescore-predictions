@@ -40,12 +40,12 @@ public class FavoritesController {
         return service.day(session,LocalDate.parse(date),ZoneId.of(tz));
     }
 
-    @RequestMapping(value="/{kind:teams|matches}/{id}",method={RequestMethod.PUT,RequestMethod.DELETE})
+    @RequestMapping(value="/{kind:teams|matches|leagues}/{id}",method={RequestMethod.PUT,RequestMethod.DELETE})
     ResponseEntity<Void> change(@AuthenticationPrincipal Session session,HttpServletRequest request,
             @PathVariable String kind,@PathVariable String id) {
         validate(request,0);
         if(!id.matches("[1-9][0-9]*")) throw new IllegalArgumentException();
-        service.change(session,kind.equals("teams"),Long.parseLong(id),request.getMethod().equals("PUT"));
+        service.change(session,SelectionRepository.Kind.valueOf(kind),Long.parseLong(id),request.getMethod().equals("PUT"));
         return ResponseEntity.noContent().build();
     }
 

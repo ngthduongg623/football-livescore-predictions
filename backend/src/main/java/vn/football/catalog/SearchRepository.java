@@ -47,6 +47,11 @@ public class SearchRepository {
 
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public ApiResponse<Page> read(String query,int page,int size) {
+        return read(query,page,size,null);
+    }
+
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public ApiResponse<Page> read(String query,int page,int size,java.util.UUID owner) {
         var source=sources.source();
         String p=source.provider();
         String published=source.highlightly() ?
@@ -58,10 +63,19 @@ public class SearchRepository {
             select s.league_name||' '||s.label from seasons s join league t on t.id=s.league_id where not
             """+published+" order by 1",String.class,p);
         long total=db.queryForObject(candidates+"select count(*)"+FILTER,Long.class,p,p,p,p,query);
-        var rows=db.query(candidates+"select *"+FILTER+"order by name,kind,id,team_id,season_id limit ? offset ?",
+        String priority=owner==null ? "" : """
+            case when kind='TEAM' and exists(select from favorite_team where account_id=? and team_id=candidates.id)
+                   or kind='LEAGUE' and exists(select from favorite_league where account_id=? and league_id=candidates.id)
+                 then 0 else 1 end,
+            """;
+        var args=new java.util.ArrayList<Object>(List.of(p,p,p,p,query));
+        if(owner!=null){args.add(owner);args.add(owner);}
+        args.add(size);
+        args.add((page-1L)*size);
+        var rows=db.query(candidates+"select *"+FILTER+"order by "+priority+"name,kind,id,team_id,season_id limit ? offset ?",
             (rs,n)->new Item(rs.getString(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5),
                 rs.getString(6),rs.getString(7),rs.getString(8)==null?null:new Ref(rs.getString(8),rs.getString(9)),
-                rs.getString(10)),p,p,p,p,query,size,(page-1L)*size);
+                rs.getString(10)),args.toArray());
         return new ApiResponse<>(new Page(rows,page,total,missing),meta);
     }
 }

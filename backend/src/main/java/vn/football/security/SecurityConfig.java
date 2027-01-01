@@ -61,7 +61,8 @@ public class SecurityConfig {
     @Bean @Order(1)
     SecurityFilterChain privateRoutes(HttpSecurity http, AuthProperties auth, JwtService jwt,
                                       CookieCsrfTokenRepository csrf) throws Exception {
-        return base(http).securityMatcher("/api/v1/auth/**","/api/v1/favorites","/api/v1/favorites/**")
+        return base(http).securityMatcher("/api/v1/auth/**","/api/v1/favorites","/api/v1/favorites/**",
+                "/api/v1/notifications", "/api/v1/notifications/**", "/api/v1/push/**")
             .csrf(c -> c.csrfTokenRepository(csrf))
             .addFilterBefore(new OncePerRequestFilter() {
                 @Override protected void doFilterInternal(HttpServletRequest q,HttpServletResponse r,FilterChain chain)
@@ -79,11 +80,16 @@ public class SecurityConfig {
                         throws IOException, ServletException {
                     String path = q.getRequestURI();
                     boolean write = !q.getMethod().equals("GET");
-                    if (path.startsWith("/api/v1/favorites") || path.equals("/api/v1/auth/session")
+                    Cookie[] cookies=Optional.ofNullable(q.getCookies()).orElse(new Cookie[0]);
+                    boolean device = path.equals("/api/v1/push/device") || path.startsWith("/api/v1/push/deliveries/");
+                    boolean hasAccount = q.getHeader("X-Session-View") != null || Arrays.stream(cookies)
+                        .anyMatch(c -> auth.selectorName().equals(c.getName()) || auth.cookieName().equals(c.getName()));
+                    if (path.startsWith("/api/v1/favorites") || path.startsWith("/api/v1/notifications")
+                            || path.equals("/api/v1/push/device/bind") || (device && hasAccount)
+                            || path.equals("/api/v1/auth/session")
                             || path.equals("/api/v1/auth/logout")) {
                         SessionRepository.Session session;
                         try {
-                            Cookie[] cookies=Optional.ofNullable(q.getCookies()).orElse(new Cookie[0]);
                             String view=Arrays.stream(cookies).filter(c->auth.selectorName().equals(c.getName()))
                                 .map(Cookie::getValue).findFirst().orElse(null);
                             // A selector is never a credential. Only pre-upgrade clients lack it.
@@ -93,6 +99,12 @@ public class SecurityConfig {
                             session=jwt.verify(token);
                             if(view!=null && !session.viewId().toString().equals(view)) throw new SecurityException();
                         } catch (SecurityException invalid) {
+                            // Logout leaves the selector behind. Guest paths still require
+                            // a device cookie and cannot read a session-bound delivery.
+                            if(device && q.getHeader("X-Session-View")==null){
+                                chain.doFilter(q,r);
+                                return;
+                            }
                             reject(r,401);
                             return;
                         }
@@ -108,6 +120,17 @@ public class SecurityConfig {
             },CsrfFilter.class)
             .authorizeHttpRequests(a -> a.requestMatchers(HttpMethod.GET,"/api/v1/auth/csrf").permitAll()
                 .requestMatchers(HttpMethod.GET,"/api/v1/auth/session","/api/v1/favorites","/api/v1/favorites/matches").authenticated()
+                .requestMatchers(HttpMethod.GET,"/api/v1/favorites/search").authenticated()
+                .requestMatchers(HttpMethod.GET,"/api/v1/notifications","/api/v1/notifications/preferences").authenticated()
+                .requestMatchers(HttpMethod.PUT,"/api/v1/notifications/{id}/read","/api/v1/notifications/read-all",
+                    "/api/v1/notifications/preferences/{kind}","/api/v1/favorites/leagues/{id}").authenticated()
+                .requestMatchers(HttpMethod.DELETE,"/api/v1/favorites/leagues/{id}").authenticated()
+                .requestMatchers(HttpMethod.POST,"/api/v1/push/device/bind").authenticated()
+                // Device ownership is checked by the device service, including for guests.
+                .requestMatchers(HttpMethod.GET,"/api/v1/push/config","/api/v1/push/device",
+                    "/api/v1/push/deliveries/{id}").permitAll()
+                .requestMatchers(HttpMethod.PUT,"/api/v1/push/device").permitAll()
+                .requestMatchers(HttpMethod.POST,"/api/v1/push/device/confirm").permitAll()
                 .requestMatchers(HttpMethod.POST,"/api/v1/auth/register","/api/v1/auth/verify",
                     "/api/v1/auth/verification/resend","/api/v1/auth/login","/api/v1/auth/forgot-password",
                     "/api/v1/auth/reset-password").permitAll()

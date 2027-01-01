@@ -5,6 +5,7 @@ import { rememberAuthContext } from '../lib/navigation'
 import { watchSession } from '../lib/sessionGuard'
 import AuthDialog from './AuthDialog'
 
+import { bind } from '../lib/push'
 import { usePathname } from 'next/navigation'
 import { Favorites, createSelections } from '../lib/favorites'
 
@@ -32,6 +33,9 @@ export default function AuthProvider({ children }) {
   const [snapshot, setSnapshot] = useState({})
   const path = usePathname()
   const view = session?.viewId
+  useEffect(() => {
+    if(view) bind(view).catch(()=>setNotice('Chưa liên kết được thông báo. Hãy mở lại Cài đặt.'))
+  },[view])
   const guard = useRef(null)
   const uncertain = useRef(null)
   const selections = useMemo(() => view && createSelections(api, view, setSnapshot, () => guard.current.expire(), uncertain), [api, view])

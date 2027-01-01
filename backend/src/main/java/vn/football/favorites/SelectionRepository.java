@@ -91,17 +91,34 @@ public class SelectionRepository {
             },source.provider(),scopes.toArray(String[]::new));
     }
 
-    void change(UUID owner,boolean team,long id,boolean save) {
+    List<Map<String,Object>> leagues(UUID owner,Long target) {
+        var source=ScheduleSource.resolve(db,environment);
+        return db.query("""
+            with ids as (select league_id id from favorite_league where account_id=? and ?::bigint is null
+                         union all select ?::bigint where ?::bigint is not null)
+            select i.id,l.name,c.id from ids i left join league l on l.id=i.id
+            left join season c on c.league_id=i.id and c.is_current and %s order by i.id
+            """.formatted(source.league()),(rs,n)->rs.getObject(3)==null ? unavailable(rs.getString(1)) :
+                Map.<String,Object>of("id",rs.getString(1),"available",true,"name",rs.getString(2),"seasonId",rs.getString(3)),
+            owner,target,target,target,source.provider());
+    }
+
+    enum Kind { teams, matches, leagues }
+
+    void change(UUID owner,Kind kind,long id,boolean save) {
         if(save) {
-            var candidate=team?teams(owner,id):matches(owner,id);
-            meta(team?List.of():candidate);
+            var candidate=switch(kind) {
+                case teams -> teams(owner,id);
+                case matches -> matches(owner,id);
+                case leagues -> leagues(owner,id);
+            };
+            meta(kind==Kind.matches?candidate:List.of());
             if(!Boolean.TRUE.equals(candidate.getFirst().get("available"))) throw new MissingTarget();
-            db.update(team?"insert into favorite_team(account_id,team_id) values(?,?) on conflict do nothing"
-                :"insert into favorite_fixture(account_id,fixture_id) values(?,?) on conflict do nothing",owner,id);
-        } else {
-            db.update(team?"delete from favorite_team where account_id=? and team_id=?"
-                :"delete from favorite_fixture where account_id=? and fixture_id=?",owner,id);
         }
+        String target=switch(kind) {case teams -> "team"; case matches -> "fixture"; case leagues -> "league";};
+        String sql=save ? "insert into favorite_%1$s(account_id,%1$s_id) values(?,?) on conflict do nothing"
+                        : "delete from favorite_%1$s where account_id=? and %1$s_id=?";
+        db.update(sql.formatted(target),owner,id);
     }
 
     static class MissingTarget extends RuntimeException {}

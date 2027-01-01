@@ -1,3 +1,4 @@
+import { initialTheme } from '../lib/theme'
 import './style.css'
 import './profiles.css'
 import './globals.css'
@@ -10,7 +11,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="vi">
+    <html lang="vi" data-theme="light" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{__html: initialTheme}} /></head>
       <body><AuthProvider>{children}</AuthProvider></body>
     </html>
   )

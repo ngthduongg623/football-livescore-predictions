@@ -1,0 +1,40 @@
+.settings {
+  max-width: 720px;
+  margin: 32px auto;
+}
+.settings h1 {
+  margin: 0;
+  font-size: 28px;
+}
+.settings p {
+  color: var(--dim);
+  margin: 6px 0 24px;
+}
+.settings section p {
+  margin: 16px 24px 20px;
+}
+.settings section { padding: 0 20px 20px; overflow-wrap: anywhere; }
+.settings section p { margin: 14px 0; }
+.settings section h2 { padding-inline: 0; }
+.settings label { color: var(--ink); }
+.settings input { max-width: 100%; }
+.settings [role="radiogroup"] { display: flex; gap: 12px; flex-wrap: wrap; }
+.settings [role="radiogroup"] label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--dim);
+  padding: 10px;
+  flex: 1;
+  cursor: pointer;
+  border-radius: 12px;
+}
+.settings [role="radiogroup"] label:has(:checked) {
+  border-color: var(--lime);
+  background: var(--highlight);
+  color: var(--lime);
+  font-weight: 700;
+}
+.settings [role="radiogroup"] label:focus-within { outline: 3px solid var(--focus); }
+.settings label input[role="switch"] { width: 1.15rem; height: 1.15rem; vertical-align: middle; }

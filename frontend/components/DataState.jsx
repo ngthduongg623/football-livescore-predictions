@@ -23,7 +23,7 @@ export default function DataState({ loading, error, meta, empty, onRetry, childr
           Cập nhật lúc <time dateTime={meta.confirmedAt}>{confirmed.toLocaleString('vi-VN')}</time>
         </p>
       )}
-      {meta?.stale && <p role="status">Dữ liệu có thể đã cũ</p>}
+      {(meta?.stale || (confirmed && (error || (meta.mode === 'REAL' && Date.now() - confirmed.getTime() > 120000)))) && <p role="status">Dữ liệu có thể đã cũ</p>}
       {loading && <p role="status">Đang tải…</p>}
       {error && (
         <div role="alert">

@@ -1,16 +1,28 @@
 package vn.football.ingestion;
 
 import java.net.http.HttpClient;
-import java.time.*;
+import java.time.DateTimeException;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.LongConsumer;
-import org.springframework.beans.factory.annotation.*;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.*;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -27,6 +39,7 @@ public class HighlightlyClient {
     QuotaReading lastQuota() { return lastQuota; }
 
     @Autowired
+    @SuppressWarnings("unused")
     HighlightlyClient(@Value("${HIGHLIGHTLY_API_KEY:}") String key,RequestBudget budget,JsonMapper json) {
         this(build(),key,budget,json,ms -> {
             try { Thread.sleep(ms); }

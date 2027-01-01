@@ -30,6 +30,22 @@ public class FixtureImporter {
         this.publisher = publisher;
     }
 
+    static Status highlightlyStatus(String description) {
+        return switch (description) {
+            case "Not started" -> Status.SCHEDULED;
+            case "Postponed" -> Status.POSTPONED;
+            case "Cancelled" -> Status.CANCELLED;
+            case "Suspended" -> Status.SUSPENDED;
+            case "First half" -> Status.FIRST_HALF;
+            case "Half time" -> Status.HALF_TIME;
+            case "Second half" -> Status.SECOND_HALF;
+            case "Extra time" -> Status.EXTRA_TIME;
+            case "Penalties" -> Status.PENALTIES;
+            case "Finished", "Finished after extra time", "Finished after penalties", "Awarded" -> Status.FINISHED;
+            default -> throw new IllegalStateException("UNKNOWN_STATUS");
+        };
+    }
+
     public static Fixture normalize(JsonNode row, Competition.Verified scope) {
         long id = identifier(row.path("id"));
         if (id<=0 || identifier(row.at("/league/id"))!=scope.league().id()
@@ -45,19 +61,7 @@ public class FixtureImporter {
             throw new IllegalStateException("UNKNOWN_STAGE");
 
         var description = row.at("/state/description").asString("");
-        var status = switch (description) {
-            case "Not started" -> Status.SCHEDULED;
-            case "Postponed" -> Status.POSTPONED;
-            case "Cancelled" -> Status.CANCELLED;
-            case "Suspended" -> Status.SUSPENDED;
-            case "First half" -> Status.FIRST_HALF;
-            case "Half time" -> Status.HALF_TIME;
-            case "Second half" -> Status.SECOND_HALF;
-            case "Extra time" -> Status.EXTRA_TIME;
-            case "Penalties" -> Status.PENALTIES;
-            case "Finished", "Finished after extra time", "Finished after penalties", "Awarded" -> Status.FINISHED;
-            default -> throw new IllegalStateException("UNKNOWN_STATUS");
-        };
+        var status = highlightlyStatus(description);
         var score = pair(row.at("/state/score/current"));
         var penalties = pair(row.at("/state/score/penalties"));
         if ((status==Status.FINISHED && score==null)

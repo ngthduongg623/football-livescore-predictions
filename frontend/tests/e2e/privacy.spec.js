@@ -148,10 +148,14 @@ test('ten account changes, history, stale tab and unowned choices',async({page,r
   await page.addInitScript(()=>localStorage.setItem('favorites',JSON.stringify({teams:['1'],matches:['1']})))
   await page.goto(favorites)
   await login(page,a)
-  await expect(page.getByText('Chưa lưu mục nào.')).toHaveCount(2)
+  await expect(page.getByText('Chưa lưu mục nào.')).toHaveCount(3)
   await seed(page)
   await page.goto(favorites)
   const old=await context.newPage()
+  await old.goto('/settings')
+  await expect(old.getByRole('switch')).toHaveCount(10)
+  await old.getByRole('switch').first().click()
+  await expect(old.getByRole('switch').first()).not.toBeChecked()
   await old.goto(team)
   await expect(mark(old,'teams-1')).toHaveAttribute('aria-pressed','true')
   for(let i=0;i<10;i++) {
@@ -159,6 +163,7 @@ test('ten account changes, history, stale tab and unowned choices',async({page,r
     await expect(mark(page,'matches-1')).toHaveAttribute('aria-pressed','true')
     await logout(page)
     await expect(saved(old)).toHaveCount(0)
+    await expect(old.locator('.noticeBell')).toHaveCount(0)
     if(i===0) {
       await page.goBack()
       await expect(button(page,'Đăng nhập')).toBeVisible()
@@ -166,8 +171,9 @@ test('ten account changes, history, stale tab and unowned choices',async({page,r
       await page.goto(favorites)
     }
     await login(page,b)
-    await expect(page.getByText('Chưa lưu mục nào.')).toHaveCount(2)
+    await expect(page.getByText('Chưa lưu mục nào.')).toHaveCount(3)
     await expect(mark(old,'teams-1')).toHaveAttribute('aria-pressed','false')
+    await expect(old.locator('.noticeBell')).toHaveAccessibleName('Thông báo, 0 chưa đọc')
     await page.goto(schedule)
     await mark(page,'matches-1').click()
     await expect(mark(page,'matches-1')).toHaveAttribute('aria-pressed','true')
@@ -179,6 +185,9 @@ test('ten account changes, history, stale tab and unowned choices',async({page,r
     await expect(mark(old,'teams-1')).toHaveAttribute('aria-pressed','true')
   }
   await expect(mark(page,'matches-1')).toHaveAttribute('aria-pressed','true')
+  await old.goto('/settings')
+  await expect(old.getByRole('switch')).toHaveCount(10)
+  await expect(old.getByRole('switch').first()).not.toBeChecked()
 })
 
 test('remote reset masks all four pages within 30 seconds even on stalled verification',async({page,browser,request})=>{
@@ -207,6 +216,10 @@ test('remote reset masks all four pages within 30 seconds even on stalled verifi
   await expect(pages[3].locator('main [data-match]').first()).toBeVisible()
   let release, stalled=false
   const hold=new Promise(resolve=>{release=resolve})
+  await pages[3].route('**/api/v1/notifications**',async route=>{
+    await hold
+    await route.abort().catch(()=>{})
+  })
   await pages[3].route('**/api/v1/auth/session',async route=>{
     stalled=true
     await hold
@@ -216,7 +229,7 @@ test('remote reset masks all four pages within 30 seconds even on stalled verifi
   await Promise.all(pages.map(p=>p.evaluate(()=>{
     window.hiddenAt=0
     const observer=new MutationObserver(()=>{
-      if(!document.querySelector('[data-favorite][aria-pressed=true]') &&
+      if(!document.querySelector('.noticeBell') && !document.querySelector('[data-favorite][aria-pressed=true]') &&
          !document.querySelector('.accountActions span') &&
          (location.pathname!=='/favorites' ||
            !document.querySelector('main .profile-row,main [data-match],main a[href^="/matches/"],main a[href^="/teams/"],main .panel [data-favorite]'))) {

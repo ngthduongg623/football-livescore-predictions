@@ -134,13 +134,31 @@ public class ScheduleRepository {
             where %s and f.season_id=any(?::bigint[]) and
               ((f.kickoff_at>=? and f.kickoff_at<?) or (f.kickoff_at is null and f.scheduled_date=?))
               and (cast(? as uuid) is null
+                or exists(select from favorite_league where account_id=? and league_id=l.id)
                 or exists(select from favorite_fixture where account_id=? and fixture_id=f.id)
                 or exists(select from favorite_team where account_id=? and team_id in (f.home_id,f.away_id)))
             order by l.name,l.id,f.kickoff_at nulls last,f.id
             """.formatted(selection.highlightly() ? selection.fixture() : "f.provider=?"),
             (rs,n) -> match(rs),provider,seasons.toArray(Long[]::new),
-            start,end,date,owner,owner,owner);
+            start,end,date,owner,owner,owner,owner);
         return new ApiResponse<>(matches,new ApiResponse.Meta(demo ? "DEMO":archive?"FREE":"REAL",confirmed,stale,missing));
+    }
+
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public ApiResponse<List<Match>> results(Instant start,Instant end,Long leagueId){
+        var source=ScheduleSource.resolve(db,environment);
+        var rows=db.query("""
+            select f.*,l.id league_id,l.name league_name,h.name home_name,a.name away_name
+            from fixture f join season s on s.id=f.season_id join league l on l.id=s.league_id
+            join team h on h.id=f.home_id join team a on a.id=f.away_id
+            join (select fixture_id,min(confirmed_at) first_at from football_event
+              where provider=? and kind='FINISHED' group by fixture_id) x on x.fixture_id=f.id
+            where %s and f.status='FINISHED' and x.first_at>? and x.first_at<=?
+                and (?::bigint is null or l.id=?)
+            order by x.first_at desc,f.id
+            """.formatted(source.highlightly()?source.fixture():"f.provider=?"),
+            (rs,n)->match(rs),source.provider(),source.provider(),Timestamp.from(start),Timestamp.from(end),leagueId,leagueId);
+        return new ApiResponse<>(rows,new ApiResponse.Meta(demo?"DEMO":archive?"FREE":"REAL",end,false));
     }
 
     static List<DateRange> merge(List<DateRange> ranges) {

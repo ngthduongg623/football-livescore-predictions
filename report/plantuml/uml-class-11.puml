@@ -1,0 +1,80 @@
+@startuml
+!include style.puml
+hide circle
+skinparam nodesep 32
+skinparam ranksep 35
+skinparam classFontSize 16
+class "DemoLoader" as C0 <<ingestion>> {
+  db: JdbcTemplate
+  run()
+}
+class "FootballApplication" as C1 <<vn.football>> {
+  main()
+}
+class "ArchiveImport" as C2 <<ingestion>> {
+  db: JdbcTemplate
+  run()
+  attempt()
+}
+class "ApiExceptionHandler" as C3 <<api>> {
+  failure()
+  outsideSchedule()
+}
+class "ScheduleController" as C4 <<matches>> {
+  repository: ScheduleRepository
+  schedule()
+}
+class "FixtureImporter" as C5 <<matches>> {
+  db: JdbcTemplate
+  refresh()
+  saveHighlightly()
+}
+class "ApiResponse" as C6 <<api>> {
+  data: T
+  meta: Meta
+  data()
+  meta()
+}
+class "ScheduleRepository" as C7 <<matches>> {
+  db: JdbcTemplate
+  read()
+  results()
+}
+class "ScheduleSource" as C8 <<ingestion>> {
+  provider: String
+  resolve()
+  published()
+}
+class "RetentionJob" as C9 <<security>> {
+  db: JdbcTemplate
+  clean()
+  cleanInbox()
+}
+class "SessionRepository" as C10 <<security>> {
+  db: JdbcTemplate
+  issue()
+  lockCurrent()
+}
+class "JwtService" as C11 <<security>> {
+  clock: Clock
+  issue()
+  verify()
+}
+C1 .left.> C0
+C1 .right.> C2
+C1 .down.> C4
+C2 .down.> C5
+C4 .left.> C3
+C4 .down.> C7
+C7 .left.> C6
+C7 .right.> C8
+C9 .right.> C10
+C11 .left.> C10
+C0 -[hidden]down-> C3
+C3 -[hidden]down-> C6
+C4 -[hidden]right-> C5
+C5 -[hidden]down-> C8
+C6 -[hidden]down-> C9
+C7 -[hidden]down-> C10
+C8 -[hidden]down-> C11
+@enduml

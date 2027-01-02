@@ -20,7 +20,7 @@ class HighlightlyDetailIT extends HighlightlyFixture {
         reversed.add(reversed.remove(0));
         api.respond("matches/1319237153",json.createArrayNode().add(fiorentina));
         api.respond("statistics/1319237153",json.createArrayNode());
-        assertFalse(service.refresh(italy,first));
+        assertTrue(service.refresh(italy,first));
         var actual=repo.read(italy).data().stats();
         assertEquals(11,actual.home().shotsOnTarget());
         assertEquals(3,actual.away().shotsOnTarget());
@@ -39,7 +39,7 @@ class HighlightlyDetailIT extends HighlightlyFixture {
         var payload=json.createArrayNode().add(body);
         api.respond(path,payload);
         api.respond("statistics/1325438390",stats);
-        assertFalse(service.refresh(id,first));
+        assertTrue(service.refresh(id,first));
         var data=repo.read(id).data();
         assertEquals(2,data.events().size());
         assertEquals(2,data.events().getFirst().addedMinute());

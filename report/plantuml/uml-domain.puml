@@ -1,0 +1,66 @@
+@startuml
+!include style.puml
+hide circle
+class Detail {
+ fixture: Fixture
+ events: List<Event>
+ statistics: List<Stats>
+}
+class Event {
+ key: String
+ minute: int
+ kind: String
+ revoked: boolean
+}
+class Stats {
+ teamId: long
+ shots: Integer
+ onTarget: Integer
+ corners: Integer
+}
+class Fixture {
+ id: long
+ stage: String
+ kickoff: Instant
+ status: Status
+ scheduledDate: LocalDate
+}
+class Score {
+ home: int
+ away: int
+}
+class Team {
+ id: long
+ name: String
+}
+class Player {
+ id: long
+ name: String
+ teamId: long
+ goals: Integer
+}
+class Season {
+ leagueId: long
+ startYear: int
+}
+class Standing {
+ position: int
+ played: int
+ points: int
+}
+class Table {
+ stage: String
+ group: String
+ publishedAt: Instant
+}
+Detail -left-> "0..*" Event
+Detail -right-> "0..*" Stats
+Detail --> "1" Fixture
+Fixture -left-> "0..2" Score : score, penalties
+Fixture -right-> "2" Team : home, away
+Fixture --> "1" Season
+Player -right-> "1" Season
+Table -up-> "1" Season
+Table -right-> "*" Standing
+Standing -up-> "1" Team
+@enduml

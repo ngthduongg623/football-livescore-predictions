@@ -56,7 +56,7 @@ class ProviderSwitchIT {
         var file=root.resolve("coverage-report.json").toFile();
         var registration=root.resolve("registrations/33973-2026.json");
         var proof=java.nio.file.Files.readString(registration);
-        java.nio.file.Files.move(registration,registration.resolveSibling("held.json"));
+        java.nio.file.Files.writeString(registration,"{}");
         settings.setProperty("football.coverage.run-id",UUID.randomUUID().toString());
         assertThrows(IllegalStateException.class,()->runner.run(null));
         var absent=json.readTree(file);
@@ -64,15 +64,10 @@ class ProviderSwitchIT {
         assertEquals(95,absent.at("/quota/spendable").asInt(-1));
         assertFalse(absent.path("quota").hasNonNull("providerBound"));
         assertEquals(10,absent.path("rows").size());
-        assertEquals("REGISTRATION_REQUIRED",absent.at("/rows/0/checks/roster/error").asString());
+        assertEquals("INVALID_ID",absent.at("/rows/0/checks/roster/error").asString());
         assertEquals("NOT_CHECKED",absent.at("/rows/1/checks/schedule/status").asString());
         assertEquals(0,api.requests);
         settings.setProperty("football.coverage.resume",absent.path("batchId").asString());
-        java.nio.file.Files.writeString(registration,"{}");
-        settings.setProperty("football.coverage.run-id",UUID.randomUUID().toString());
-        assertThrows(IllegalStateException.class,()->runner.run(null));
-        assertEquals("INVALID_ID",json.readTree(file).at("/rows/0/checks/roster/error").asString());
-        assertEquals(0,api.requests);
         java.nio.file.Files.writeString(registration,proof);
         settings.setProperty("football.coverage.run-id",UUID.randomUUID().toString());
         assertThrows(IllegalStateException.class,()->runner.run(null));
@@ -95,6 +90,14 @@ class ProviderSwitchIT {
         runner.run(null);
         var report=json.readTree(file);
         gate.validate(report,run,Instant.now());
+        var sample=report.path("rows").valueStream().filter(r->r.at("/checks/roster/evidence/mode").isString())
+            .findFirst().orElseThrow();
+        assertEquals("MATCH",sample.at("/checks/roster/evidence/mode").asString());
+        assertEquals(4,sample.at("/checks/roster/evidence/registrations").asInt());
+        assertTrue(sample.at("/checks/details/evidence/home_shots").isNull());
+        var wrong=sample.deepCopy();
+        ((tools.jackson.databind.node.ObjectNode)wrong.at("/checks/roster/evidence")).put("matchId",1);
+        assertThrows(IllegalStateException.class,()->CoverageGate.validateEvidence(wrong,"roster",wrong.at("/checks/roster/evidence")));
         assertEquals(0,db.queryForObject("select count(*) from publication",Integer.class));
         try(var stage=service.open(batch)) {
             FootballSource source=new HighlightlySnapshot(stage.db(),batch,json);
@@ -211,7 +214,7 @@ class ProviderSwitchIT {
         assertThrows(IllegalStateException.class,()->runner.run(null));
         var incomplete=json.readTree(file);
         assertEquals("INCOMPLETE_DETAIL",incomplete.at("/rows/0/checks/details/error").asString());
-        assertEquals(4,incomplete.at("/rows/0/checks/details/attempts/0/missing").size());
+        assertEquals(2,incomplete.at("/rows/0/checks/details/attempts/0/missing").size());
         assertTrue(incomplete.at("/rows/0/checks/details/attempts/0/matchId").asLong()>0);
         assertEquals(0,db.queryForObject("select count(*) from publication",Integer.class));
     }
@@ -227,7 +230,7 @@ class ProviderSwitchIT {
         scheduler.enable(batch);
         db.update("delete from sync_cursor where provider='highlightly'");
         long fixture=db.queryForObject("select min(fixture_id) from match_stats",Long.class);
-        db.update("update match_stats set shots=null where fixture_id=?",fixture);
+        db.update("update match_stats set shots_on_target=null where fixture_id=?",fixture);
         db.update("insert into sync_due(batch_id,work,checked_at) values(?,?,?)",batch,"missing:"+fixture,java.sql.Timestamp.from(now));
         scheduler.run(Clock.fixed(now.plusSeconds(21599),ZoneOffset.UTC));
         org.mockito.Mockito.verify(details,org.mockito.Mockito.never()).refresh(org.mockito.ArgumentMatchers.eq(fixture),org.mockito.ArgumentMatchers.any());

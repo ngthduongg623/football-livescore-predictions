@@ -1,0 +1,93 @@
+@startuml
+!include style.puml
+hide circle
+skinparam nodesep 32
+skinparam ranksep 35
+skinparam classFontSize 16
+class "RealSyncGuard" as C0 <<ingestion>> {
+  env: Environment
+  run()
+}
+class "ProviderSwitch" as C1 <<ingestion>> {
+  db: JdbcTemplate
+  activate()
+  rollback()
+}
+class "CoverageGate" as C2 <<ingestion>> {
+  json: JsonMapper
+  require()
+  validate()
+}
+class "SyncScheduler" as C3 <<ingestion>> {
+  log: Logger
+  tick()
+  runDue()
+}
+class "CoverageRunner" as C4 <<ingestion>> {
+  reportDir: String
+  run()
+  inspect()
+}
+class "HighlightlyImport" as C5 <<ingestion>> {
+  db: JdbcTemplate
+  season()
+  get()
+}
+class "CoverageProgress" as C6 <<ingestion>> {
+  db: JdbcTemplate
+  start()
+  originalTime()
+}
+class "HighlightlyClient" as C7 <<ingestion>> {
+  http: RestClient
+  get()
+  all()
+}
+class "RequestBudget" as C8 <<ingestion>> {
+  db: JdbcTemplate
+  reserve()
+  observe()
+}
+class "FootballClient" as C9 <<ingestion>> {
+  http: RestClient
+  get()
+  forEachPage()
+}
+class "ArchiveClient" as C10 <<ingestion>> {
+  json: JsonMapper
+  archive()
+  get()
+}
+class "EvidenceTime" as C12 <<ingestion>> {
+  check()
+}
+class "HighlightlyRoster" as C13 <<catalog>> {
+  input: HighlightlyImport
+  candidates()
+  preflight()
+}
+class "HighlightlyProbe" as C14 <<ingestion>> {
+  client: HighlightlyClient
+  discover()
+  detail()
+}
+C0 .right.> C1
+C0 .down.> C3
+C1 .right.> C2
+C4 .up.> C1
+C2 .down.> C5
+C4 .right.> C5
+C4 .down.> C7
+C6 -right-|> C7
+C7 .right.> C8
+C10 -left-|> C9
+C13 .left.> C12
+C14 .left.> C13
+C3 -[hidden]right-> C4
+C3 -[hidden]down-> C6
+C5 -[hidden]down-> C8
+C6 -[hidden]down-> C9
+C7 -[hidden]down-> C10
+C9 -[hidden]down-> C12
+C10 -[hidden]down-> C13
+@enduml

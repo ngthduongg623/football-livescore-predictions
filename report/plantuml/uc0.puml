@@ -1,0 +1,24 @@
+@startuml
+!include style.puml
+left to right direction
+skinparam nodesep 20
+skinparam usecaseFontSize 17
+actor "Khách" as A
+actor "Thành viên" as B
+rectangle "Sân Cỏ" {
+  usecase "Theo dõi trận đấu" as U1
+  usecase "Tra cứu thành tích" as U2
+  usecase "Quản lý tài khoản" as U3
+  usecase "Quản lý mục yêu thích" as U4
+  usecase "Thông báo và cài đặt" as U5
+}
+A -- U1
+U1 -- B
+A -- U2
+U2 -- B
+A -- U3
+U3 -- B
+U4 -- B
+A -- U5
+U5 -- B
+@enduml

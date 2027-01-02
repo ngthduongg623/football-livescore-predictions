@@ -74,8 +74,10 @@ final class CoverageGate {
             }
             case "details" -> {
                 require(number(proof,"id")>0 && number(proof,"matchId")>0);
-                for(String side:List.of("home","away"))
-                    require(number(proof,side+"_target")<=number(proof,side+"_shots"));
+                for(String side:List.of("home","away")) {
+                    long target=number(proof,side+"_target");
+                    require(proof.path(side+"_shots").isNull() || target<=number(proof,side+"_shots"));
+                }
             }
             case "standings" -> require(number(proof,"id")>0 && number(proof,"teams")==teams);
             case "player" -> {
@@ -85,7 +87,14 @@ final class CoverageGate {
             }
             case "roster" -> {
                 var expected=teamIds(proof.path("requiredTeamIds"));
-                require(expected.size()>=teams && number(proof,"teams")==expected.size()
+                if (proof.has("mode")) {
+                    var game=row.at("/checks/schedule/evidence");
+                    require("MATCH".equals(proof.path("mode").asString(""))
+                        && number(proof,"matchId")==number(game,"match_id")
+                        && expected.equals(Set.of(number(game,"home_id"),number(game,"away_id")))
+                        && expected.contains(number(row.at("/checks/player/evidence"),"team_id")));
+                } else require(expected.size()>=teams);
+                require(number(proof,"teams")==expected.size()
                     && expected.equals(teamIds(proof.path("registeredTeamIds")))
                     && number(proof,"registrations")>=expected.size());
             }

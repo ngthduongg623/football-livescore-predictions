@@ -164,3 +164,5 @@ Mỗi bản đầy đủ có `revision` tăng theo mốc xác nhận của kịc
 xác nhận không có bàn mới. Ví dụ phiên bản 7 báo 1–0, bản 8 hủy bàn và xác nhận
 0–0. Nhận lại bản 7 vẫn giữ 0–0. Thời gian trễ tính từ lần xác nhận hợp lệ,
 độc lập với thời điểm có bàn thắng. Xem [hợp đồng mô phỏng](contracts/api.md#mo-phong).
+
+`import_run.squad_partial` đánh dấu đội hình mẫu. `roster_evidence.registration` lưu mode MATCH, giải, mùa, trận và ID cầu thủ theo đội. Web chỉ đọc cờ trên lần công bố hiện hành.

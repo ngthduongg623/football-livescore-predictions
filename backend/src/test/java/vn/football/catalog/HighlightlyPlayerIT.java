@@ -92,6 +92,8 @@ class HighlightlyPlayerIT extends HighlightlyFixture {
         db.update("update roster_checkpoint set fetched_at=now()-interval '1 day' where season_id=?",season);
         var oldest=db.queryForObject("select min(fetched_at) from roster_checkpoint",java.sql.Timestamp.class);
         assertEquals(oldest.toInstant(),service.refresh(season,proof));
+        assertFalse(profiles.team(away,season).data().squadPartial());
+        assertEquals("FULL_ROSTER_AVAILABLE",assertThrows(IllegalStateException.class,()->service.refreshMatch(season)).getMessage());
         assertEquals(2,profiles.team(away,season).data().squad().size());
         assertEquals(3,search.read("aLeX",1,10).data().total());
         long id=id("select id from player where external_id=11");

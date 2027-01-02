@@ -14,6 +14,21 @@ Local mail goes to [Mailpit](http://127.0.0.1:8025). Use disposable addresses ex
 
 ## Run the demo
 
+### Demo cá nhân trên Windows
+
+Mở Docker Desktop, chuẩn bị `.env` theo bước 1 và 2 bên dưới. Từ gốc dự án chạy
+` .\scripts\demo.ps1 ` trong PowerShell. Script dùng riêng `compose.yaml`,
+project `football-personal` và volume `football_personal_pg19`. Dữ liệu và tài khoản
+ở volume cũ không được sao chép. Chọn một cách khởi động vì hai cách dùng cùng cổng.
+
+1. Mở [lịch mẫu](http://localhost:3000/?date=2026-12-28), xem chi tiết trận và [mô phỏng](http://localhost:3000/simulations).
+2. Đăng ký bằng email thử, mở [Mailpit](http://127.0.0.1:8025) để xác thực, đăng nhập và lưu đội hoặc trận. Kiểm tra [Yêu thích](http://localhost:3000/favorites?date=2026-12-28).
+3. Mở [Cài đặt](http://localhost:3000/settings) và [Thông báo](http://localhost:3000/notifications). Mô phỏng không phát tin. Web Push tùy chọn cần [khóa VAPID và PUSH_ENABLED=true](specs/003-add-notification-settings/quickstart.md), sau đó chạy `.\scripts\demo.ps1 push`.
+
+Dùng `.\scripts\demo.ps1 ps` để xem trạng thái, `.\scripts\demo.ps1 logs` để xem nhật ký và `.\scripts\demo.ps1 down` để dừng, giữ lại dữ liệu. Dừng demo cá nhân trước khi chuyển chế độ.
+
+### Standard Compose project
+
 Use Docker with Compose v2 supporting !override and !reset. Keep loopback ports 3000 and 8025 available. The demo uses sample data and requires no API key. Run the following PowerShell commands from the repository root.
 
 1. Create the local configuration if it does not already exist.

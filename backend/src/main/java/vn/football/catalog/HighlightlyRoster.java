@@ -67,7 +67,7 @@ public record HighlightlyRoster(HighlightlyImport input) {
 
     /** Each team's notice count includes the opening list (index zero), followed by every supplement. */
     private static Plan validateDocument(long league,int year,JsonNode proof,Duration age) {
-        if (id(proof.path("leagueId"))!=league || id(proof.path("year"))!=year
+        if (proof.has("mode") || id(proof.path("leagueId"))!=league || id(proof.path("year"))!=year
                 || !proof.path("teams").isArray()) throw new IllegalStateException("WRONG_REGISTRATION");
         var through=Instant.parse(text(proof,"through"));
         vn.football.ingestion.EvidenceTime.check(through,age);

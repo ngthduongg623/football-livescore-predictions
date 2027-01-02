@@ -2,5 +2,60 @@
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {1.1}{\ignorespaces Vòng phát triển và phản hồi của một nhóm chức năng}}{3}{figure.caption.12}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {2.1}{\ignorespaces Quy trình lưu một mục khi người xem chưa đăng nhập}}{6}{figure.caption.13}%
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Quy trình lưu một mục khi người xem chưa đăng nhập}}{7}{figure.caption.14}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Điều kiện nhận tin cá nhân qua hai kênh}}{8}{figure.caption.15}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Biểu đồ ca sử dụng tổng quát}}{9}{figure.caption.16}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Phân rã nhóm theo dõi trận đấu}}{10}{figure.caption.17}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Phân rã nhóm tra cứu thành tích}}{10}{figure.caption.18}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Phân rã nhóm quản lý tài khoản}}{11}{figure.caption.19}%
+\contentsline {figure}{\numberline {2.7}{\ignorespaces Phân rã nhóm quản lý mục yêu thích}}{11}{figure.caption.20}%
+\contentsline {figure}{\numberline {2.8}{\ignorespaces Phân rã nhóm thông báo và cài đặt}}{12}{figure.caption.21}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Biểu đồ thành phần của hệ thống theo dõi bóng đá}}{24}{figure.caption.40}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Biểu đồ hoạt động khi tra lịch và quay lại từ chi tiết trận}}{25}{figure.caption.41}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Trang lịch thi đấu với bộ lọc ngày, giải và dữ liệu mẫu}}{26}{figure.caption.42}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Hộp thoại đăng nhập trên nền lịch thi đấu}}{26}{figure.caption.43}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Trang chi tiết ở chiều rộng 390 px với dữ liệu trận mẫu}}{27}{figure.caption.44}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Quan hệ giữa các lớp tra cứu, lựa chọn cá nhân, phiên và hộp tin}}{28}{figure.caption.45}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces Biểu đồ lớp của các đối tượng bóng đá trong FootballSource}}{29}{figure.caption.46}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Biểu đồ lớp và thành phần --- giao diện và các điểm vào}}{30}{figure.caption.47}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces Biểu đồ lớp và thành phần --- trận đấu, bảng xếp hạng và mô phỏng}}{31}{figure.caption.48}%
+\contentsline {figure}{\numberline {3.10}{\ignorespaces Biểu đồ lớp và thành phần --- tìm kiếm, hồ sơ và phong độ}}{32}{figure.caption.49}%
+\contentsline {figure}{\numberline {3.11}{\ignorespaces Biểu đồ lớp và thành phần --- đăng ký, khôi phục mật khẩu và thư xác minh}}{33}{figure.caption.50}%
+\contentsline {figure}{\numberline {3.12}{\ignorespaces Biểu đồ lớp và thành phần --- đăng nhập và kiểm soát phiên}}{34}{figure.caption.51}%
+\contentsline {figure}{\numberline {3.13}{\ignorespaces Biểu đồ lớp và thành phần --- lịch và lựa chọn cá nhân}}{35}{figure.caption.52}%
+\contentsline {figure}{\numberline {3.14}{\ignorespaces Biểu đồ lớp và thành phần --- đồng bộ, hạn mức và chuyển nguồn}}{37}{figure.caption.54}%
+\contentsline {figure}{\numberline {3.15}{\ignorespaces Biểu đồ lớp và thành phần --- nhập và công bố dữ liệu bóng đá}}{38}{figure.caption.55}%
+\contentsline {figure}{\numberline {3.16}{\ignorespaces Biểu đồ lớp và thành phần --- sự kiện, hộp tin và tùy chọn cá nhân}}{39}{figure.caption.56}%
+\contentsline {figure}{\numberline {3.17}{\ignorespaces Biểu đồ lớp và thành phần --- thông báo đẩy và bản tin khách}}{40}{figure.caption.57}%
+\contentsline {figure}{\numberline {3.18}{\ignorespaces Biểu đồ lớp và thành phần --- khởi động, nhập kho và dịch vụ dùng chung}}{41}{figure.caption.58}%
+\contentsline {figure}{\numberline {3.19}{\ignorespaces Tuần tự UC01 --- tra lịch và kết quả}}{43}{figure.caption.60}%
+\contentsline {figure}{\numberline {3.20}{\ignorespaces Tuần tự UC02 --- chạy và cập nhật mô phỏng}}{44}{figure.caption.61}%
+\contentsline {figure}{\numberline {3.21}{\ignorespaces Tuần tự UC03 --- mở chi tiết và quay lại lịch}}{45}{figure.caption.62}%
+\contentsline {figure}{\numberline {3.22}{\ignorespaces Tuần tự UC04 --- xem bảng xếp hạng}}{46}{figure.caption.63}%
+\contentsline {figure}{\numberline {3.23}{\ignorespaces Tuần tự UC05a --- tìm giải, đội và cầu thủ}}{47}{figure.caption.64}%
+\contentsline {figure}{\numberline {3.24}{\ignorespaces Tuần tự UC05b --- đọc hồ sơ đội và cầu thủ}}{48}{figure.caption.65}%
+\contentsline {figure}{\numberline {3.25}{\ignorespaces Tuần tự UC06 --- đăng ký và xác minh email}}{49}{figure.caption.66}%
+\contentsline {figure}{\numberline {3.26}{\ignorespaces Tuần tự UC07 --- đăng nhập và cấp phiên}}{50}{figure.caption.67}%
+\contentsline {figure}{\numberline {3.27}{\ignorespaces Tuần tự UC08 --- khôi phục mật khẩu}}{51}{figure.caption.68}%
+\contentsline {figure}{\numberline {3.28}{\ignorespaces Tuần tự UC09 --- lưu hoặc bỏ lưu mục yêu thích}}{52}{figure.caption.69}%
+\contentsline {figure}{\numberline {3.29}{\ignorespaces Tuần tự UC10 --- tra cứu lịch yêu thích}}{53}{figure.caption.70}%
+\contentsline {figure}{\numberline {3.30}{\ignorespaces Tuần tự UC11 --- đăng xuất khỏi thiết bị}}{54}{figure.caption.71}%
+\contentsline {figure}{\numberline {3.31}{\ignorespaces Tuần tự UC12a --- đọc thông báo và mở trận}}{55}{figure.caption.72}%
+\contentsline {figure}{\numberline {3.32}{\ignorespaces Tuần tự UC12b --- đánh dấu tất cả tin đã đọc}}{56}{figure.caption.73}%
+\contentsline {figure}{\numberline {3.33}{\ignorespaces Tuần tự UC13a --- bật thông báo đẩy trên trình duyệt}}{57}{figure.caption.74}%
+\contentsline {figure}{\numberline {3.34}{\ignorespaces Tuần tự UC13b --- chọn loại sự kiện theo tài khoản}}{58}{figure.caption.75}%
+\contentsline {figure}{\numberline {3.35}{\ignorespaces Tuần tự UC13c --- đặt giờ bản tin kết quả của khách}}{59}{figure.caption.76}%
+\contentsline {figure}{\numberline {3.36}{\ignorespaces Tuần tự UC14 --- đổi giao diện sáng hoặc tối}}{60}{figure.caption.77}%
+\contentsline {figure}{\numberline {3.37}{\ignorespaces Tuần tự UC06/UC08 --- gửi thư và tiếp nhận liên kết}}{61}{figure.caption.78}%
+\contentsline {figure}{\numberline {3.38}{\ignorespaces Tuần tự UC12/UC13 --- từ thay đổi đã công bố đến thông báo}}{62}{figure.caption.79}%
+\contentsline {figure}{\numberline {3.39}{\ignorespaces Sơ đồ thực thể liên kết của lịch thi đấu, mục yêu thích và hộp tin}}{63}{figure.caption.80}%
+\contentsline {figure}{\numberline {3.40}{\ignorespaces Biểu đồ tuần tự của API tra lịch theo ngày}}{65}{figure.caption.82}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Chi tiết trận Hà Nội gặp Hải Phòng trên giao diện mẫu rộng 1.280 px}}{69}{figure.caption.86}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Trang Cài đặt sau khi chuyển sang giao diện tối trên trình duyệt}}{70}{figure.caption.87}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Lịch thi đấu khi mở lại trang sau khi chọn giao diện tối}}{70}{figure.caption.88}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Biểu đồ triển khai UML của môi trường Docker Compose cục bộ}}{71}{figure.caption.89}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
 \contentsfinish 

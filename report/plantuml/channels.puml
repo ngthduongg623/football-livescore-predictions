@@ -1,0 +1,17 @@
+@startuml
+!include style.puml
+start
+:Tiếp nhận sự kiện đã xác nhận;
+if (Khớp mục yêu thích và loại tin đang bật?) then (Có)
+:Ghi một tin vào hộp tin cá nhân;
+if (Thiết bị bật đẩy và đã cấp quyền?) then (Có)
+:Tạo lượt gửi cho thiết bị;
+:Gửi qua Web Push;
+else (Không)
+:Chỉ lưu trong hộp tin;
+endif
+else (Không)
+:Bỏ qua sự kiện;
+endif
+stop
+@enduml

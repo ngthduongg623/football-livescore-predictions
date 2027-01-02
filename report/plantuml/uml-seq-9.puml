@@ -1,0 +1,33 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Người dùng" as L83
+boundary "Giao diện tài khoản" as L250
+participant "Recovery\nController" as L417
+participant "RecoveryService" as L583
+participant "ChallengeService" as L750
+participant "Session\nRepository" as L917
+L83 -> L250 : Nhập email
+L250 -> L417 : POST forgot-password
+L417 -> L583 : request(…)
+L583 --> L417 : Đã xử lý
+L417 --> L250 : 202 Accepted
+L250 --> L83 : Thông báo chung
+opt Nhận được liên kết hợp lệ
+L83 -> L250 : Đặt mật khẩu mới
+L250 -> L417 : POST reset-password
+L417 -> L583 : complete(…)
+L583 -> L750 : consume(RESET)
+L750 -> L917 : revokeAll(…)
+L917 --> L750 : Thu hồi phiên
+L750 --> L583 : Đổi mật khẩu
+L583 --> L417 : Hoàn tất
+L417 --> L250 : 204 No Content
+L250 --> L83 : Đăng nhập lại
+end
+@enduml

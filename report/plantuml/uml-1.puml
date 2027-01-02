@@ -1,0 +1,33 @@
+@startuml
+!include style.puml
+component "React\nTrình duyệt" as ui
+component "Next.js" as next
+package "Spring Boot" {
+ component "Spring MVC" as api
+ component "Tra cứu lịch và hồ sơ" as queries
+ component "Tài khoản và phiên" as auth
+ component "Mục yêu thích" as fav
+ component "Đồng bộ dữ liệu" as sync
+ component "Sự kiện và hộp tin" as events
+}
+database "PostgreSQL 19" as db
+cloud "Highlightly" as source
+component "Mailpit" as mail
+component "PushWorker" as worker
+ui -right-> next : HTTP
+next --> api : /api/v1
+api --> queries
+api --> auth
+api --> fav
+api --> events
+fav ..> auth : phiên
+auth --> mail : SMTP
+queries --> db
+fav --> db
+auth --> db
+events --> db
+sync --> db : công bố
+sync ..> events
+sync --> source : HTTPS
+worker --> db : lượt gửi
+@enduml

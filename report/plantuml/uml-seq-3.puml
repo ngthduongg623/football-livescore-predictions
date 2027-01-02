@@ -1,0 +1,24 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Người xem" as L100
+boundary "MatchPage" as L300
+participant "MatchDetail\nController" as L500
+participant "MatchDetail\nRepository" as L700
+database "PostgreSQL" as L900
+L100 -> L300 : Chọn trận
+L300 -> L500 : GET /matches/{id}
+L500 -> L700 : read(matchId)
+L700 -> L900 : Đọc trận và sự kiện
+L900 --> L700 : Tỷ số, thống kê
+L700 --> L500 : Detail và meta
+L500 --> L300 : 200 · chi tiết
+L300 --> L100 : Hiện hai đội và diễn biến
+L100 -> L300 : Trở về lịch
+L300 --> L100 : Khôi phục ngữ cảnh
+@enduml

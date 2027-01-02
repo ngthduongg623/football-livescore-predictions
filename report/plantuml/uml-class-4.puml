@@ -1,0 +1,84 @@
+@startuml
+!include style.puml
+hide circle
+skinparam nodesep 32
+skinparam ranksep 35
+skinparam classFontSize 16
+class "RegistrationController" as C0 <<account>> {
+  service: RegistrationService
+  request()
+  complete()
+}
+class "RegistrationService" as C1 <<account>> {
+  accounts: AccountRepository
+  request()
+  complete()
+}
+class "CredentialPolicy" as C2 <<account>> {
+  encoder: Argon2PasswordEncoder
+  matches()
+  hash()
+}
+class "RecoveryController" as C3 <<account>> {
+  service: RecoveryService
+  request()
+  complete()
+}
+class "RecoveryService" as C4 <<account>> {
+  accounts: AccountRepository
+  request()
+  complete()
+}
+class "AccountRepository" as C5 <<account>> {
+  db: JdbcTemplate
+  find()
+  enqueue()
+}
+class "MailWorker" as C6 <<account>> {
+  mail: MailSender
+  deliver()
+}
+class "ChallengeService" as C7 <<account>> {
+  random: SecureRandom
+  claim()
+  consume()
+}
+class "SessionRepository" as C8 <<security>> {
+  db: JdbcTemplate
+  issue()
+  lockCurrent()
+}
+class "AuthTelemetry" as C9 <<account>> {
+  log: org.slf4j.Logger
+  limited()
+  smtpFailure()
+}
+class "AuthLimiter" as C10 <<account>> {
+  db: JdbcTemplate
+  login()
+  mail()
+}
+class "AuthErrors" as C11 <<account>> {
+  handle()
+  error()
+}
+C0 .right.> C1
+C1 .right.> C2
+C3 .right.> C4
+C4 .right.> C5
+C4 .down.> C7
+C6 .right.> C7
+C6 .down.> C9
+C7 .right.> C8
+C10 .left.> C9
+C11 .left.> C10
+C1 .down.> C5
+C1 .down.> C7
+C0 -[hidden]down-> C3
+C1 -[hidden]down-> C4
+C2 -[hidden]down-> C5
+C3 -[hidden]down-> C6
+C5 -[hidden]down-> C8
+C7 -[hidden]down-> C10
+C8 -[hidden]down-> C11
+@enduml

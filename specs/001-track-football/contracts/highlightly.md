@@ -12,7 +12,7 @@ kết nối và đọc. Không ghi khóa, header hay toàn bộ phản hồi và
 | `/leagues?countryName=England` và bốn nước còn lại | So ID, tên, nước và `seasons[].season` theo [danh mục](../research.md). Cấu hình mùa hiện hành từng giải và mùa liền trước theo năm bắt đầu, kiểm tra biên ngày trước khi đổi mùa. |
 | `/matches?leagueId=33973&season=2026&limit=100&offset=0` | Kiểm tra `league.id/season`, `id`, `homeTeam.id`, `awayTeam.id`, `round`. Tách giai đoạn và vòng, không đưa play-off vào bảng mùa chính. Đọc `date` có offset thành UTC. Giữ ngày dự kiến cho trận hoãn. |
 | `/matches/{id}` | Mảng đúng một trận khớp ID, đội, mùa và phiên bản lịch. Lấy `events` và `statistics` của cùng trận. Bỏ qua `predictions`. |
-| `/standings?leagueId=33973&season=2026` | `groups[].standings[]` theo bảng, giữ `position`, `team.id`, `points` và `total.games/wins/draws/loses/scoredGoals/receivedGoals`. Áp dụng FR-008. Thiếu thành tích bắt buộc thì giữ bảng đầy đủ trước đó. Không xếp lại theo điểm. |
+| `/standings?leagueId=33973&season=2026` | `groups[].standings[]` theo bảng, giữ `position`, `team.id`, `points` và `total.games/wins/draws/loses/scoredGoals/receivedGoals`. Với bảng ALL duy nhất, bỏ hậu tố mùa đúng năm như `26/27`, nhận `LaLiga` và `Primera División` riêng cho ID 119924. Áp dụng FR-008. Thiếu thành tích bắt buộc thì giữ bảng đầy đủ trước đó. Không xếp lại theo điểm. |
 | `/lineups/{matchId}`, `/players?name=...` | Tìm ID ứng viên. Chỉ ghép ID đã kiểm chứng. Danh sách dự bị hoặc kết quả tìm kiếm không xác nhận đầy đủ đội hình mùa. |
 | `/players/{id}`, `/players/{id}/statistics` | Đọc `profile.position.main` khi có. Chọn `perCompetition` theo `type=national league`, `season=26/27`, `league`, `club` qua bí danh đã xác minh trong mùa. Lấy `gamesPlayed`, `goals`, `assists`. Tách đội chuyển nhượng. Dòng mơ hồ hoặc trùng phạm vi phải báo lỗi. |
 
@@ -50,11 +50,24 @@ hai cách cộng tình cờ khớp. Không biến null thành 0.
 Hồ sơ `probe` xuất `probe-report.json` riêng. Từng cặp ghi `OBSERVED`,
 `MISSING` hoặc `NOT_CHECKED` kèm bằng chứng và lý do cho từng điều kiện.
 Không cấp quyền đồng bộ. Kiểm tra đường dẫn trường tổng sút do nguồn trả
-cho cả hai đội trên một trận kết thúc có sự kiện. Mẫu 1319237153 không đạt
-nếu chỉ có hai tổng suy ra. Tìm trận khác trong ngân sách. Khi thiếu bằng
-chứng, tiếp tục khảo sát hoặc thử ngoại tuyến, dừng trước chuyển nguồn.
+cho cả hai đội trên một trận kết thúc có sự kiện. Không dùng tổng suy ra. Trạng thái thiếu tổng trong probe không chặn FR-007.
 
-Với mỗi đội, lấy danh sách đăng ký đầu mùa và mọi bổ sung đến mốc kiểm tra
+Khi không có tệp đăng ký cho cặp giải–mùa, dùng `mode=MATCH` và `matchId` của
+trận kết thúc mới nhất trong mẫu lịch. Kiểm tra ID hai bên đúng thứ tự với
+`/lineups/{matchId}`. Mỗi bên có ít nhất một ID cầu thủ, không trùng nhau.
+Lưu tập ID từng đội, chỉ hiển thị mẫu này với nhãn chưa đầy đủ. Không thay
+bản đăng ký đầy đủ bằng mẫu. Đối chiếu hồ sơ bằng ID cầu thủ của trận.
+Chỉ nhận thống kê giải quốc nội duy nhất đúng mùa, giải và CLB của cầu thủ đó.
+Thử tối đa ba hồ sơ theo thứ tự đội hình. Nếu nhãn CLB khác lịch, chỉ dùng
+bí danh trong mẫu khi hai ID đá chính khác nhau của cùng bên có cùng nhãn
+trên dòng duy nhất đúng giải quốc nội và mùa, đều có số lần ra sân dương.
+Lưu tập ID đá chính từng bên trong `starterIds`, đối chiếu lại hai ID và nhãn
+trong `clubEvidence` trước khi kích hoạt. Giữ số liệu riêng của cả hai cầu thủ.
+Nếu hồ sơ thiếu vị trí hoặc chưa tải hồ sơ, dùng vị trí từ đội hình của trận
+đúng ID nếu có. Không dùng CLB hiện tại để suy ra
+CLB của mùa trước. Thiếu số liệu giữ null. Vẫn cần ít nhất một hồ sơ đạt mục player.
+
+Khi có tệp, với mỗi đội, lấy danh sách đăng ký đầu mùa và mọi bổ sung đến mốc kiểm tra
 do ban tổ chức giải công bố. Ghi URL, ngày hiệu lực, ngày lấy và mã của từng
 cầu thủ trong nguồn đối chiếu. Dùng liên kết ID đã xác minh với Highlightly,
 giữ cả người đã rời đội. So hai tập ID theo đội–giải–mùa. Chênh lệch, thiếu
@@ -70,7 +83,7 @@ xuất cho gói BASIC, không phải cam kết cập nhật của Highlightly.
 |---|---|---|
 | Lịch và bảng | 24 giờ | 7 ngày |
 | Chi tiết đã kết thúc | 7 ngày | 30 ngày |
-| Hồ sơ mẫu và danh sách đăng ký đã đối chiếu | 7 ngày | 30 ngày |
+| Hồ sơ mẫu và đội hình đã đối chiếu | 7 ngày | 30 ngày |
 | Biên mùa và ánh xạ định danh | 30 ngày | 30 ngày |
 
 Hết hạn tại đúng ngưỡng. Đổi nguồn, mùa, phiên bản ánh xạ hoặc thế hệ dữ liệu
@@ -97,10 +110,10 @@ báo cáo là thời điểm kết thúc kiểm tra. Dùng `leagueId` và `seaso
 
 1. `schedule` xác nhận biên, đủ trang hiện có và một kết quả đúng đội, ngày, tỷ số.
 2. `standings` xác nhận bảng đầy đủ, thứ hạng, điểm và thành tích theo đội.
-3. `details` xác nhận cùng một trận kết thúc có diễn biến, tổng sút và trúng
-   đích cho mỗi đội. Có thể thử trận khác. Lưu ID và bốn giá trị đã đối chiếu.
+3. `details` xác nhận cùng một trận kết thúc có diễn biến và sút trúng đích
+   cho mỗi đội. Ghi cả hai trường tổng sút, dùng null khi thiếu.
 4. `player` xác nhận ít nhất một hồ sơ đúng đội có lần ra sân và bàn thắng.
-5. `roster` kiểm tra riêng độ đầy đủ từng đội theo bằng chứng đăng ký mùa.
+5. `roster` kiểm tra tập ID từng đội theo chứng từ mùa hoặc hai đội của mẫu MATCH.
 
 Chỉ trả mã 0 và `passed=true` khi đủ đúng 10 cặp duy nhất dự kiến và mọi mục
 đều PASS. Còn lại trả khác 0. Lưu báo cáo mới nguyên tử, không ghi đè dữ liệu

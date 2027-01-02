@@ -1,0 +1,27 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Người xem" as L100
+boundary "Schedule" as L300
+participant "Schedule\nController" as L500
+participant "Schedule\nRepository" as L700
+database "PostgreSQL" as L900
+L100 -> L300 : Chọn ngày và giải
+L300 -> L500 : GET /matches
+alt Ngày và múi giờ hợp lệ
+L500 -> L700 : read(date, zone, leagueId)
+L700 -> L900 : Đọc lịch đã công bố
+L900 --> L700 : Danh sách trận
+L700 --> L500 : ApiResponse
+L500 --> L300 : 200 · data, meta
+L300 --> L100 : Hiện lịch hoặc ngày trống
+else Sai định dạng đầu vào
+L500 --> L300 : 400 · lỗi tham số
+L300 --> L100 : Cho đổi bộ lọc
+end
+@enduml

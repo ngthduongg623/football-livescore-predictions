@@ -1,0 +1,14 @@
+@startuml
+!include style.puml
+start
+repeat
+:Chọn yêu cầu ưu tiên;
+repeat
+:Đặc tả và thiết kế;
+:Lập trình và tích hợp;
+:Kiểm thử và đối chiếu;
+repeat while (Còn sai lệch?) is (Có) not (Không)
+:Ghi nhận kết quả và giữ ca hồi quy;
+repeat while (Còn nhóm chức năng?) is (Có) not (Không)
+stop
+@enduml

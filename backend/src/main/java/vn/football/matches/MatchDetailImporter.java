@@ -187,7 +187,7 @@ public class MatchDetailImporter {
                     throw new IllegalStateException("WRONG_DETAIL");
                 var stats=new TreeMap<Long,Map<String,Integer>>();
                 readStats(f,row.path("statistics"),stats);
-                if (stats.size()!=2 || stats.values().stream().anyMatch(v->!v.containsKey("shots"))) {
+                if (stats.size()!=2 || stats.values().stream().anyMatch(v->!v.containsKey("shots") || !v.containsKey("target"))) {
                     if(before.status().equals("FINISHED") && input.api().optionalAvailable())
                         readStats(f,input.get("statistics/"+f.external()),stats);
                 }
@@ -208,7 +208,7 @@ public class MatchDetailImporter {
                         v.get("yellow"),v.get("red")));
                 });
                 return !events.isEmpty() && stats.size()==2 &&
-                    stats.values().stream().allMatch(v->v.containsKey("shots") && v.containsKey("target"));
+                    stats.values().stream().allMatch(v->v.containsKey("target"));
             } catch (RuntimeException e) {
                 publisher.fail(run,e);
                 throw e;

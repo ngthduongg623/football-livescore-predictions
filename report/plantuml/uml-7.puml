@@ -1,0 +1,32 @@
+@startuml
+!include style.puml
+node "Máy cục bộ" as host {
+ node "Trình duyệt" as web {
+ artifact "React + Service Worker" as sw
+ }
+ node "Docker Desktop · Compose" {
+ node "frontend" as front {
+ artifact "Next.js :3000"
+ }
+ node "backend" as back {
+ artifact "Spring Boot :8080"
+ }
+ node "keygen" as key
+ node "mailpit" as mail
+ database "db\nPostgreSQL :5432" as db
+ node "sender\nWeb Push" as sender
+ storage "football_personal_pg19" as volume
+ }
+}
+cloud "Dịch vụ Web Push" as push
+sw --> front : HTTP 3000
+sw --> mail : HTTP 8025
+front --> back : HTTP 8080
+key ..> back : khóa
+back --> mail : SMTP 1025
+back --> db : JDBC
+sender --> db : JDBC
+db --> volume
+sender --> push : HTTPS
+push ..> sw : chuyển tin
+@enduml

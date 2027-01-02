@@ -1,0 +1,26 @@
+@startuml
+!include style.puml
+hide footbox
+actor "Người xem" as User
+boundary "Trình duyệt" as Web
+participant "Next.js" as N
+control "ScheduleController" as C
+entity "ScheduleRepository" as R
+database PostgreSQL as DB
+User -> Web : Chọn ngày và giải
+Web -> N : GET /api/v1/matches
+N -> C : date, tz, leagueId
+alt Đầu vào hợp lệ
+ C -> R : read(date, zone, leagueId)
+ R -> DB : Truy vấn lịch
+ DB --> R : Các dòng trận
+ R --> C : ApiResponse
+ C --> N : 200 · data, meta
+ N --> Web : JSON
+ Web --> User : Lịch đã lọc
+else Sai ngày, múi giờ hoặc mã giải
+ C --> N : 400
+ N --> Web : Lỗi tham số
+ Web --> User : Hướng dẫn chọn lại
+end
+@enduml

@@ -39,7 +39,7 @@ danh sách diễn biến rỗng và thống kê null. DEMO, REAL và SIMULATION 
 | `/matches/{matchId}` | Không | Detail đầy đủ |
 | `/leagues/{leagueId}/standings` | seasonId, stageId? | seasonId, stageId, hasTable, publishedAt, confirmedAt, rows theo thứ tự chính thức |
 | `/search` | q, page?, size? | items, page, total. Mỗi mục có type, id, name và các trường ngữ cảnh leagueId, seasonId, team, position nếu áp dụng |
-| `/teams/{teamId}` | seasonId | team, seasonId, squad, upcoming, results, form |
+| `/teams/{teamId}` | seasonId | team, seasonId, squad, squadPartial, upcoming, results, form |
 | `/players/{playerId}` | seasonId, teamId | player, team, seasonId, position, appearances, goals, assists, teams trong mùa để chuyển đội |
 
 **Kiểu dữ liệu chung**
@@ -69,6 +69,7 @@ danh sách diễn biến rỗng và thống kê null. DEMO, REAL và SIMULATION 
   Mỗi lựa chọn cầu thủ xác định rõ đội và mùa. Tên trùng vẫn trả các mã riêng.
 - Khi có danh mục và lịch nhưng chưa công bố cầu thủ, hồ sơ đội trả 200 với
   `squad=null` và `meta.stale=true`. Giữ nguyên lịch, kết quả và phong độ đã xác nhận.
+- `squadPartial=true` khi công bố mẫu trận, kể cả khi `squad=[]` cho đội ngoài mẫu.
 - squad gồm Ref cầu thủ và position. upcoming và results là danh sách Match.
   form có matches tối đa năm trận kèm outcome W/D/L theo đội, played, won,
   drawn và lost. teams trong hồ sơ là danh sách Ref. Từ chối tổ hợp đội và mùa

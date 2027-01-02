@@ -1,0 +1,64 @@
+@startuml
+!include style.puml
+hide circle
+skinparam nodesep 32
+skinparam ranksep 35
+skinparam classFontSize 16
+class "FavoritesController" as C0 <<favorites>> {
+  service: FavoritesService
+  summary()
+  change()
+}
+class "FavoritesService" as C1 <<favorites>> {
+  selections: SelectionRepository
+  day()
+  change()
+}
+class "SessionRepository" as C2 <<security>> {
+  db: JdbcTemplate
+  issue()
+  lockCurrent()
+}
+class "ApiExceptionHandler" as C3 <<api>> {
+  failure()
+  outsideSchedule()
+}
+class "FavoriteScheduleRepository" as C4 <<favorites>> {
+  db: JdbcTemplate
+  read()
+}
+class "ScheduleRepository" as C5 <<matches>> {
+  db: JdbcTemplate
+  read()
+  results()
+}
+class "ApiResponse" as C6 <<api>> {
+  data: T
+  meta: Meta
+  data()
+  meta()
+}
+class "SelectionRepository" as C7 <<favorites>> {
+  db: JdbcTemplate
+  matches()
+  change()
+}
+class "ScheduleSource" as C8 <<ingestion>> {
+  provider: String
+  resolve()
+  published()
+}
+C0 .right.> C1
+C0 .down.> C3
+C1 .right.> C2
+C1 .down.> C4
+C4 .right.> C5
+C5 .down.> C8
+C7 .left.> C6
+C7 .right.> C8
+C1 .down.> C7
+C2 -[hidden]down-> C5
+C3 -[hidden]right-> C4
+C3 -[hidden]down-> C6
+C4 -[hidden]down-> C7
+@enduml

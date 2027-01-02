@@ -1,0 +1,90 @@
+@startuml
+!include style.puml
+hide circle
+skinparam nodesep 32
+skinparam ranksep 35
+skinparam classFontSize 16
+class "Schedule" as C0 <<React>> {
+  filters: Object | null
+  leagues: Object[]
+  retry: number
+}
+class "api.js" as C1 <<module>> {
+  getData()
+}
+class "ScheduleController" as C2 <<matches>> {
+  repository: ScheduleRepository
+  schedule()
+}
+class "AuthDialog" as C3 <<React>> {
+  email: string
+  busy: boolean
+}
+class "privateApi.js" as C4 <<module>> {
+  generation: AbortController
+  request()
+}
+class "LoginController" as C5 <<account>> {
+  service: LoginService
+  login()
+  logout()
+}
+class "FavoriteButton" as C6 <<React>> {
+  saved: boolean | undefined
+}
+class "favorites.js" as C7 <<module>> {
+  Favorites: React.Context
+  usePriority()
+}
+class "FavoritesController" as C8 <<favorites>> {
+  service: FavoritesService
+  summary()
+  change()
+}
+class "Notifications" as C9 <<React>> {
+  account: Object
+}
+class "notifications.js" as C10 <<module>> {
+  items: Object[] | undefined
+  useInbox()
+}
+class "InboxController" as C11 <<notifications>> {
+  inbox: InboxRepository
+  list()
+  all()
+}
+class "ThemeSettings" as C12 <<React>> {
+  theme: string
+  error: boolean
+}
+class "theme.js" as C13 <<module>> {
+  themeKey: string
+  saveTheme()
+}
+class "localStorage" as C14 <<Web API>> {
+  football-theme: string
+  setItem()
+}
+C0 .right.> C1
+C1 .right.> C2
+C3 .right.> C4
+C4 .right.> C5
+C6 .right.> C7
+C7 .right.> C8
+C9 .right.> C10
+C10 .right.> C11
+C12 .right.> C13
+C13 .right.> C14
+C0 -[hidden]down-> C3
+C1 -[hidden]down-> C4
+C2 -[hidden]down-> C5
+C3 -[hidden]down-> C6
+C4 -[hidden]down-> C7
+C5 -[hidden]down-> C8
+C6 -[hidden]down-> C9
+C7 -[hidden]down-> C10
+C8 -[hidden]down-> C11
+C9 -[hidden]down-> C12
+C10 -[hidden]down-> C13
+C11 -[hidden]down-> C14
+@enduml

@@ -42,7 +42,7 @@ function Team() {
   const from = teamUrl(teamId, seasonId) + stage
   return (
     <ProfileData path={'teams/' + encodeURIComponent(teamId)} params={{ seasonId }}>
-      {({ team, league, season, squad, form, upcoming, results }) => (
+      {({ team, league, season, squad, squadPartial, form, upcoming, results }) => (
         <div className="profile">
           <Hero title={team.name}>
             <Link href={'/leagues/' + league.id + '?seasonId=' + seasonId + stage}>
@@ -78,6 +78,7 @@ function Team() {
           </section>
           <section className="panel">
             <h2>Đội hình</h2>
+            {squadPartial && <p>Đội hình chưa đầy đủ. Chỉ hiển thị cầu thủ đã xác minh từ trận đấu.</p>}
             {squad == null ? (
               <p>Chưa có dữ liệu đội hình cho mùa này.</p>
             ) : !squad.length && <p>Chưa có dữ liệu</p>}

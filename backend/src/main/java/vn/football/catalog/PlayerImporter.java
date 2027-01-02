@@ -112,6 +112,93 @@ public class PlayerImporter {
         record Numbers(Integer appearances,Integer goals,Integer assists) {}
         private record Member(long external,String name,String position,Map<Long,Numbers> teams) {}
 
+        public void refreshMatch(long season) {
+            var scope=input.season(season,false);
+            var sheets=new MatchRoster(input);
+            var publisher=input.publisher();
+            long run=input.begin("players:"+season,scope);
+            try {
+                var sample=sheets.fetch(scope);
+                var members=new ArrayList<Member>();
+                record Witness(int index,String label,Numbers numbers) {}
+                var witnesses=new HashMap<Long,Witness>();
+                boolean verified=false;
+                int attempts=0;
+                for (var item:sample.entries().entrySet()) {
+                    long external=item.getKey(),team=item.getValue().team();
+                    String name=item.getValue().name(),position=item.getValue().position();
+                    var numbers=new Numbers(null,null,null);
+                    if (!verified && attempts++<3) {
+                        var profile=roster.profile(external);
+                        name=profile.path("name").asString();
+                        position=profile.path("position").asString(position);
+                        var rows=input.one("players/"+external+"/statistics",external).path("perCompetition");
+                        if (!rows.isArray()) throw new IllegalStateException("INVALID_STATISTICS");
+                        var alias=sample.plan().teams().get(team).alias();
+                        var selected=input.json().createArrayNode();
+                        for (var row:rows) {
+                            if (alias.label().equals(row.path("club").asString(""))
+                                    && alias.league().equals(row.path("league").asString(""))
+                                    && (!row.hasNonNull("teamId") || HighlightlyImport.id(row.path("teamId"))==team)
+                                    && (!row.hasNonNull("leagueId") || HighlightlyImport.id(row.path("leagueId"))==scope.league()))
+                                selected.add(row);
+                        }
+                        numbers=statistics(scope.year(),sample.plan(),external,selected).get(team);
+                        if (numbers.appearances()==null && item.getValue().starter()) {
+                            var candidate=uniqueAppearance(scope,team,alias,rows);
+                            if (candidate!=null) {
+                                var label=HighlightlyRoster.text(candidate,"club");
+                                var stats=new Numbers(stat(candidate,"/gamesPlayed"),stat(candidate,"/goals"),stat(candidate,"/assists"));
+                                var first=witnesses.putIfAbsent(team,new Witness(members.size(),label,stats));
+                                if (first!=null && !first.label().equals(label))
+                                    throw new IllegalStateException("AMBIGUOUS_CLUB");
+                                if (first!=null && (first.numbers().goals()!=null || stats.goals()!=null)) {
+                                    var previous=members.get(first.index());
+                                    members.set(first.index(),new Member(previous.external(),previous.name(),previous.position(),
+                                        Map.of(team,first.numbers())));
+                                    sample.proof().putObject("clubEvidence").put("teamId",team).put("club",label)
+                                        .putArray("starters").add(previous.external()).add(external);
+                                    numbers=stats;
+                                    verified=true;
+                                }
+                            }
+                        }
+                        verified=verified || (numbers.appearances()!=null && numbers.goals()!=null);
+                    }
+                    members.add(new Member(external,name,position,Map.of(team,numbers)));
+                }
+                if (!verified) throw new IllegalStateException("NO_VERIFIED_PROFILE");
+                publisher.stage(run,1,1,input.json().writeValueAsString(Map.of("proof",sample.proof(),"members",members)));
+                publisher.publishChecked(run,sample.plan().through(),()->input.check(scope),(pages,same)->{
+                    sheets.check(season);
+                    if (!sample.game().equals(sheets.latest(season))) throw new IllegalStateException("FIXTURE_CHANGED");
+                    input.db().update("update import_run set squad_partial=true where id=?",run);
+                    publish(season,run,sample.proof(),sample.plan(),members);
+                });
+            } catch (RuntimeException e) {
+                publisher.fail(run,e);
+                throw e;
+            }
+        }
+
+        // A starter played for this team. Require two independently identified starters with
+        // the same sole league club for this season. Do not infer a link from similar spelling.
+        private JsonNode uniqueAppearance(HighlightlyImport.Season scope,long team,HighlightlyRoster.Club alias,JsonNode rows) {
+            String season=String.format(Locale.ROOT,"%02d/%02d",scope.year()%100,(scope.year()+1)%100);
+            JsonNode found=null;
+            for (var row:rows) {
+                if (!"national league".equals(row.path("type").asString(""))
+                        || !season.equals(row.path("season").asString(""))
+                        || !alias.league().equals(row.path("league").asString(""))) continue;
+                if (found!=null || (row.hasNonNull("teamId") && HighlightlyImport.id(row.path("teamId"))!=team)
+                        || (row.hasNonNull("leagueId") && HighlightlyImport.id(row.path("leagueId"))!=scope.league()))
+                    return null;
+                found=row;
+            }
+            return found!=null && found.path("gamesPlayed").isIntegralNumber() && found.path("gamesPlayed").asLong()>0
+                ? found:null;
+        }
+
         public java.time.Instant refresh(long season,JsonNode proof) {
             var scope=input.season(season,false);
             var publisher=input.publisher();
@@ -234,6 +321,10 @@ public class PlayerImporter {
             var teams=new HashMap<Long,Long>();
             for (var entry:plan.teams().values()) {
                 var team=input.ids().internal(ProviderIdentity.Kind.TEAM,"highlightly",entry.team());
+                if ("MATCH".equals(proof.path("mode").asString(""))) {
+                    teams.put(entry.team(),team);
+                    continue;
+                }
                 int bound=db.update("""
                     insert into club_alias(provider,season_id,league_label,club_label,team_id,evidence)
                     values('highlightly',?,?,?,?,?)
@@ -245,7 +336,7 @@ public class PlayerImporter {
             }
             db.update("delete from player_season_team where season_id=?",season);
             for (var member:members) {
-                long id=input.player(member.external(),member.name(),"verified registration import "+run);
+                long id=input.player(member.external(),member.name(),"verified roster import "+run);
                 db.update("update player set name=? where id=?",member.name(),id);
                 member.teams().forEach((club,n)->db.update("""
                     insert into player_season_team(player_id,season_id,team_id,position,appearances,goals,assists)

@@ -1,0 +1,29 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Người xem" as L100
+boundary "Simulations + layout" as L300
+participant "Simulation\nController" as L500
+participant "ScenarioService" as L700
+participant "simulation.js" as L900
+L100 -> L300 : Mở mô phỏng
+L300 -> L500 : GET /simulations
+L500 -> L700 : list()
+L700 --> L500 : Kịch bản và phiên bản
+L500 --> L300 : Danh sách
+L100 -> L300 : Nhấn Bắt đầu
+loop Còn trong thời gian chạy
+L300 -> L500 : Yêu cầu snapshot
+L500 -> L700 : snapshot(…)
+L700 --> L500 : Trạng thái theo thời gian
+L500 --> L300 : Dữ liệu và revision
+L300 -> L900 : acceptSnapshot(run, snapshot)
+L900 --> L300 : Giữ hoặc thay trạng thái
+L300 --> L100 : Hiện tỷ số và diễn biến
+end
+@enduml

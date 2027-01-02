@@ -1,0 +1,32 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Thành viên" as L83
+boundary "FavoriteButton" as L250
+participant "Favorites\nController" as L417
+participant "FavoritesService" as L583
+participant "Session\nRepository" as L750
+participant "Selection\nRepository" as L917
+L83 -> L250 : Chọn mục
+L250 -> L417 : PUT hoặc DELETE
+L417 -> L583 : change(…)
+L583 -> L750 : lockCurrent(…)
+alt Phiên còn hiệu lực
+L750 --> L583 : Phiên đã khóa
+L583 -> L917 : change(owner, kind, id, save)
+L917 --> L583 : Đã cập nhật
+L583 --> L417 : Hoàn tất
+L417 --> L250 : 204 No Content
+L250 --> L83 : Cập nhật dấu lưu
+else Phiên hết hạn
+L750 --> L583 : Lỗi phiên
+L583 --> L417 : Hủy giao dịch
+L417 --> L250 : 401
+L250 --> L83 : Mời đăng nhập
+end
+@enduml

@@ -91,8 +91,7 @@ public class SyncScheduler {
                     and exists(select from import_run i where i.id=d.import_id and i.batch_id=r.batch_id)
                 where r.batch_id=? and f.status='FINISHED' and (d.import_id is null
                     or not exists(select from match_event where fixture_id=f.id)
-                    or (select count(*) from match_stats where fixture_id=f.id and shots is not null
-                        and shots_on_target is not null)<2)
+                    or (select count(*) from match_stats where fixture_id=f.id and shots_on_target is not null)<2)
                 """,rs->{
                 var confirmed=rs.getTimestamp(2);
                 last.put((confirmed==null?"detail:":"missing:")+rs.getLong(1),
@@ -136,7 +135,9 @@ public class SyncScheduler {
                             case "players" -> {
                                 profileAttempted=true;
                                 var scope=input.season(id,false);
-                                players.refresh(id,input.json().readTree(directory.resolve(scope.league()+"-"+scope.year()+".json").toFile()));
+                                var file=directory.resolve(scope.league()+"-"+scope.year()+".json");
+                                if (java.nio.file.Files.notExists(file)) players.refreshMatch(id);
+                                else players.refresh(id,input.json().readTree(file.toFile()));
                             }
                             case "live" -> {
                                 schedules.refreshSeason(input,id,now);

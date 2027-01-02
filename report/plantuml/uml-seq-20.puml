@@ -1,0 +1,31 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Thành viên" as L83
+boundary "ImportPublisher" as L250
+participant "EventDiff" as L417
+participant "InboxWriter" as L583
+database "PostgreSQL" as L750
+participant "PushWorker" as L917
+L250 -> L417 : capture(…)
+opt Có thay đổi cần thông báo
+L417 -> L583 : publish(…)
+L583 -> L750 : Lưu sự kiện
+L583 -> L750 : Ghi tin cho tài khoản phù hợp
+L583 -> L750 : Lập lượt gửi nếu đủ điều kiện
+L750 --> L583 : Hoàn tất ghi
+L583 --> L417 : Đã xử lý
+L417 --> L250 : Kết thúc đối chiếu
+end
+opt Thiết bị đã đăng ký
+L917 -> L750 : Nhận việc qua DeliveryRepository
+L750 --> L917 : Lượt gửi
+L917 -> L83 : Chuyển tin qua dịch vụ đẩy và trình duyệt
+L917 -> L750 : Ghi kết quả gửi
+end
+@enduml

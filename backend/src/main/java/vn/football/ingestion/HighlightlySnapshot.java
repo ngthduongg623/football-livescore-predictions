@@ -6,6 +6,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -178,7 +179,7 @@ final class HighlightlySnapshot implements FootballSource {
         for(String side:List.of("home","away")) {
             var team=side.equals("home")?detail.fixture().home():detail.fixture().away();
             require(detail.statistics().stream().anyMatch(s->s.teamId()==team.id()
-                && Objects.equals(s.shots(),shots.path(side+"_shots").asInt())
+                && Objects.equals(s.shots(),shots.hasNonNull(side+"_shots")?shots.path(side+"_shots").asInt():null)
                 && Objects.equals(s.onTarget(),shots.path(side+"_target").asInt())));
         }
         var all=new HashSet<Long>();
@@ -200,18 +201,36 @@ final class HighlightlySnapshot implements FootballSource {
             && ranked.size()==table.path("teams").asInt());
         var roster=row.at("/checks/roster/evidence");
         var player=row.at("/checks/player/evidence");
-        require(all.equals(CoverageGate.teamIds(roster.path("requiredTeamIds"))));
+
         long run=publication("players:"+seasonId(season));
         var proof=json.readTree(db.queryForObject("select registration::text from roster_evidence where import_id=?",String.class,run));
         require(proof.path("leagueId").asLong()==season.leagueId() && proof.path("year").asInt()==season.startYear());
+        boolean partial="MATCH".equals(roster.path("mode").asString(""));
+        require(partial=="MATCH".equals(proof.path("mode").asString(""))
+            && partial==db.queryForObject("select squad_partial from import_run where id=?",Boolean.class,run));
+        if (partial) {
+            require(proof.path("matchId").asLong()==sample.id() && roster.path("matchId").asLong()==sample.id());
+            all.retainAll(Set.of(sample.home().id(),sample.away().id()));
+        }
+        require(all.equals(CoverageGate.teamIds(roster.path("requiredTeamIds"))));
         boolean matched=false;
         int count=0;
         for(var team:proof.path("teams")) {
             long teamId=team.path("teamId").asLong();
             require(all.remove(teamId));
             var members=new HashSet<Long>();
-            for(var notice:team.path("notices")) for(var member:notice.path("players"))
+            if (partial) members.addAll(CoverageGate.teamIds(team.path("playerIds")));
+            else for(var notice:team.path("notices")) for(var member:notice.path("players"))
                 require(members.add(HighlightlyImport.id(member.path("id"))));
+            if (partial && proof.has("clubEvidence") && teamId==player.path("team_id").asLong()) {
+                var evidenceClub=proof.path("clubEvidence");
+                var starters=CoverageGate.teamIds(evidenceClub.path("starters"));
+                var lineup=CoverageGate.teamIds(team.path("starterIds"));
+                require(evidenceClub.path("teamId").asLong()==teamId && starters.size()==2
+                    && starters.contains(player.path("player_id").asLong()) && members.containsAll(lineup)
+                    && lineup.containsAll(starters)
+                    && !evidenceClub.path("club").asString("").isBlank());
+            }
             var profiles=profiles(season,teamId);
             require(!profiles.isEmpty());
             for(var p:profiles) {

@@ -33,13 +33,23 @@ function Assert-HighlightlyCoverage {
                     roster { 'teams','registrations' }
                 }
                 foreach ($field in $fields) {
+                    if ($proof.PSObject.Properties.Name -cnotcontains $field) { throw "Missing field $field" }
                     $value = $proof.$field
+                    if ($field -in 'home_shots','away_shots' -and $null -eq $value) { continue }
                     if (($value -isnot [int] -and $value -isnot [long]) -or $value -lt 0 -or
                         ($field -match 'id$' -and $value -eq 0)) { throw "Invalid field $field" }
                 }
                 $teams = if ($league.leagueId -in 67162,52695) { 18 } else { 20 }
+                if ($name -eq 'roster' -and $proof.PSObject.Properties.Name -contains 'mode') {
+                    $game = $row.checks.schedule.evidence
+                    if ($proof.mode -cne 'MATCH' -or $proof.teams -ne 2 -or
+                        ($proof.matchId -isnot [int] -and $proof.matchId -isnot [long]) -or
+                        $proof.matchId -ne $game.match_id -or $proof.requiredTeamIds -notcontains $row.checks.player.evidence.team_id -or
+                        (Compare-Object @($game.home_id,$game.away_id) $proof.requiredTeamIds)) { throw 'Invalid match roster' }
+                    $teams = 2
+                }
                 if (($name -eq 'schedule' -and (!$proof.kickoff_at -or $proof.home_id -eq $proof.away_id)) -or
-                    ($name -eq 'details' -and ($proof.home_target -gt $proof.home_shots -or $proof.away_target -gt $proof.away_shots)) -or
+                    ($name -eq 'details' -and (($null -ne $proof.home_shots -and $proof.home_target -gt $proof.home_shots) -or ($null -ne $proof.away_shots -and $proof.away_target -gt $proof.away_shots))) -or
                     ($name -eq 'standings' -and $proof.teams -ne $teams) -or
                     ($name -eq 'roster' -and ($proof.teams -lt $teams -or $proof.registrations -lt $proof.teams))) { throw "Invalid evidence for $name" }
                 if ($name -eq 'roster') {

@@ -25,7 +25,7 @@ public class ProfileRepository {
 
     record Member(String id,String name,String position) {}
     record Context(Ref team,Ref league,String season) {}
-    record Team(Ref team,Ref league,String seasonId,String season,List<Member> squad,
+    record Team(Ref team,Ref league,String seasonId,String season,List<Member> squad,boolean squadPartial,
                 List<Match> upcoming,List<Match> results,FormService.Form form) {}
     record Player(Ref player,Ref team,Ref league,String seasonId,String season,String position,
                   Integer appearances,Integer goals,Integer assists,List<Ref> teams) {}
@@ -71,7 +71,11 @@ public class ProfileRepository {
         } catch (IllegalStateException missingResult) {
             throw new Failure(503);
         }
-        return new ApiResponse<>(new Team(c.team,c.league,""+season,c.season,squad,upcoming,
+        boolean partial=squad!=null && "highlightly".equals(source.provider()) && db.queryForObject("""
+            select exists(select from publication p join import_run r on r.id=p.import_id
+            where p.provider='highlightly' and p.scope=? and r.squad_partial)
+            """,Boolean.class,"players:"+season);
+        return new ApiResponse<>(new Team(c.team,c.league,""+season,c.season,squad,partial,upcoming,
             results.stream().map(Game::match).toList(),form),meta);
     }
 

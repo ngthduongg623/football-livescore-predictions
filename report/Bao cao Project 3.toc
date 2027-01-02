@@ -1,8 +1,8 @@
 \babel@toc {vietnamese}{}\relax 
 \contentsline {chapter}{Tóm tắt}{i}{section*.3}%
 \contentsline {chapter}{Danh mục hình vẽ}{ii}{section*.4}%
-\contentsline {chapter}{Danh mục bảng}{iii}{section*.6}%
-\contentsline {chapter}{Danh mục thuật ngữ và từ viết tắt}{v}{section*.10}%
+\contentsline {chapter}{Danh mục bảng}{iv}{section*.6}%
+\contentsline {chapter}{Danh mục thuật ngữ và từ viết tắt}{vii}{section*.10}%
 \contentsline {chapter}{\numberline {1}Tổng quan đề tài}{1}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Đặt vấn đề}{1}{section.1.1}%
 \contentsline {section}{\numberline {1.2}Mục tiêu của đề tài}{1}{section.1.2}%
@@ -10,10 +10,32 @@
 \contentsline {section}{\numberline {1.4}Phương pháp thực hiện}{2}{section.1.4}%
 \contentsline {chapter}{\numberline {2}Khảo sát và phân tích yêu cầu}{4}{chapter.2}%
 \contentsline {section}{\numberline {2.1}Khảo sát hiện trạng}{4}{section.2.1}%
-\contentsline {section}{\numberline {2.2}Quy trình nghiệp vụ}{5}{section.2.2}%
-\contentsline {section}{\numberline {2.3}Yêu cầu chức năng}{6}{section.2.3}%
-\contentsline {subsection}{\numberline {2.3.1}Tổng quan về yêu cầu chức năng}{6}{subsection.2.3.1}%
-\contentsline {subsection}{\numberline {2.3.2}Đặc tả ca sử dụng}{7}{subsection.2.3.2}%
-\contentsline {subsection}{\numberline {2.3.3}Quy tắc nghiệp vụ}{16}{subsection.2.3.3}%
-\contentsline {section}{\numberline {2.4}Yêu cầu phi chức năng}{17}{section.2.4}%
+\contentsline {section}{\numberline {2.2}Quy trình nghiệp vụ}{6}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Yêu cầu chức năng}{8}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Tổng quan về yêu cầu chức năng}{8}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Phân rã chức năng}{9}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Đặc tả ca sử dụng}{12}{subsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.3.4}Quy tắc nghiệp vụ}{19}{subsection.2.3.4}%
+\contentsline {section}{\numberline {2.4}Yêu cầu phi chức năng}{21}{section.2.4}%
+\contentsline {chapter}{\numberline {3}Thiết kế hệ thống}{23}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Kiến trúc}{23}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Thiết kế giao diện}{25}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Thiết kế chi tiết lớp}{27}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Thiết kế ca sử dụng}{42}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Thiết kế cơ sở dữ liệu}{63}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Thiết kế API}{65}{section.3.6}%
+\contentsline {chapter}{\numberline {4}Xây dựng hệ thống}{67}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Thư viện và công cụ sử dụng}{67}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Kết quả đạt được}{67}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Triển khai}{71}{section.4.3}%
+\contentsline {chapter}{\numberline {5}Kiểm thử và đánh giá}{73}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Phạm vi và phương pháp kiểm thử}{73}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Các kịch bản nghiệp vụ}{74}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Kết quả kiểm thử}{74}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Đánh giá}{76}{section.5.4}%
+\contentsline {chapter}{\numberline {6}Kết luận}{77}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Ưu điểm và hạn chế}{77}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Bài học kinh nghiệm}{77}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Hướng phát triển}{77}{section.6.3}%
+\contentsline {chapter}{Phụ lục: Hướng dẫn cài đặt}{78}{section*.96}%
 \contentsfinish 

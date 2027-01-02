@@ -1,0 +1,30 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Người xem" as L100
+boundary "Trang giải đấu" as L300
+participant "Standings\nController" as L500
+participant "Standings\nRepository" as L700
+database "PostgreSQL" as L900
+L100 -> L300 : Chọn giải và mùa
+L300 -> L500 : GET standings
+L500 -> L700 : read(leagueId, seasonId, stageId)
+L700 -> L900 : Đọc bảng công bố
+L900 --> L700 : Hạng và thành tích
+L700 --> L500 : Bảng đúng mùa
+L500 --> L300 : 200 · bảng và mốc cập nhật
+L300 --> L100 : Hiện thứ hạng
+opt Chọn bảng đấu khác
+L100 -> L300 : Đổi bảng
+L300 -> L500 : Gửi stageId mới
+L500 -> L700 : read(…)
+L700 --> L500 : Bảng đã chọn
+L500 --> L300 : 200 · dữ liệu mới
+L300 --> L100 : Thay toàn bộ bảng
+end
+@enduml

@@ -143,7 +143,11 @@ public class StandingsImporter {
                 var tables=new HashMap<String,JsonNode>();
                 for (var group:data.path("groups")) {
                     String name=group.path("name").asString("").strip();
-                    if (scope.league()==119924 && name.equals("Primera División")) name="La Liga";
+                    if (groups.size()==1 && groups.getFirst().code().equals("ALL")) {
+                        String suffix=String.format(java.util.Locale.ROOT," %02d/%02d",scope.year()%100,(scope.year()+1)%100);
+                        if (name.endsWith(suffix)) name=name.substring(0,name.length()-suffix.length());
+                        if (scope.league()==119924 && java.util.Set.of("Primera División","LaLiga").contains(name)) name="La Liga";
+                    }
                     var rows=group.path("standings");
                     if (name.isBlank() || !rows.isArray() || rows.isEmpty() || tables.put(name,rows)!=null)
                         throw new IllegalStateException("INVALID_GROUP");

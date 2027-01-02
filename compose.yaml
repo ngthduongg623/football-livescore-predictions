@@ -1,3 +1,15 @@
+# Local demo (001–003). Only the optional push sender needs a profile.
+x-backend-build: &backend-build
+  context: .
+  dockerfile: backend/Dockerfile
+
+x-demo-environment: &demo-environment
+  SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/football_demo
+  POSTGRES_USER: ${POSTGRES_USER:-football}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  PUSH_ENABLED: ${PUSH_ENABLED:-false}
+  VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+
 services:
   keygen:
     image: node:24-bookworm-slim
@@ -35,22 +47,16 @@ services:
       start_period: 10s
 
   backend:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
+    build: *backend-build
     environment:
+      <<: *demo-environment
       SPRING_PROFILES_ACTIVE: demo
-      PUSH_ENABLED: ${PUSH_ENABLED:-false}
-      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       AUTH_TRUSTED_PROXY: frontend
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:3000}
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: "1025"
       JWT_PRIVATE_KEY_PATH: /run/jwt/private.pem
       JWT_PUBLIC_KEY_PATH: /run/jwt/public.pem
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/football_demo
-      POSTGRES_USER: ${POSTGRES_USER:-football}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - jwt_demo:/run/jwt:ro
     depends_on:
@@ -69,18 +75,12 @@ services:
 
   sender:
     profiles: [push]
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
+    build: *backend-build
     environment:
+      <<: *demo-environment
       SPRING_PROFILES_ACTIVE: demo,sender
       SPRING_MAIN_WEB_APPLICATION_TYPE: none
       SPRING_FLYWAY_ENABLED: "false"
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/football_demo
-      POSTGRES_USER: ${POSTGRES_USER:-football}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      PUSH_ENABLED: ${PUSH_ENABLED:-false}
-      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
     depends_on:
@@ -106,4 +106,4 @@ services:
 volumes:
   jwt_demo:
   football_pg19:
-    name: football_pg19
+    name: ${FOOTBALL_DB_VOLUME:-football_pg19}

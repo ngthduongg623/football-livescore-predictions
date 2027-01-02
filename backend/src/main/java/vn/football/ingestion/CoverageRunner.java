@@ -340,7 +340,10 @@ public class CoverageRunner implements ApplicationRunner {
                 int league=row.path("leagueId").asInt(),year=row.path("season").asInt();
                 var file=dir.resolve("registrations").resolve(league+"-"+year+".json");
                 try {
-                    if (!Files.isRegularFile(file)) throw new IllegalStateException("REGISTRATION_REQUIRED");
+                    if (Files.notExists(file)) {
+                        proofs.put(league+"/"+year,null);
+                        continue;
+                    }
                     var proof=json.readTree(file.toFile());
                     vn.football.catalog.HighlightlyRoster.preflight(league,year,proof,CoverageGate.ttl(row,"roster"));
                     proofs.put(league+"/"+year,proof);
@@ -510,7 +513,7 @@ public class CoverageRunner implements ApplicationRunner {
                             left join match_stats a on a.fixture_id=f.id and a.team_id=f.away_id where f.id=?
                             """,id);
                         if (!Boolean.TRUE.equals(values.get("events"))) missing.add("events");
-                        for(String field:List.of("home_shots","home_target","away_shots","away_target"))
+                        for(String field:List.of("home_target","away_target"))
                             if(values.get(field)==null) missing.add(field);
                         continue;
                     }
@@ -532,15 +535,27 @@ public class CoverageRunner implements ApplicationRunner {
             try {
                 var ttl=CoverageGate.ttl(row,"roster");
                 cache.start(ttl);
-                var at=Instant.parse(proof.path("through").asString());
-                for(var team:proof.path("teams")) for(var notice:team.path("notices"))
-                    at=earlier(at,Instant.parse(notice.path("fetchedAt").asString()));
-                var checkpoint=new PlayerImporter.Highlightly(input,new vn.football.catalog.HighlightlyRoster(input)).refresh(season,proof);
-                at=earlier(at,earlier(checkpoint,cache.oldest));
+                var importer=new PlayerImporter.Highlightly(input,new vn.football.catalog.HighlightlyRoster(input));
+                Instant at;
+                if (proof==null) {
+                    importer.refreshMatch(season);
+                    at=cache.oldest;
+                } else {
+                    at=Instant.parse(proof.path("through").asString());
+                    for(var team:proof.path("teams")) for(var notice:team.path("notices"))
+                        at=earlier(at,Instant.parse(notice.path("fetchedAt").asString()));
+                    at=earlier(at,importer.refresh(season,proof));
+                    at=earlier(at,cache.oldest);
+                }
                 var roster=input.db().queryForMap("""
                     select count(*) registrations,count(distinct team_id) teams from player_season_team where season_id=?
                     """,season);
-                roster.put("requiredTeamIds",new TreeSet<>(input.publisher().activeTeamIds(season)));
+                if (proof==null) {
+                    var game=row.at("/checks/schedule/evidence");
+                    roster.put("mode","MATCH");
+                    roster.put("matchId",game.path("match_id").asLong());
+                    roster.put("requiredTeamIds",List.of(game.path("home_id").asLong(),game.path("away_id").asLong()));
+                } else roster.put("requiredTeamIds",new TreeSet<>(input.publisher().activeTeamIds(season)));
                 roster.put("registeredTeamIds",input.db().queryForList("""
                     select distinct t.external_id from player_season_team p
                     join team_source t on t.internal_id=p.team_id and t.provider='highlightly'

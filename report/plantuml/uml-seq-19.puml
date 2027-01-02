@@ -1,0 +1,25 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Người dùng" as L83
+boundary "Dịch vụ tài khoản" as L250
+participant "Account\nRepository" as L417
+participant "MailWorker" as L583
+participant "ChallengeService" as L750
+participant "Hộp thư" as L917
+L83 -> L250 : Yêu cầu gửi thư qua giao diện
+L250 -> L417 : enqueue(…)
+L417 --> L250 : Đã tiếp nhận
+L250 --> L83 : Phản hồi qua API
+L583 -> L750 : claim()
+L750 --> L583 : Thư cần gửi
+L583 -> L917 : Gửi liên kết
+L583 -> L750 : finish(…)
+L917 -> L83 : Liên kết xác minh hoặc đặt lại mật khẩu
+L83 -> L250 : Mở liên kết và xác nhận
+@enduml

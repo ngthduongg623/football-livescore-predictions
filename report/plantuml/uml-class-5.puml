@@ -1,0 +1,75 @@
+@startuml
+!include style.puml
+hide circle
+skinparam nodesep 32
+skinparam ranksep 35
+skinparam classFontSize 16
+class "ClientAddress" as C0 <<account>> {
+  of()
+  resolve()
+}
+class "LoginController" as C1 <<account>> {
+  service: LoginService
+  login()
+  logout()
+}
+class "JwtService" as C2 <<security>> {
+  clock: Clock
+  issue()
+  verify()
+}
+class "CredentialPolicy" as C3 <<account>> {
+  encoder: Argon2PasswordEncoder
+  matches()
+  hash()
+}
+class "LoginService" as C4 <<account>> {
+  accounts: AccountRepository
+  login()
+  logout()
+}
+class "SessionRepository" as C5 <<security>> {
+  db: JdbcTemplate
+  issue()
+  lockCurrent()
+}
+class "CsrfController" as C6 <<security>> {
+  auth: AuthProperties
+  token()
+}
+class "AuthProperties" as C7 <<security>> {
+  mode: String
+  load()
+  tokenName()
+}
+class "SecurityConfig" as C8 <<security>> {
+  privateRoutes()
+  publicRoutes()
+}
+class "AuthLimiter" as C9 <<account>> {
+  db: JdbcTemplate
+  login()
+  mail()
+}
+class "AccountRepository" as C10 <<account>> {
+  db: JdbcTemplate
+  find()
+  enqueue()
+}
+C1 .left.> C0
+C1 .right.> C2
+C1 .down.> C4
+C2 .down.> C5
+C4 .left.> C3
+C4 .right.> C5
+C8 .up.> C5
+C6 .right.> C7
+C8 .left.> C7
+C9 .right.> C10
+C4 .down.> C9
+C0 -[hidden]down-> C3
+C3 -[hidden]down-> C6
+C4 -[hidden]down-> C7
+C6 -[hidden]down-> C9
+C7 -[hidden]down-> C10
+@enduml

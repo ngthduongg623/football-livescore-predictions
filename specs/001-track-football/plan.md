@@ -44,7 +44,7 @@ Hai luồng có đường dẫn và định danh riêng.
 - **Dữ liệu thật.** [Kiểm tra ngày 29/12](research.md#quyền-truy-cập-cho-hai-mùa)
   xác nhận đọc được lịch và bảng của 5 giải trong 2025/26 và 2026/27.
   Chỉ chuyển sau khi [coverage](contracts/highlightly.md) đạt 10/10, chứng minh
-  biên mùa, tổng cú sút, hồ sơ và độ đầy đủ đội hình. Giữ bản hiện hành khi thiếu.
+  biên mùa, sút trúng đích, hồ sơ và phạm vi đội hình. Giữ bản hiện hành khi thiếu.
 
 ### Luồng xử lý
 
@@ -56,7 +56,9 @@ Hai luồng có đường dẫn và định danh riêng.
    Chia chi tiết trận và hồ sơ thành nhiều đợt. Giữ dữ liệu cũ khi lỗi.
 3. Trước khi nhập hàng loạt, dùng hồ sơ `coverage` kiểm tra quyền và độ phủ
    thực tế. Mỗi cặp giải và mùa phải có lịch, kết quả, bảng, một trận có diễn biến
-   cùng bốn số về cú sút và một hồ sơ có số lần ra sân cùng số bàn, kèm bằng chứng đội hình đầy đủ từng đội. Nếu thiếu,
+   cùng hai số sút trúng đích (tổng sút có thể null) và một hồ sơ có số lần ra sân
+   cùng số bàn, kèm bằng chứng đăng ký hoặc đội hình hai đội của trận mẫu
+   theo FR-010. Nếu thiếu,
    báo rõ cặp và trường thiếu. [Quy trình kiểm chứng](research.md)
 4. Người xem mở “Mô phỏng”, chọn và chạy kịch bản. Dịch vụ trả trạng thái theo
    giây đã trôi qua. Giao diện kiểm tra mã lần chạy, phiên bản và mốc xác nhận
@@ -73,8 +75,7 @@ Hai luồng có đường dẫn và định danh riêng.
 | 5 · Chuyển và hoàn tác | Sau US1–4, CoverageRunner dùng chung bộ chuẩn hóa và xác thực với từng bộ nhập. Giữ REAL_SYNC_ENABLED tắt mặc định. Đối chiếu báo cáo mới, nhập vùng tạm, kiểm tra đủ dữ liệu và ID trước khi công bố nguyên tử. Chạy [kiểm chứng](quickstart.md) trên bản sao DB, thử hoàn tác trước khi chuyển thật. Nếu sai ID, trộn nguồn hoặc mất liên kết thì dừng ghi, quay về bản trước và đối chiếu lại. |
 
 T144 ghi riêng khả năng lấy tổng sút trực tiếp và danh sách đăng ký từng mùa
-theo [quy tắc nguồn](contracts/highlightly.md). Nếu chưa xác minh được, chỉ
-tiếp tục thử ngoại tuyến và khảo sát giới hạn. T166 kiểm tra đầy đủ sau khi
+theo [quy tắc nguồn](contracts/highlightly.md). Tổng sút và chứng từ đầy đủ là tùy chọn. T166 kiểm tra đầy đủ sau khi
 có các bộ nhập. T169 chỉ chạy trên bản sao khi T166 đạt và bằng chứng còn hạn.
 Giữ API đọc tương thích bằng trường tùy chọn `meta.unconfirmedLeagueIds` cho
 ngày chưa có lịch xác nhận. Giữ nguyên ID, tuyến và hành vi của Demo, Free.

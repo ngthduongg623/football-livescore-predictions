@@ -1,0 +1,32 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Khách" as L83
+boundary "Giao diện tài khoản" as L250
+participant "Registration\nController" as L417
+participant "Registration\nService" as L583
+participant "Account\nRepository" as L750
+participant "ChallengeService" as L917
+L83 -> L250 : Nhập email
+L250 -> L417 : POST register
+L417 -> L583 : request(…)
+L583 -> L750 : enqueue(VERIFY)
+L583 --> L417 : Đã xử lý
+L417 --> L250 : 202 Accepted
+L250 --> L83 : Hướng dẫn kiểm tra thư
+opt Có liên kết xác minh hợp lệ
+L83 -> L250 : Mở liên kết và đặt mật khẩu
+L250 -> L417 : POST verify
+L417 -> L583 : complete(…)
+L583 -> L917 : consume(VERIFY)
+L917 --> L583 : Xác minh xong
+L583 --> L417 : Hoàn tất
+L417 --> L250 : 204 No Content
+L250 --> L83 : Mời đăng nhập
+end
+@enduml

@@ -43,6 +43,8 @@ final class CoverageFeed extends HighlightlyClient {
                 var table=json.createObjectNode();
                 table.set("league",ref);
                 var ranks=table.putArray("groups").addObject().put("name",name).putArray("standings");
+                if (year==2026 && (id==33973 || id==119924))
+                    ((ObjectNode)table.at("/groups/0")).put("name",(id==33973?name:"LaLiga")+" 26/27");
                 singles.put(key,table);
                 var proof=json.createObjectNode().put("leagueId",id).put("year",year).put("through",now.toString());
                 var registrations=proof.putArray("teams");
@@ -87,10 +89,22 @@ final class CoverageFeed extends HighlightlyClient {
                         for(String field:List.of("Total shots","Shots on target"))
                             fields.addObject().put("displayName",field).put("value",1);
                     }
+                    if (key.equals("52695-2025")) {
+                        var sheet=json.createObjectNode().put("matchId",match);
+                        for (String field:List.of("homeTeam","awayTeam")) {
+                            long external=game.path(field).path("id").asLong();
+                            var group=sheet.putObject(field).put("id",external);
+                            group.putArray("initialLineup").addArray().addObject().put("id",external).put("name","Test "+external);
+                            group.putArray("substitutes").addObject().put("id",external+90000000).put("name","Sub");
+                        }
+                        singles.put("lineups/"+match,sheet);
+                        for (var stat:sides) ((tools.jackson.databind.node.ArrayNode)stat.path("statistics")).remove(0);
+                        singles.put("statistics/"+match,json.createArrayNode());
+                    }
                     games.add(game);
                     singles.put("matches/"+match,json.createArrayNode().add(game));
                 }
-                json.writeValue(root.resolve("registrations/"+key+".json").toFile(),proof);
+                if (!key.equals("52695-2025")) json.writeValue(root.resolve("registrations/"+key+".json").toFile(),proof);
             }
         }
     }

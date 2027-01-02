@@ -329,3 +329,49 @@ trong 24 giờ, còn 38 theo hạn mức đã quan sát, có thể dùng 33 sau 
 Vẫn có 0 publication và 0 provider_batch trong public của bản sao.
 T166, T169 và T182 còn mở. Kiểm thử chọn lọc ngoại tuyến đạt 54 ca đơn vị
 trong `discovery-unit.log` và HighlightlyPlayerIT trong `check-discovery.log`.
+
+## T184–T186 · 01/01/2027 · FR-007 và FR-010
+
+T185 thay điều kiện bắt buộc T182 khi không có tệp. Chưa xác minh danh sách đăng ký đầy đủ.
+V24 đã chạy trên bản sao. Batch mới `b2b56be0-252d-47e8-88a1-95fad33f6e76` còn OPEN.
+Lần đầu `b284a024-7565-48ab-89f0-a3399118aa13` ghi nhận hậu tố mùa trên bảng,
+khác nhãn CLB và chạm dự phòng. Đã sửa và chạy lại bằng cache, không phát sinh lượt mới.
+Báo cáo `backend/target/reports/coverage-5a866694-c239-422a-b6d8-3e50391448ac.json`
+lúc 12:49:48 UTC ghi 13/50 mục PASS, 2/10 cặp đủ cả năm mục. Tổng sút hai bên
+đều null trên ba trận đã kiểm tra. Cột cuối là ID cầu thủ, số lần ra sân và bàn thắng.
+
+| Giải và mùa | ID trận | Trúng đích nhà / khách | Đội hình | Hồ sơ |
+|---|---|---|---|---|
+| Premier League 2026/27 | 1325469877 | 1 / 13 | MATCH, 40 cầu thủ | 3078313, 18, 3 |
+| Premier League 2025/26 | 1173825932 | 9 / 3 | MATCH, 40 cầu thủ | 65897937, 32, 0 |
+| La Liga 2026/27 | 1336491178 | 4 / 4 | QUOTA | QUOTA |
+
+La Liga 2025/26 cùng hai mùa của Serie A, Bundesliga và Ligue 1 chưa kiểm tra
+đủ do QUOTA. DB ghi 65 lượt trong 24 giờ, nhà cung cấp báo còn 5, dự phòng 5.
+T166 vẫn mở, mã thoát 1. Sau khi ngân sách cho phép, tiếp tục đúng batch V24
+với runId mới theo quickstart, không dùng lại batch trước V24. T169 chưa chạy.
+Bản sao đã dừng, public có 0 publication và 0 provider_batch. Không kích hoạt.
+
+Kiểm thử ngoại tuyến sau sửa đạt 56 ca đơn vị và 5 ca tích hợp PostgreSQL
+(`final184.log`), 19 ca PowerShell, 36 ca frontend và 15 ca Playwright trên
+Demo cách ly. Lần chạy rộng trước khi sửa nhãn đạt 91 ca đơn vị và 3 ca tích hợp,
+bỏ qua một ca PushSmokeTest. Không dùng các số này thay bằng chứng SC hoặc T166.
+
+### Kiểm tra lại T166 ngày 02/01/2027
+
+Đã giữ vị trí từ đội hình khi hồ sơ thiếu vị trí, lưu thống kê riêng của
+cả hai cầu thủ xác minh bí danh và đối chiếu ID đá chính trước khi kích hoạt.
+Maven verify chọn lọc đạt 56 ca đơn vị và 7 ca tích hợp, không bỏ qua ca nào
+(`backend/target/quota-resume.log`).
+
+Tiếp tục batch OPEN `b2b56be0-252d-47e8-88a1-95fad33f6e76` trên bản sao,
+runId `48e05de5-0b55-402b-ac2b-a6b1c9242d59` lúc 08:37:18 giờ Việt Nam.
+Dữ liệu lưu từ 01/01 vẫn cho 13/50 mục PASS. Hai mùa Premier League đủ
+5/5 mỗi mùa. Mẫu 2025/26 hiện chọn ID 2555224, đội 41632, 18 lần ra sân,
+0 bàn. La Liga 2026/27 đạt lịch, bảng và chi tiết. Tám cặp chưa đủ bằng chứng.
+
+Mã thoát 1, QUOTA. Không phát sinh lượt mới, DB ghi 65 lượt trong 24 giờ,
+0 lượt hôm nay, còn 5 lượt dự phòng. Giới hạn đã quan sát hết hiệu lực
+lúc 19:45:48 ngày 02/01 giờ Việt Nam. Kiểm tra lại ngân sách khi tiếp tục
+với runId mới, lấy lại dữ liệu hết hạn. Giữ T166 và T169 mở. Đã dừng DB
+bản sao với 0 publication và 0 provider_batch ở public.

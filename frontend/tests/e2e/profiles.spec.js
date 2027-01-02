@@ -173,3 +173,23 @@ test('season switch keeps the penalty win in form when the squad is missing', as
   await expect(page.locator('.outcomes a.W[href^="/matches/' + id + '?"]')).toHaveText('Thắng')
   await expect(page.getByText(/3 thắng.*1 hòa.*1 thua/)).toBeVisible()
 })
+
+test('partial squad labels verified links and teams without a sample', async ({ page }) => {
+  let empty = false
+  await page.route('**/api/v1/teams/*?*', async (route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    body.data.squadPartial = true
+    body.data.squad = empty ? [] : body.data.squad.slice(0, 1)
+    await route.fulfill({ response, json: body })
+  })
+  await page.goto('/?date=2026-12-28')
+  await page.getByRole('link', { name: 'Giải mẫu Bắc' }).click()
+  await page.getByRole('table').getByRole('link', { name: 'Hà Nội', exact: true }).click()
+  await expect(page.getByText(/Đội hình chưa đầy đủ/)).toBeVisible()
+  await expect(page.locator('a.profile-row[href*="/players/"]')).toHaveCount(1)
+  empty = true
+  await page.reload()
+  await expect(page.getByText(/Đội hình chưa đầy đủ/)).toBeVisible()
+  await expect(page.getByText('Chưa có dữ liệu', { exact: true }).first()).toBeVisible()
+})

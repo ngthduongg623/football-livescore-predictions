@@ -1,0 +1,30 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Thành viên" as L83
+boundary "Inbox" as L250
+participant "InboxController" as L417
+participant "InboxRepository" as L583
+participant "Session\nRepository" as L750
+database "PostgreSQL" as L917
+L83 -> L250 : Chọn tất cả đã đọc
+L250 -> L417 : PUT …/read-all
+L417 -> L583 : readAll(s, op)
+L583 -> L750 : lockCurrent(s)
+L750 --> L583 : Phiên hợp lệ
+L583 -> L917 : Khóa hộp tin và đọc last_seq
+L583 -> L917 : Ghi mã thao tác và mốc đọc
+alt Mã thao tác mới
+L583 -> L917 : Đánh dấu tin còn hạn tới mốc chốt
+else Yêu cầu gửi lại
+L917 --> L583 : Mã đã tồn tại
+end
+L583 --> L417 : Hoàn tất
+L417 --> L250 : 204 No Content
+L250 --> L83 : Cập nhật bộ đếm
+@enduml

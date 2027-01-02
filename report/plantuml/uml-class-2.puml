@@ -1,0 +1,73 @@
+@startuml
+!include style.puml
+hide circle
+skinparam nodesep 32
+skinparam ranksep 35
+skinparam classFontSize 16
+class "ScheduleController" as C0 <<matches>> {
+  repository: ScheduleRepository
+  schedule()
+}
+class "ScheduleRepository" as C1 <<matches>> {
+  db: JdbcTemplate
+  read()
+  results()
+}
+class "ScheduleSource" as C2 <<ingestion>> {
+  provider: String
+  resolve()
+  published()
+}
+class "MatchDetailController" as C3 <<matches>> {
+  repository: MatchDetailRepository
+  detail()
+}
+class "MatchDetailRepository" as C4 <<matches>> {
+  EMPTY: Stats
+  read()
+  metadata()
+}
+class "ApiResponse" as C5 <<api>> {
+  data: T
+  meta: Meta
+  data()
+  meta()
+}
+class "StandingsController" as C6 <<standings>> {
+  repository: StandingsRepository
+  standings()
+}
+class "StandingsRepository" as C7 <<standings>> {
+  db: JdbcTemplate
+  read()
+  publication()
+}
+class "SimulationController" as C9 <<simulation>> {
+  service: ScenarioService
+  list()
+  snapshot()
+}
+class "ScenarioService" as C10 <<simulation>> {
+  scenario: Scenario
+  list()
+  snapshot()
+}
+class "ApiExceptionHandler" as C11 <<api>> {
+  failure()
+  outsideSchedule()
+}
+C0 .right.> C1
+C1 .right.> C2
+C4 .up.> C1
+C3 .right.> C4
+C4 .right.> C5
+C6 .right.> C7
+C9 .right.> C10
+C10 .right.> C11
+C0 -[hidden]down-> C3
+C2 -[hidden]down-> C5
+C3 -[hidden]down-> C6
+C4 -[hidden]down-> C7
+C6 -[hidden]down-> C9
+C7 -[hidden]down-> C10
+@enduml

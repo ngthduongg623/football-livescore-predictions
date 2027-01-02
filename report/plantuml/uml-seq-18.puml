@@ -1,0 +1,27 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Người xem" as L100
+boundary "ThemeSettings" as L300
+participant "theme.js" as L500
+participant "localStorage" as L700
+participant "Trang HTML" as L900
+L100 -> L300 : Chọn Sáng hoặc Tối
+L300 -> L500 : saveTheme(value)
+L500 -> L700 : setItem(key, value)
+alt Ghi thành công
+L700 --> L500 : Đã lưu
+L500 -> L900 : Đổi dataset.theme
+L500 --> L300 : Hoàn tất
+L300 --> L100 : Hiển thị màu mới
+else Không ghi được
+L700 --> L500 : Lỗi lưu trữ
+L500 --> L300 : Ném ngoại lệ
+L300 --> L100 : Giữ lựa chọn cũ
+end
+@enduml

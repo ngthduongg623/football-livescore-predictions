@@ -1,0 +1,103 @@
+@startuml
+!include style.puml
+hide circle
+skinparam nodesep 32
+skinparam ranksep 35
+skinparam classFontSize 16
+class "MatchRoster" as C0 <<catalog>> {
+  input: HighlightlyImport
+  latest()
+  fetch()
+}
+class "PlayerImporter" as C1 <<catalog>> {
+  db: JdbcTemplate
+  refresh()
+  save()
+}
+class "HighlightlyRoster" as C2 <<catalog>> {
+  input: HighlightlyImport
+  candidates()
+  preflight()
+}
+class "CatalogImporter" as C3 <<catalog>> {
+  db: JdbcTemplate
+  refresh()
+  saveHighlightly()
+}
+class "HighlightlySchedule" as C4 <<ingestion>> {
+  db: JdbcTemplate
+  refreshSeason()
+  refresh()
+}
+class "FixtureImporter" as C5 <<matches>> {
+  db: JdbcTemplate
+  refresh()
+  saveHighlightly()
+}
+class "MatchDetailImporter" as C6 <<matches>> {
+  db: JdbcTemplate
+  refresh()
+  saveEvent()
+}
+class "ImportPublisher" as C7 <<ingestion>> {
+  provider: String
+  begin()
+  publish()
+}
+class "StandingsImporter" as C8 <<standings>> {
+  db: JdbcTemplate
+  refresh()
+  save()
+}
+class "ProviderIdentity" as C9 <<ingestion>> {
+  db: JdbcTemplate
+  bind()
+  internal()
+}
+class "HighlightlyImport" as C10 <<ingestion>> {
+  db: JdbcTemplate
+  season()
+  get()
+}
+class "HighlightlyClient" as C11 <<ingestion>> {
+  http: RestClient
+  get()
+  all()
+}
+interface "FootballSource" as C12 <<ingestion>> {
+  schedule()
+  detail()
+}
+class "HighlightlySnapshot" as C13 <<ingestion>> {
+  db: JdbcTemplate
+  schedule()
+  profiles()
+}
+class "CoverageGate" as C14 <<ingestion>> {
+  json: JsonMapper
+  require()
+  validate()
+}
+C1 .left.> C0
+C1 .right.> C2
+C4 .left.> C3
+C4 .right.> C5
+C4 .down.> C7
+C6 .right.> C7
+C8 .left.> C7
+C10 .up.> C7
+C10 .left.> C9
+C10 .right.> C11
+C13 .up.> C10
+C13 .left.|> C12
+C13 .right.> C14
+C0 -[hidden]down-> C3
+C1 -[hidden]down-> C4
+C2 -[hidden]down-> C5
+C3 -[hidden]down-> C6
+C5 -[hidden]down-> C8
+C6 -[hidden]down-> C9
+C8 -[hidden]down-> C11
+C9 -[hidden]down-> C12
+C11 -[hidden]down-> C14
+@enduml

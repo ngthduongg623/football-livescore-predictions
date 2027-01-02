@@ -1,0 +1,84 @@
+@startuml
+!include style.puml
+hide circle
+skinparam nodesep 32
+skinparam ranksep 35
+skinparam classFontSize 16
+class "SearchController" as C0 <<catalog>> {
+  search: SearchRepository
+  read()
+  prioritized()
+}
+class "SearchRepository" as C1 <<catalog>> {
+  db: JdbcTemplate
+  read()
+  matches()
+}
+class "ProfileSources" as C2 <<catalog>> {
+  db: JdbcTemplate
+  team()
+  player()
+}
+class "ProfileController" as C3 <<catalog>> {
+  profiles: ProfileRepository
+  team()
+  player()
+}
+class "ProfileRepository" as C4 <<catalog>> {
+  db: JdbcTemplate
+  team()
+  player()
+}
+class "FormService" as C5 <<matches>> {
+  calculate()
+  result()
+}
+class "LeagueController" as C6 <<catalog>> {
+  db: JdbcTemplate
+  leagues()
+  health()
+}
+class "ScheduleSource" as C7 <<ingestion>> {
+  provider: String
+  resolve()
+  published()
+}
+interface "FootballSource" as C8 <<ingestion>> {
+  schedule()
+  detail()
+}
+class "Competition" as C9 <<catalog>> {
+  id: int
+  verify()
+  seasons()
+}
+class "CatalogImporter" as C10 <<catalog>> {
+  db: JdbcTemplate
+  refresh()
+  saveHighlightly()
+}
+class "ScheduleRepository" as C11 <<matches>> {
+  db: JdbcTemplate
+  read()
+  results()
+}
+C0 .right.> C1
+C1 .right.> C2
+C3 .right.> C4
+C4 .right.> C5
+C4 .down.> C7
+C6 .right.> C7
+C7 .right.> C8
+C10 .left.> C9
+C11 .left.> C10
+C4 .down.> C11
+C4 .up.> C2
+C0 -[hidden]down-> C3
+C1 -[hidden]down-> C4
+C2 -[hidden]down-> C5
+C3 -[hidden]down-> C6
+C5 -[hidden]down-> C8
+C6 -[hidden]down-> C9
+C7 -[hidden]down-> C10
+C8 -[hidden]down-> C11
+@enduml

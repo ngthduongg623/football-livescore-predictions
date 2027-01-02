@@ -1,0 +1,30 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Người xem" as L100
+boundary "ProfileData" as L300
+participant "Profile\nController" as L500
+participant "Profile\nRepository" as L700
+participant "FormService" as L900
+L100 -> L300 : Chọn đội và mùa
+L300 -> L500 : GET /teams/{id}
+L500 -> L700 : team(…)
+L700 -> L900 : calculate(…)
+L900 --> L700 : Phong độ gần đây
+L700 --> L500 : Đội hình và kết quả
+L500 --> L300 : Hồ sơ đội
+L300 --> L100 : Hiện danh sách cầu thủ
+opt Mở cầu thủ trong đội hình
+L100 -> L300 : Chọn cầu thủ
+L300 -> L500 : GET /players/{id}
+L500 -> L700 : player(…)
+L700 --> L500 : Chỉ số theo đội
+L500 --> L300 : Hồ sơ cầu thủ
+L300 --> L100 : Hiện thống kê mùa
+end
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Người xem" as L100
+boundary "Trang tìm kiếm" as L300
+participant "SearchController" as L500
+participant "SearchRepository" as L700
+database "PostgreSQL" as L900
+L100 -> L300 : Nhập một phần tên
+alt Tìm kiếm công khai
+L300 -> L500 : GET /search
+L500 -> L700 : read(q, page, size)
+else Có ưu tiên cá nhân
+L300 -> L500 : GET favorites/search
+L500 -> L700 : read(…, accountId)
+end
+L700 -> L900 : Truy vấn theo tên
+L900 --> L700 : Các mục phù hợp
+L700 --> L500 : Page
+L500 --> L300 : Kết quả theo trang
+L300 --> L100 : Hiện loại và tên
+L100 -> L300 : Chọn đối tượng
+@enduml

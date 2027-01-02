@@ -23,10 +23,17 @@ $rows = foreach ($league in $config) {
 }
 $good = @{provider='highlightly';passed=$true;runId=$id;batchId=[guid]::NewGuid().ToString();checkedAt=$now.ToString('o');rows=$rows} | ConvertTo-Json -Depth 10
 $path=Join-Path $PSScriptRoot "../backend/target/test-coverage-$id.json"
-foreach ($case in 'pass','old','id','duplicate','missing','expired','exit','future','ttl','period','failed','shots','rosterCount','wrongTeam','blank') {
+foreach ($case in 'pass','partial','wrongMatch','missingTarget','missingTotal','old','id','duplicate','missing','expired','exit','future','ttl','period','failed','shots','rosterCount','wrongTeam','blank') {
     $r=$good | ConvertFrom-Json
     $code=0
     switch ($case) {
+        { $_ -in 'partial','wrongMatch' } {
+            $r.rows[0].checks.details.evidence.home_shots=$null
+            $r.rows[0].checks.roster.evidence=[pscustomobject]@{mode='MATCH';matchId=91;teams=2;registrations=22;requiredTeamIds=@(11,12);registeredTeamIds=@(11,12)}
+            if ($case -eq 'wrongMatch') { $r.rows[0].checks.roster.evidence.matchId=92 }
+        }
+        missingTarget {$r.rows[0].checks.details.evidence.home_target=$null}
+        missingTotal {$r.rows[0].checks.details.evidence.PSObject.Properties.Remove('home_shots')}
         old {$r.checkedAt=$now.AddMinutes(-16).ToString('o')}
         id {$r.runId=[guid]::NewGuid().ToString()}
         duplicate {$r.rows[1]=$r.rows[0]}
@@ -45,9 +52,9 @@ foreach ($case in 'pass','old','id','duplicate','missing','expired','exit','futu
     $r | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $path -Encoding UTF8
     $accepted=$true
     try { Assert-HighlightlyCoverage $path $code $id $now.AddMinutes(-20) } catch {
-        if ($case -eq 'pass') {throw}
+        if ($case -in 'pass','partial') {throw}
         $accepted=$false
     }
-    if ($accepted -ne ($case -eq 'pass')) { throw "Unexpected decision for $case" }
+    if ($accepted -ne ($case -in 'pass','partial')) { throw "Unexpected decision for $case" }
     Write-Output "$case OK"
 }

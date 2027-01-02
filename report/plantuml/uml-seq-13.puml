@@ -1,0 +1,31 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Thành viên" as L100
+boundary "Inbox" as L300
+participant "InboxController" as L500
+participant "InboxRepository" as L700
+database "PostgreSQL" as L900
+L100 -> L300 : Mở chuông
+L300 -> L500 : GET notifications
+L500 -> L700 : list(s, before, limit)
+L700 -> L900 : Tìm tin còn hạn
+L900 --> L700 : Tin mới nhất trước
+L700 --> L500 : Danh sách và số tin
+L500 --> L300 : 200 · hộp tin
+L300 --> L100 : Hiện trạng thái đọc
+L100 -> L300 : Chọn thông báo
+opt Tin chưa đọc
+L300 -> L500 : PUT …/{id}/read
+L500 -> L700 : read(s, id)
+L700 -> L900 : Cập nhật read_at
+L700 --> L500 : Hoàn tất
+L500 --> L300 : 204 No Content
+end
+L300 --> L100 : Mở trận liên quan
+@enduml

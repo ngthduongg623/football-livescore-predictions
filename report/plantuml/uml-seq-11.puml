@@ -1,0 +1,30 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Thành viên" as L83
+boundary "Trang yêu thích" as L250
+participant "Favorites\nController" as L417
+participant "FavoritesService" as L583
+participant "FavoriteSchedule\nRepository" as L750
+participant "Schedule\nRepository" as L917
+L83 -> L250 : Mở mục yêu thích
+L250 -> L417 : GET /favorites
+L417 -> L583 : summary(…)
+L583 --> L417 : Các mục đã lưu
+L417 --> L250 : Danh sách
+L83 -> L250 : Chọn ngày
+L250 -> L417 : GET favorites/matches
+L417 -> L583 : day(…)
+L583 -> L750 : read(…)
+L750 -> L917 : read(…, owner)
+L917 --> L750 : Các trận phù hợp
+L750 --> L583 : Day và meta
+L583 --> L417 : Lịch cá nhân
+L417 --> L250 : 200 · lịch ngày
+L250 --> L83 : Hiện lý do ưu tiên
+@enduml

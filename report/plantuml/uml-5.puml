@@ -1,0 +1,73 @@
+@startuml
+!include style.puml
+hide circle
+skinparam nodesep 50
+skinparam ranksep 40
+class league {
+ id : bigint <<PK>>
+ name : text
+}
+class season {
+ id : bigint <<PK>>
+ league_id : bigint <<FK>>
+ starts_on : date
+ ends_on : date
+}
+class team {
+ id : bigint <<PK>>
+ name : text
+}
+class participation {
+ season_id : bigint <<PK,FK>>
+ team_id : bigint <<PK,FK>>
+}
+class fixture {
+ id : bigint <<PK>>
+ season_id : bigint <<FK>>
+ stage_id : bigint <<FK>>
+ home_id : bigint <<FK>>
+ away_id : bigint <<FK>>
+ kickoff_at : timestamptz
+ status : text
+}
+class football_event {
+ id : uuid <<PK>>
+ fixture_id : bigint <<FK>>
+ kind : notification_kind
+ revision : bigint
+}
+class user_account {
+ id : uuid <<PK>>
+ email_key : text <<UQ>>
+}
+class favorite_fixture {
+ account_id : uuid <<PK,FK>>
+ fixture_id : bigint <<PK,FK>>
+ created_at : timestamptz
+}
+class inbox_item {
+ id : uuid <<PK>>
+ event_id : uuid <<FK>>
+ account_id : uuid <<FK>>
+ seq : bigint
+ read_at : timestamptz
+ expires_at : timestamptz
+}
+class login_session {
+ sid : uuid <<PK>>
+ account_id : uuid <<FK>>
+ view_id : uuid <<UQ>>
+ expires_at : timestamptz
+ revoked_at : timestamptz
+}
+league "1" <-left- "*" season
+season "1" <-right- "*" participation
+team "1" <-- "*" participation
+participation "2" <-- "*" fixture : nhà và khách
+fixture "1" <-- "*" football_event
+fixture "1" <-- "*" favorite_fixture
+football_event "1" <-- "*" inbox_item
+user_account "1" <-- "*" favorite_fixture
+user_account "1" <-- "*" inbox_item
+user_account "1" <-right- "*" login_session
+@enduml

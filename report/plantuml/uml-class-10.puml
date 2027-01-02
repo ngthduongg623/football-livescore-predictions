@@ -1,0 +1,72 @@
+@startuml
+!include style.puml
+hide circle
+skinparam nodesep 32
+skinparam ranksep 35
+skinparam classFontSize 16
+class "DeviceController" as C0 <<notifications>> {
+  devices: DeviceService
+  save()
+  confirm()
+}
+class "DeviceService" as C1 <<notifications>> {
+  db: JdbcTemplate
+  save()
+  bind()
+}
+class "DigestScheduler" as C2 <<notifications>> {
+  db: JdbcTemplate
+  tick()
+  run()
+}
+class "DeliveryController" as C3 <<notifications>> {
+  repo: DeliveryRepository
+  content()
+}
+class "DeliveryRepository" as C4 <<notifications>> {
+  db: JdbcTemplate
+  claim()
+  complete()
+}
+class "PushWorker" as C5 <<notifications>> {
+  repo: DeliveryRepository
+  deliver()
+  dispatch()
+}
+class "NotificationErrors" as C6 <<notifications>> {
+  invalid()
+  expired()
+}
+class "NotificationMetrics" as C8 <<notifications>> {
+  LOG: org.slf4j.Logger
+  sample()
+  failure()
+}
+class "AuthProperties" as C9 <<security>> {
+  mode: String
+  load()
+  tokenName()
+}
+class "SecurityConfig" as C10 <<security>> {
+  privateRoutes()
+  publicRoutes()
+}
+class "SessionRepository" as C11 <<security>> {
+  db: JdbcTemplate
+  issue()
+  lockCurrent()
+}
+C0 .right.> C1
+C3 .up.> C0
+C2 .left.> C1
+C3 .right.> C4
+C6 .up.> C3
+C5 .left.> C4
+C5 .down.> C8
+C10 .left.> C9
+C10 .right.> C11
+C1 -[hidden]down-> C4
+C2 -[hidden]down-> C5
+C6 -[hidden]down-> C9
+C8 -[hidden]down-> C11
+@enduml

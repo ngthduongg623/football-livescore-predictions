@@ -1,0 +1,33 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Người xem" as L83
+boundary "PushSettings" as L250
+participant "push.js" as L417
+participant "Trình duyệt" as L583
+participant "DeviceController" as L750
+participant "DeviceService" as L917
+L83 -> L250 : Chọn bật đẩy
+L250 -> L417 : save(…)
+L417 -> L583 : Xin quyền
+alt Đã cấp quyền
+L583 --> L417 : Đồng ý
+L417 -> L583 : Đăng ký nhận tin
+L583 --> L417 : Subscription
+L417 -> L750 : PUT /push/device
+L750 -> L917 : save(…)
+L917 --> L750 : Trạng thái
+L750 --> L417 : 200 hoặc 202
+L417 --> L250 : Cập nhật thiết bị
+L250 --> L83 : Hiện trạng thái
+else Không cấp quyền
+L583 --> L417 : Bị từ chối
+L417 --> L250 : Báo lỗi
+L250 --> L83 : Hướng dẫn cấp quyền
+end
+@enduml

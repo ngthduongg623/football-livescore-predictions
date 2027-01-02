@@ -1,4 +1,4 @@
-\documentclass[12pt,a4paper]{report}
+\documentclass[11pt,a4paper]{report}
 
 % ── Font & Language ──────────────────────────────────────────
 \usepackage[utf8]{inputenc}
@@ -99,7 +99,7 @@ urlcolor=blue
 			\vspace{1cm}
 			
 			\begin{tabular}{ll}
-				Giáo viên hướng dẫn: & TS. Ngô Văn Linh \\
+				Giảng viên hướng dẫn: & TS. Ngô Văn Linh \\
 				Sinh viên thực hiện: & Nguyễn Thanh Dương \\
 				Mã sinh viên: & 20235060 \\
 				Lớp khóa học: & Khoa học máy tính 01-K68 \\	
@@ -123,9 +123,9 @@ Người theo dõi bóng đá thường cần tra nhanh một trận cụ thể 
 
 Ứng dụng web tiếng Việt cho phép khách tra cứu lịch, kết quả, diễn biến, thống kê, bảng xếp hạng và hồ sơ đội bóng, cầu thủ ở năm giải vô địch quốc gia châu Âu. Người xem có thể chạy lại kịch bản mô phỏng để quan sát quá trình thay đổi tỷ số và xử lý bàn thắng bị hủy. Dữ liệu mô phỏng được tách khỏi kết quả thi đấu đã công bố.
 
-Sau khi xác minh email và đăng nhập, người dùng có thể lưu đội hoặc trận và xem lại các lựa chọn trên thiết bị khác. Lịch yêu thích chỉ hiển thị mỗi trận một lần, kể cả khi người dùng lưu cả trận và hai đội tham dự. Khách vẫn có thể sử dụng các chức năng tra cứu công khai.
+Sau khi đăng nhập, người dùng có thể lưu trận, đội và giải đấu. Hệ thống ưu tiên các mục này sau khi lọc lịch, đồng thời tập hợp diễn biến liên quan vào hộp thông báo cá nhân. Người xem có thể chuyển giữa giao diện sáng và tối, chọn nhận thông báo đẩy trên trình duyệt hoặc theo dõi kết quả qua bản tin hằng ngày dành cho khách.
 
-Hệ thống sử dụng React và Next.js cho giao diện, Spring Boot cho dịch vụ phía máy chủ và PostgreSQL để lưu dữ liệu.
+Hệ thống sử dụng React và Next.js cho giao diện, Spring Boot cho dịch vụ phía máy chủ và PostgreSQL để lưu dữ liệu. Hệ thống tiếp nhận dữ liệu từ Highlightly trong chế độ Real và sử dụng kho API-Football để tra cứu lịch sử trong chế độ Free.
 
 \clearpage
 \renewcommand{\listfigurename}{Danh mục hình vẽ}
@@ -149,7 +149,9 @@ Hệ thống sử dụng React và Next.js cho giao diện, Spring Boot cho dị
 \textbf{Thuật ngữ} & \textbf{Giải thích} \\
 \midrule
 API & Application Programming Interface, giao diện lập trình ứng dụng cho phép các phần mềm trao đổi dữ liệu. \\
-API-Football & Dịch vụ cung cấp dữ liệu về giải đấu, trận đấu, đội bóng và cầu thủ cho hệ thống. \\
+API-Football & Nguồn dữ liệu lưu trữ của hai mùa 2023/24 và 2024/25. \\
+Highlightly & Dịch vụ cung cấp dữ liệu bóng đá cho chế độ Real. \\
+Web Push & Cơ chế chuyển thông báo đến trình duyệt đã cấp quyền, kể cả khi trang ứng dụng đang đóng. \\
 BXH & Bảng xếp hạng, thể hiện thứ tự và thành tích các đội tại thời điểm công bố. \\
 Đồng bộ dữ liệu & Quá trình lấy dữ liệu từ nguồn cung cấp và cập nhật bản lưu của hệ thống. \\
 Kịch bản mô phỏng & Trạng thái ban đầu của các trận mẫu cùng chuỗi cập nhật theo thứ tự xác định. \\
@@ -159,7 +161,7 @@ Mốc xác nhận & Thời điểm gần nhất hệ thống xác nhận đượ
 Phong độ & Thành tích thắng, hòa, thua của một đội trong tối đa năm trận hoàn tất gần nhất ở giải và mùa đã chọn. \\
 Phiên đăng nhập & Khoảng thời gian hệ thống công nhận danh tính người dùng sau khi đăng nhập thành công. \\
 Liên kết dùng một lần & Đường dẫn cho phép hoàn tất xác minh email hoặc đặt lại mật khẩu một lần trong thời hạn quy định. \\
-Lịch yêu thích & Danh sách trận theo ngày được suy ra từ các đội và trận mà tài khoản đã lưu. \\
+Lịch yêu thích & Danh sách trận theo ngày được suy ra từ các lựa chọn của tài khoản. \\
 \bottomrule
 \end{tabularx}
 \endgroup
@@ -179,12 +181,13 @@ Sau trận đấu, người xem có thể muốn biết vì sao một đội tun
 Khi theo dõi nhiều đội, người xem còn phải lặp lại thao tác lọc lịch mỗi ngày. Việc lưu lựa chọn theo tài khoản cho phép tiếp tục theo dõi trên thiết bị khác, đồng thời đặt ra yêu cầu về quyền riêng tư khi nhiều người dùng chung một trình duyệt.
 
 \section{Mục tiêu của đề tài}
-Đề tài hướng tới bốn mục tiêu cụ thể.
+Đề tài hướng tới năm mục tiêu cụ thể.
 \begin{enumerate}[leftmargin=*]
 \item Rút ngắn quá trình tìm trận bằng cách tổ chức lịch theo ngày và giải, đồng thời giữ lại lựa chọn của người xem khi chuyển giữa danh sách và chi tiết.
 \item Cung cấp cơ sở để so sánh hai đội qua diễn biến, thống kê trận đấu, thứ hạng và phong độ trong cùng mùa giải.
 \item Cho phép tái hiện các tình huống thay đổi tỷ số, hủy bàn thắng và gián đoạn cập nhật để kiểm tra tính nhất quán của thông tin hiển thị.
-\item Cho phép người dùng lưu đội và trận theo tài khoản, tra cứu lịch yêu thích theo ngày và xem lại lựa chọn trên thiết bị khác.
+\item Cho phép người dùng lưu trận, đội và giải theo tài khoản, tra cứu lịch yêu thích theo ngày và xem lại lựa chọn trên thiết bị khác.
+\item Giúp người xem nhận biết diễn biến liên quan đến mục yêu thích và lựa chọn kênh nhận tin phù hợp.
 \end{enumerate}
 
 \section{Đối tượng và phạm vi}
@@ -192,7 +195,7 @@ Khi theo dõi nhiều đội, người xem còn phải lặp lại thao tác l�
 
 Hệ thống hỗ trợ tra cứu theo năm giải gồm Premier League (Anh), La Liga (Tây Ban Nha), Serie A (Ý), Bundesliga (Đức) và Ligue 1 (Pháp). Người xem tra cứu lịch, kết quả, bảng xếp hạng và thống kê theo mùa. Các kịch bản mô phỏng cho phép theo dõi thay đổi tỷ số độc lập với lịch thực tế.
 
-Người dùng đã xác minh email có thể đăng nhập, đăng xuất, khôi phục mật khẩu và quản lý mục yêu thích theo tài khoản. Danh sách này được dùng chung giữa các phiên đăng nhập của cùng một người dùng.
+Người dùng đã xác minh email có thể đăng nhập, đăng xuất, khôi phục mật khẩu và quản lý mục yêu thích theo tài khoản. Danh sách này được dùng chung giữa các phiên đăng nhập của cùng một người dùng. Hộp thông báo và lựa chọn loại sự kiện cũng gắn với tài khoản. Mỗi trình duyệt lưu riêng chế độ hiển thị, trạng thái nhận tin đẩy và giờ nhận bản tin của khách.
 
 \section{Phương pháp thực hiện}
 Dự án được tổ chức theo mô hình \textbf{phát triển lặp và tăng dần} (\textit{Iterative and Incremental Development}). Tính tăng dần thể hiện ở việc mỗi đợt bổ sung một nhóm chức năng mà người xem có thể sử dụng. Tính lặp thể hiện ở việc rà soát lại đặc tả, điều chỉnh cách xử lý và kiểm thử lại các chức năng đã có khi phát hiện sai lệch.
@@ -210,7 +213,8 @@ Tra cứu lịch & Ngày, giải, múi giờ và trạng thái trận. & Lịch 
 Mô phỏng & Chuỗi sự kiện và bản tin đính chính. & Tỷ số và diễn biến nhất quán giữa danh sách và chi tiết. \\
 Thống kê & Kết quả trận, thứ hạng và thành tích theo mùa. & Bảng so sánh hai đội, BXH và hồ sơ cầu thủ. \\
 Tài khoản & Email đã xác minh và phiên đăng nhập. & Người dùng đăng nhập, đăng xuất và khôi phục mật khẩu. \\
-Mục yêu thích & Đội và trận do từng tài khoản lưu. & Lịch cá nhân theo ngày, mỗi trận xuất hiện một lần. \\
+Mục yêu thích & Trận, đội và giải do tài khoản lưu. & Lịch cá nhân theo ngày, mỗi trận xuất hiện một lần. \\
+Thông báo & Sự kiện đã xác nhận và tùy chọn nhận tin. & Hộp tin cá nhân, số tin chưa đọc và thông báo đẩy khi được cấp quyền. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -219,26 +223,7 @@ Bảng~\ref{tab:phases} cho thấy mỗi nhóm chức năng gắn với một k�
 
 \begin{figure}[H]
 \centering
-\setlength{\unitlength}{1mm}
-\small
-\begin{picture}(152,48)
-\put(0,29){\framebox(32,14){\shortstack{Chọn yêu cầu\\ưu tiên}}}
-\put(32,36){\vector(1,0){8}}
-\put(40,29){\framebox(32,14){\shortstack{Đặc tả và\\thiết kế}}}
-\put(72,36){\vector(1,0){8}}
-\put(80,29){\framebox(32,14){\shortstack{Lập trình và\\tích hợp}}}
-\put(112,36){\vector(1,0){8}}
-\put(120,29){\framebox(32,14){\shortstack{Kiểm thử và\\đối chiếu}}}
-\put(136,29){\line(0,-1){12}}
-\put(136,17){\line(-1,0){80}}
-\put(56,17){\vector(0,1){12}}
-\put(56,18){\makebox(80,8){Còn sai lệch: rà soát và sửa}}
-\put(152,36){\line(1,0){3}}
-\put(155,36){\line(0,-1){33}}
-\put(155,3){\line(-1,0){139}}
-\put(16,3){\vector(0,1){26}}
-\put(16,4){\makebox(139,9){Đạt tiêu chí: giữ kết quả và chọn nhóm chức năng tiếp theo}}
-\end{picture}
+\includegraphics[width=\linewidth,height=0.41\textheight,keepaspectratio]{plantuml/iteration.pdf}
 \caption{Vòng phát triển và phản hồi của một nhóm chức năng}\label{fig:iteration}
 \end{figure}
 
@@ -246,25 +231,47 @@ Hình~\ref{fig:iteration} minh họa hai hướng xử lý sau kiểm thử. Ví
 
 \chapter{Khảo sát và phân tích yêu cầu}
 \section{Khảo sát hiện trạng}
-Phạm vi khảo sát gồm tài liệu hướng dẫn vận hành, đặc tả chức năng và các bộ dữ liệu của dự án. Việc khảo sát tập trung vào ba câu hỏi. Người xem có thể tra cứu những mùa giải nào? Thông tin nào cho biết một kết quả còn hiệu lực? Có thể kiểm tra quá trình thay đổi tỷ số như thế nào vào ngày không có trận đấu?
+\subsubsection*{Phạm vi và phương pháp khảo sát}
+Đề tài khảo sát ba ứng dụng phổ biến là Flashscore, FotMob và Sofascore dựa trên thông tin chức năng do các nhà phát hành công bố. Việc đối chiếu tập trung vào ba tình huống của người xem bóng đá. Trước trận, người xem cần tìm đúng trận giữa nhiều giải đấu. Trong trận, họ muốn biết diễn biến nào làm thay đổi tỷ số. Khi nhiều trận diễn ra cùng lúc, họ cần chọn những sự kiện đáng chú ý để nhận thông báo. Phạm vi khảo sát giới hạn ở các chức năng được công bố, không bao gồm đo độ trễ hay đánh giá trải nghiệm của người dùng thực tế.
 
-\subsubsection*{Nguồn dữ liệu hiện có}
-Hệ thống sử dụng bộ dữ liệu mẫu theo ngày để trình diễn các tình huống tra cứu và dữ liệu lưu trữ của hai mùa 2023/24 và 2024/25 để xem lại lịch sử thi đấu. Mỗi kết quả tra cứu gắn với giải và mùa của bộ dữ liệu tương ứng.
+\subsubsection*{Kết quả khảo sát}
+\textbf{Flashscore}\footnote{\href{https://www.flashscore.com/mobile/}{Trang giới thiệu ứng dụng di động Flashscore (https://www.flashscore.com/mobile/)}} cho phép người xem theo dõi riêng trận đấu, đội bóng hoặc cầu thủ. Người xem có thể chọn một trận cụ thể trong ngày mà không cần theo dõi mọi trận của hai đội. Khi mở chi tiết, người xem có thể xem số liệu thống kê, điểm cầu thủ và biểu đồ diễn biến thế trận.
 
-Kịch bản mô phỏng phục vụ một mục đích riêng. Bộ mẫu dùng cho tra cứu cho biết một trận có kết quả gì, còn kịch bản mô phỏng mô tả quá trình tỷ số thay đổi qua từng thời điểm. Việc chạy lại kịch bản chỉ khởi tạo lại diễn biến của lần theo dõi đó.
+\textbf{FotMob}\footnote{\href{https://apps.apple.com/us/app/fotmob-soccer-live-scores/id488575683}{Trang giới thiệu FotMob trên App Store (https://apps.apple.com/us/app/fotmob-soccer-live-scores/)}} tập trung vào bóng đá, kết hợp thông báo bàn thắng với tường thuật bằng văn bản và thống kê trận đấu. Bản đồ cú sút cho biết vị trí dứt điểm, còn chỉ số bàn thắng kỳ vọng (xG) giúp đánh giá chất lượng cơ hội. Các thông tin này giúp người xem lý giải vì sao hai đội có số lần dứt điểm tương đương nhưng kết quả ghi bàn khác nhau.
 
+\textbf{Sofascore}\footnote{\href{https://apps.apple.com/us/app/sofascore-live-sports-scores/id1176147574}{Trang giới thiệu Sofascore trên App Store (https://apps.apple.com/us/app/sofascore-live-sports-scores/)}} cho phép theo dõi nhiều trận trên một bảng tỷ số cá nhân. Người xem có thể chọn nhận tin khi trận bắt đầu, có bàn thắng, thẻ đỏ, thay người hoặc khi trận kết thúc. Ngoài tỷ số, ứng dụng cung cấp đội hình, bản đồ nhiệt và số liệu về hoạt động của cầu thủ.
 
-\subsubsection*{Thông tin cần đối chiếu}
-Trận đấu là đối tượng trung tâm của quá trình theo dõi bóng đá. Mỗi trận thuộc một giải và một mùa cụ thể, có một đội chủ nhà và một đội khách. Hai đội có thể gặp nhau nhiều lần trong mùa, vì vậy tên hai đội chưa đủ để xác định trận cần tra cứu. Khi ban tổ chức thay đổi lịch, trận vẫn giữ nguyên danh tính dù ngày thi đấu đã thay đổi.
+\subsubsection*{So sánh ưu điểm và hạn chế}
+Bảng~\ref{tab:survey} đối chiếu từng ứng dụng theo nhu cầu cụ thể của người xem. Các hạn chế được xét trong phạm vi tính năng nêu ở từng dòng. Riêng với FotMob, nhận xét về xG được suy ra từ cách tính chỉ số theo từng cú sút.
 
-Thông tin về một trận được xem xét ở ba mức. Ở mức sự kiện, người xem quan tâm đến thời điểm, đội và cầu thủ liên quan đến một tình huống. Ở mức trận đấu, người xem cần tỷ số và các chỉ số tổng hợp của hai đội. Ở mức mùa giải, kết quả trận là một phần trong lịch sử thi đấu của mỗi đội. Ba mức này giải thích vì sao một bàn thắng bị hủy vẫn có thể xuất hiện trong diễn biến nhưng không được tính vào tỷ số.
+\begin{table}[H]
+\centering\small
+\caption{Ưu điểm và hạn chế của ba ứng dụng theo dõi bóng đá}\label{tab:survey}
+\begin{tabularx}{\linewidth}{@{}p{2.5cm}XX@{}}
+\toprule
+\textbf{Ứng dụng} & \textbf{Ưu điểm} & \textbf{Hạn chế} \\
+\midrule
+Flashscore & Cho phép theo dõi riêng một trận, đội hoặc cầu thủ. Người xem có thể tập trung vào một trận giữa nhiều giải diễn ra cùng ngày. & Một số trận chỉ có kết quả cuối cùng. Với những trận này, người xem không thể theo dõi các lần thay đổi tỷ số trong thời gian thi đấu. \\
+\addlinespace
+FotMob & Bản đồ cú sút và xG giúp phân biệt số lần dứt điểm với chất lượng cơ hội của mỗi đội. & xG dựa trên các cú sút. Một pha tấn công nguy hiểm bị chặn trước khi cầu thủ dứt điểm không được phản ánh trong chỉ số này. \\
+\addlinespace
+Sofascore & Bảng tỷ số cá nhân giúp theo dõi nhiều trận. Điểm cầu thủ tóm lược nhiều chỉ số để người xem so sánh nhanh. & Điểm đánh giá đầu tiên cần 10 phút thi đấu để hình thành. Người xem chưa thể dựa vào điểm này để nhận xét cầu thủ ngay đầu trận. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-Quan hệ giữa cầu thủ và đội bóng cũng thay đổi theo thời gian. Giả sử một cầu thủ ghi ba bàn cho đội A trước khi chuyển sang đội B và ghi thêm hai bàn tại cùng giải trong mùa đó. Khi xem thành tích của cầu thủ tại đội B, con số cần tra cứu là hai bàn. Việc gán cả năm bàn cho đội hiện tại sẽ làm sai thành tích của cầu thủ ở cả hai đội.
+Các giới hạn trong Bảng~\ref{tab:survey} xuất phát từ ba nguyên nhân khác nhau. Flashscore phân biệt những trận chỉ có kết quả cuối cùng với những trận được cập nhật trực tiếp.\footnote{\href{https://www.flashscore.com/faq/data/}{Giải đáp về phạm vi dữ liệu và kết quả trận đấu trên Flashscore (https://www.flashscore.com/faq/data/)}} Với FotMob, xG biểu thị xác suất một cú sút trở thành bàn thắng.\footnote{\href{https://www.fotmob.com/hu/topnews/3627-live-xg-data-is-now-fotmob}{Số liệu xG thời gian thực trên FotMob (https://www.fotmob.com/hu/topnews/3627-live-xg-data-is-now-fotmob)}} Vì vậy, hai đội có xG tương đương vẫn có thể tạo ra số tình huống nguy hiểm khác nhau. Với Sofascore, thời gian tích lũy dữ liệu ảnh hưởng đến thời điểm xuất hiện điểm đánh giá đầu tiên.\footnote{\href{https://corporate.sofascore.com/about/rating}{Điểm cầu thủ trên Sofascore (https://corporate.sofascore.com/about/rating)}}
 
-Qua khảo sát, có thể xác định ba yêu cầu trọng tâm. Lịch phải cho biết ngày nào nằm trong phạm vi dữ liệu. Trang chi tiết phải phân biệt sự kiện đã xảy ra với kết quả còn hiệu lực. Hồ sơ phải gắn từng thống kê với đúng đội và mùa giải. Các yêu cầu này được cụ thể hóa qua các quy trình dưới đây.
+\subsubsection*{Hướng phát triển của đề tài}
+Từ kết quả khảo sát, đề tài lựa chọn ba hướng phát triển cho ứng dụng web tiếng Việt.
 
-\subsubsection*{Hiện trạng quản lý lựa chọn cá nhân}
-Danh sách đội và trận được lưu theo tài khoản. Khi người dùng lưu cả một đội và trận có đội đó tham gia, hai lựa chọn được quản lý độc lập. Lịch theo ngày hợp nhất các lựa chọn này để mỗi trận chỉ xuất hiện một lần.
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Làm rõ trạng thái và độ mới của dữ liệu.} Từ sự khác biệt giữa trận có cập nhật trực tiếp và trận chỉ có kết quả cuối cùng trên Flashscore, đề tài tách lịch thi đấu đã công bố khỏi kịch bản mô phỏng. Màn hình mô phỏng ghi rõ thời điểm xác nhận gần nhất và cảnh báo khi gián đoạn kết nối. Người xem nhờ đó phân biệt được tỷ số giữ nguyên với tình huống hệ thống ngừng nhận dữ liệu.
+
+\item \textbf{Đặt số liệu trong bối cảnh diễn biến trận đấu.} Giới hạn của xG và thời gian chờ điểm đánh giá cho thấy người xem cần nhiều căn cứ để nhận xét một trận đấu. Đề tài trình bày dòng thời gian sự kiện cùng bảng so sánh số cú sút, số lần sút trúng đích và tỷ lệ kiểm soát bóng. Chỉ số chưa được cung cấp có nhãn riêng để người xem phân biệt với giá trị 0 đã xác nhận.
+
+\item \textbf{Cho phép chọn trận và loại tin một cách độc lập.} Kết hợp cách Flashscore cho theo dõi từng trận với cách Sofascore cho chọn loại sự kiện, đề tài tổ chức lịch cá nhân theo trận, đội và giải. Mỗi trận chỉ xuất hiện một lần dù khớp nhiều lựa chọn. Người dùng có thể chỉ nhận tin bàn thắng và kết quả cuối trận, đồng thời tắt thông báo đẩy trên một thiết bị mà vẫn đọc được tin trong ứng dụng.
+\end{enumerate}
 
 \section{Quy trình nghiệp vụ}
 \subsubsection*{Cập nhật và tra cứu lịch đấu}
@@ -287,33 +294,92 @@ Khi khách chọn lưu, hệ thống ghi nhận trang đang xem để người d
 
 \begin{figure}[H]
 \centering\small
-\setlength{\unitlength}{1mm}
-\begin{picture}(150,57)
-\put(1,41){\framebox(40,13){Khách chọn lưu}}
-\put(41,47){\vector(1,0){13}}
-\put(54,41){\framebox(42,13){Mời đăng nhập}}
-\put(96,47){\vector(1,0){13}}
-\put(96,48){\makebox(13,7){Hủy}}
-\put(109,41){\framebox(40,13){Quay lại trang cũ}}
-\put(75,41){\vector(0,-1){11}}
-\put(76,31){\makebox(55,9)[l]{Đăng nhập thành công}}
-\put(54,17){\framebox(42,13){\shortstack{Trở về trang cũ\\và tải dấu lưu}}}
-\put(54,23){\vector(-1,0){13}}
-\put(1,17){\framebox(40,13){Chọn lưu lại}}
-\put(21,17){\line(0,-1){11}}
-\put(21,6){\vector(1,0){33}}
-\put(54,0){\framebox(95,12){Máy chủ xác nhận và giao diện cập nhật dấu lưu}}
-\end{picture}
+\includegraphics[width=\linewidth,height=0.43\textheight,keepaspectratio]{plantuml/save-guest.pdf}
 \caption{Quy trình lưu một mục khi người xem chưa đăng nhập}
 \end{figure}
 
 Khi người dùng mở lịch yêu thích, hệ thống xác định các trận trong ngày đã chọn rồi kiểm tra từng trận theo danh sách lựa chọn của tài khoản. Nếu người dùng mở cùng tài khoản trên thiết bị khác, danh sách và dấu lưu được đối chiếu lại khi mở hoặc tải lại trang.
 
+\subsubsection*{Từ sự kiện trận đấu đến thông báo}
+Khi có thay đổi đã xác nhận, hệ thống đối chiếu trận đấu với các lựa chọn của từng tài khoản tại thời điểm xảy ra sự kiện. Ví dụ, một người theo dõi cả hai đội và giải đấu chỉ nhận một tin khi tỷ số thay đổi. Nếu người đó tắt loại tin về tỷ số, sự kiện này không tạo tin trong hộp thư và cũng không được chuyển đến thiết bị.
+
+\begin{figure}[H]
+\centering\small
+\includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{plantuml/channels.pdf}
+\caption{Điều kiện nhận tin cá nhân qua hai kênh}
+\end{figure}
+
+Với khách đã bật thông báo đẩy, hệ thống tổng hợp kết quả tối đa một lần mỗi ngày theo giờ Việt Nam. Khi khách đăng nhập, thiết bị chuyển sang nhận tin cá nhân theo tài khoản. Trận mô phỏng không phát thông báo.
+
 \section{Yêu cầu chức năng}
 \subsection{Tổng quan về yêu cầu chức năng}
-Khách và người dùng đã đăng nhập đều có thể tra cứu thông tin bóng đá và chạy mô phỏng (UC01--UC05). Khách có thể đăng ký, đăng nhập hoặc khôi phục mật khẩu (UC06--UC08). Chỉ người có phiên hợp lệ mới được quản lý mục yêu thích và đăng xuất (UC09--UC11). Dịch vụ thư điện tử hỗ trợ các ca xác minh và khôi phục tài khoản.
+Hệ thống tổ chức 14 ca sử dụng thành năm nhóm theo mục tiêu của người xem. Hai nhóm đầu phục vụ tra cứu công khai. Ba nhóm còn lại cho phép người dùng quản lý tài khoản, lựa chọn nội dung theo dõi và điều chỉnh cách nhận tin.
 
-API-Football là hệ thống bên ngoài cung cấp dữ liệu cho quá trình đồng bộ. Người xem tra cứu dữ liệu đã được hệ thống tiếp nhận và kiểm tra. Hai hoạt động này diễn ra độc lập, do đó thời điểm người xem mở trang có thể khác thời điểm nguồn công bố dữ liệu.
+Trong các biểu đồ, \textit{Người xem} là vai trò chung của khách và thành viên. \textit{Khách} là người chưa đăng nhập, còn \textit{Thành viên} là người có phiên đăng nhập hợp lệ. Ở Hình~\ref{fig:function-overview}, đường nối cho biết tác nhân có thể sử dụng ít nhất một chức năng trong nhóm.
+
+\begin{figure}[H]
+\centering\small
+\includegraphics[width=\linewidth,height=0.39\textheight,keepaspectratio]{plantuml/uc0.pdf}
+\caption{Biểu đồ ca sử dụng tổng quát}\label{fig:function-overview}
+\end{figure}
+
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+\item \textbf{Theo dõi trận đấu.} Người xem tìm trận theo ngày và giải, xem tỷ số, diễn biến và thống kê của hai đội. Chế độ mô phỏng cho phép chạy lại một chuỗi sự kiện để quan sát những thay đổi như ghi bàn và hủy bàn.
+\item \textbf{Tra cứu thành tích.} Người xem chuyển từ kết quả một trận sang thành tích theo mùa thông qua BXH, hồ sơ đội và hồ sơ cầu thủ. Nhóm này giúp đối chiếu phong độ gần đây với thứ hạng tích lũy.
+\item \textbf{Quản lý tài khoản.} Khách có thể đăng ký, xác minh email, đăng nhập hoặc đặt lại mật khẩu. Khi ngừng sử dụng thiết bị, thành viên đăng xuất để kết thúc phiên và ẩn thông tin cá nhân.
+\item \textbf{Quản lý mục yêu thích.} Thành viên lưu hoặc bỏ lưu trận, đội và giải. Hệ thống tổng hợp các lựa chọn thành lịch riêng theo ngày, trong đó mỗi trận chỉ xuất hiện một lần.
+\item \textbf{Thông báo và cài đặt.} Thành viên đọc tin về mục yêu thích và chọn loại sự kiện cần nhận. Khách có thể đặt giờ nhận bản tin kết quả hằng ngày. Cả hai đều có thể đổi giao diện và điều chỉnh thông báo đẩy trên trình duyệt.
+\end{enumerate}
+
+\subsection{Phân rã chức năng}
+Các biểu đồ dưới đây chỉ rõ những thao tác thuộc từng nhóm. Mỗi hình elip biểu diễn một ca sử dụng, với mã trùng với bảng đặc tả tương ứng. Tác nhân nằm ngoài khung hệ thống.
+
+\subsubsection*{1. Theo dõi trận đấu}
+Từ lịch, người xem chọn một trận để đối chiếu tỷ số với các sự kiện. Người xem cũng có thể chạy mô phỏng độc lập với lịch, kể cả ngày không có trận.
+
+\begin{figure}[H]
+\centering\small
+\includegraphics[width=\linewidth,height=0.26\textheight,keepaspectratio]{plantuml/uc1.pdf}
+\caption{Phân rã nhóm theo dõi trận đấu}\label{fig:function-breakdown}
+\end{figure}
+
+\subsubsection*{2. Tra cứu thành tích}
+BXH cho biết vị trí của đội trong mùa giải. Từ kết quả tìm kiếm, người xem mở hồ sơ đội hoặc cầu thủ để xem phong độ và thành tích theo mùa.
+
+\begin{figure}[H]
+\centering\small
+\includegraphics[width=\linewidth,height=0.26\textheight,keepaspectratio]{plantuml/uc2.pdf}
+\caption{Phân rã nhóm tra cứu thành tích}\label{fig:ucgroup1}
+\end{figure}
+
+\subsubsection*{3. Quản lý tài khoản}
+Khách đăng ký hoặc khôi phục mật khẩu qua liên kết gửi đến email. Sau khi đăng nhập, người dùng chuyển sang vai trò thành viên và có thể kết thúc phiên bằng UC11.
+
+\begin{figure}[H]
+\centering\small
+\includegraphics[width=\linewidth,height=0.26\textheight,keepaspectratio]{plantuml/uc3.pdf}
+\caption{Phân rã nhóm quản lý tài khoản}\label{fig:ucgroup2}
+\end{figure}
+
+\subsubsection*{4. Quản lý mục yêu thích}
+UC09 thay đổi từng lựa chọn về trận, đội hoặc giải. UC10 tổng hợp các lựa chọn thành lịch theo ngày. Bỏ lưu một trận vẫn có thể giữ trận đó trên lịch nếu người dùng còn theo dõi đội tham dự.
+
+\begin{figure}[H]
+\centering\small
+\includegraphics[width=\linewidth,height=0.26\textheight,keepaspectratio]{plantuml/uc4.pdf}
+\caption{Phân rã nhóm quản lý mục yêu thích}\label{fig:ucgroup3}
+\end{figure}
+
+\subsubsection*{5. Thông báo và cài đặt}
+Mọi người xem đều có thể đổi giao diện và cấu hình nhận tin. Khách chọn giờ nhận bản tin hằng ngày. Thành viên chọn loại sự kiện và mở hộp tin cá nhân để xem lại diễn biến.
+
+\begin{figure}[H]
+\centering\small
+\includegraphics[width=\linewidth,height=0.26\textheight,keepaspectratio]{plantuml/uc5.pdf}
+\caption{Phân rã nhóm thông báo và cài đặt}\label{fig:ucgroup4}
+\end{figure}
+
+Các nhóm có thể phối hợp trong cùng một lần sử dụng. Chẳng hạn, từ lịch thi đấu (UC01), người xem mở chi tiết trận (UC03) và chọn lưu (UC09). Nếu chưa đăng nhập, người xem thực hiện UC07, quay lại trận rồi xác nhận lưu. Khi có sự kiện phù hợp với cài đặt nhận tin (UC13), thành viên có thể mở thông báo (UC12) để trở lại đúng trận đấu.
 
 \begin{table}[H]
 \centering\small
@@ -330,15 +396,18 @@ UC05 & Tìm kiếm và xem hồ sơ & Tra cứu thành tích của đội và c�
 UC06 & Đăng ký và xác minh email & Tạo tài khoản bằng địa chỉ email do người đăng ký kiểm soát. \\
 UC07 & Đăng nhập & Truy cập các lựa chọn cá nhân từ trang đang xem. \\
 UC08 & Khôi phục mật khẩu & Đặt lại mật khẩu qua email đã xác minh. \\
-UC09 & Lưu và bỏ lưu đội hoặc trận & Thay đổi từng lựa chọn cá nhân mà không ảnh hưởng các mục khác. \\
+UC09 & Lưu và bỏ lưu trận, đội hoặc giải & Thay đổi từng lựa chọn cá nhân mà không ảnh hưởng các mục khác. \\
 UC10 & Xem lịch và danh sách yêu thích & Tra cứu các trận theo ngày và quản lý toàn bộ lựa chọn đã lưu. \\
 UC11 & Đăng xuất & Kết thúc phiên hiện tại khi ngừng sử dụng thiết bị. \\
+UC12 & Xem và quản lý thông báo & Đọc diễn biến liên quan đến mục yêu thích. \\
+UC13 & Cài đặt nhận tin & Chọn kênh và nội dung nhận tin. \\
+UC14 & Thay đổi giao diện & Chọn giao diện sáng hoặc tối cho ứng dụng. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Đặc tả ca sử dụng}
-Bảng~\ref{tab:usecases} tổng hợp 11 ca sử dụng. UC01 và UC05 có thể dẫn tới UC03 khi người xem chọn một trận. UC02 có thể bắt đầu từ ngày trống. Khi khách muốn lưu một mục, UC07 cung cấp phiên đăng nhập cần thiết cho UC09.
+Bảng~\ref{tab:usecases} tổng hợp 14 ca sử dụng. UC01 và UC05 có thể dẫn tới UC03 khi người xem chọn một trận. UC02 có thể bắt đầu từ ngày trống. Khi khách muốn lưu một mục, UC07 cung cấp phiên đăng nhập cần thiết cho UC09.
 
 \begin{table}[H]
 \centering\small
@@ -537,17 +606,17 @@ Hậu điều kiện & Khi đặt lại thành công, mọi phiên cũ kết th�
 
 \begin{table}[H]
 \centering\small
-\caption{Đặc tả UC09 -- Lưu và bỏ lưu đội hoặc trận}\label{tab:UC09}
+\caption{Đặc tả UC09 -- Lưu và bỏ lưu trận, đội hoặc giải}\label{tab:UC09}
 \renewcommand{\arraystretch}{1.22}
 \begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
 \toprule
-Tên ca sử dụng & Lưu và bỏ lưu đội hoặc trận \\
+Tên ca sử dụng & Lưu và bỏ lưu trận, đội hoặc giải \\
 ID & UC09 \\
 Tác nhân chính & Người dùng đã đăng nhập \\
 Mô tả & Thay đổi từng lựa chọn cá nhân mà không ảnh hưởng các mục khác. \\
-Tiền điều kiện & Người dùng có phiên hợp lệ và đã chọn đội hoặc trận. \\
+Tiền điều kiện & Người dùng có phiên hợp lệ và đã chọn trận, đội hoặc giải. \\
 \midrule
-Luồng chính & 1. Người dùng xem trạng thái hiện tại trên lịch, chi tiết trận, hồ sơ đội hoặc danh sách đã lưu.\par
+Luồng chính & 1. Người dùng xem trạng thái hiện tại trên lịch, chi tiết trận, hồ sơ đội, danh sách giải hoặc danh sách đã lưu.\par
 2. Người dùng chọn lưu hoặc bỏ lưu. Máy chủ kiểm tra phiên và cập nhật lựa chọn của tài khoản.\par
 3. Giao diện hiển thị trạng thái được xác nhận bằng chữ. \\
 \midrule
@@ -572,7 +641,7 @@ Mô tả & Tra cứu các trận theo ngày và quản lý toàn bộ lựa ch�
 Tiền điều kiện & Người dùng có phiên hợp lệ. \\
 \midrule
 Luồng chính & 1. Người dùng mở mục yêu thích và chọn ngày.\par
-2. Hệ thống hợp nhất trận lưu riêng với trận có đội đã lưu tham gia, loại bỏ các bản trùng.\par
+2. Hệ thống hợp nhất trận lưu riêng với các trận thuộc giải đã lưu hoặc có đội đã lưu tham gia, loại bỏ các bản trùng.\par
 3. Người dùng mở chi tiết qua UC03 hoặc quản lý lựa chọn qua UC09. \\
 \midrule
 Luồng thay thế & 1. Ngày không có trận vẫn cho phép xem và bỏ từng lựa chọn.\par
@@ -601,6 +670,76 @@ Luồng chính & 1. Người dùng chọn đăng xuất.\par
 Luồng thay thế & 1. Nếu phiên đã hết hạn, hệ thống che dữ liệu cá nhân và yêu cầu đăng nhập lại khi truy cập mục riêng. \\
 \midrule
 Hậu điều kiện & Nội dung công khai vẫn truy cập được. Các lựa chọn được giữ trong tài khoản. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC12 -- Xem và quản lý thông báo}\label{tab:UC12}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Xem và quản lý thông báo \\
+ID & UC12 \\
+Tác nhân chính & Người dùng đã đăng nhập \\
+Mô tả & Đọc diễn biến liên quan đến mục yêu thích. \\
+Tiền điều kiện & Phiên đăng nhập còn hiệu lực. \\
+\midrule
+Luồng chính & 1. Người dùng mở biểu tượng chuông. Hệ thống xếp tin mới nhất trước và ghi rõ trạng thái đọc.\par
+2. Người dùng chọn một tin. Hệ thống đánh dấu tin đó đã đọc và mở đúng trận.\par
+3. Khi quay lại, người dùng tiếp tục xem danh sách tại vị trí cũ. \\
+\midrule
+Luồng thay thế & 1. Người dùng có thể đánh dấu tất cả tin đã nhận là đã đọc. Tin đến sau thời điểm xác nhận vẫn chưa đọc.\par
+2. Nếu hộp tin trống, hệ thống hướng dẫn cách lưu trận, đội hoặc giải. \\
+\midrule
+Hậu điều kiện & Số tin chưa đọc được cập nhật theo tài khoản. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC13 -- Cài đặt nhận tin}\label{tab:UC13}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Cài đặt nhận tin \\
+ID & UC13 \\
+Tác nhân chính & Khách hoặc thành viên \\
+Mô tả & Chọn kênh và nội dung nhận tin. \\
+Tiền điều kiện & Người xem mở trang Cài đặt. \\
+\midrule
+Luồng chính & 1. Người xem bật thông báo đẩy và cấp quyền cho trình duyệt.\par
+2. Khách chọn giờ nhận bản tin hằng ngày theo giờ Việt Nam. Thành viên chọn loại sự kiện liên quan đến mục yêu thích.\par
+3. Hệ thống ghi nhớ quyền nhận tin trên thiết bị và lưu lựa chọn loại sự kiện theo tài khoản. \\
+\midrule
+Luồng thay thế & 1. Khi trình duyệt chặn hoặc không hỗ trợ thông báo, ứng dụng hiển thị trạng thái tương ứng.\par
+2. Thành viên có thể chỉnh loại sự kiện ngay cả khi tắt thông báo đẩy. \\
+\midrule
+Hậu điều kiện & Các lựa chọn mới áp dụng cho những sự kiện tiếp theo. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Đặc tả UC14 -- Thay đổi giao diện}\label{tab:UC14}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.6cm}X@{}}
+\toprule
+Tên ca sử dụng & Thay đổi giao diện \\
+ID & UC14 \\
+Tác nhân chính & Khách hoặc thành viên \\
+Mô tả & Chọn giao diện sáng hoặc tối cho ứng dụng. \\
+Tiền điều kiện & Trình duyệt đang mở ứng dụng. \\
+\midrule
+Luồng chính & 1. Người xem mở Cài đặt và chọn Sáng hoặc Tối.\par
+2. Ứng dụng áp dụng lựa chọn ngay và giữ nguyên ngữ cảnh tra cứu. \\
+\midrule
+Luồng thay thế & 1. Nếu chưa có lựa chọn đã lưu, ứng dụng sử dụng giao diện sáng. \\
+\midrule
+Hậu điều kiện & Trình duyệt nhớ giao diện qua các lần mở, đăng nhập và đăng xuất. Cài đặt nhận tin được giữ nguyên. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -639,7 +778,7 @@ Trong mỗi lần chạy mô phỏng, hệ thống căn cứ vào thứ tự phi
 Mỗi email chỉ được gắn với một tài khoản. Yêu cầu đăng ký chờ xác minh hết hiệu lực sau 48 giờ. Việc gửi lại không kéo dài thời gian chờ. Liên kết mới chỉ thay thế liên kết cũ khi gửi thành công. Hệ thống không tự động nhận các lựa chọn không xác định được chủ sở hữu trên thiết bị.
 
 \subsubsection*{Quy tắc hợp nhất lịch yêu thích}
-Giả sử trận M diễn ra giữa đội A và đội B. Mỗi lựa chọn được lưu độc lập. Bảng~\ref{tab:union} mô tả các thao tác liên tiếp của cùng một tài khoản trong ngày diễn ra trận M.
+Giả sử trận M diễn ra giữa đội A và đội B thuộc một giải chưa được lưu. Mỗi lựa chọn được lưu độc lập. Bảng~\ref{tab:union} mô tả các thao tác liên tiếp của cùng một tài khoản trong ngày diễn ra trận M.
 
 \begin{table}[H]
 \centering\small
@@ -660,6 +799,13 @@ Bỏ lưu B & Không còn & M biến mất khỏi lịch yêu thích, lịch cô
 
 Nếu trận đổi ngày, lịch yêu thích phải theo ngày mới và giữ lựa chọn cũ. Các đội trùng tên được phân biệt theo giải và mùa. Khi hai thiết bị thay đổi cùng một mục, thao tác được máy chủ xác nhận sau cùng quyết định trạng thái của mục đó.
 
+\subsubsection*{Ưu tiên và phân loại thông báo}
+Sau khi lọc ngày và giải, hệ thống đưa các mục yêu thích lên trước, giữ thứ tự ban đầu trong mỗi nhóm và không thay đổi thứ hạng trên BXH. Một trận có thể mang đồng thời nhãn yêu thích của trận, đội và giải.
+
+Mỗi tài khoản có thể bật hoặc tắt riêng mười loại tin gồm nhắc trước trận 15 phút, bắt đầu, đổi tỷ số, thẻ đỏ, quyết định cho hưởng phạt đền, hoãn, hủy, đổi lịch, kết thúc và đính chính. Mặc định cả mười loại đều bật. Quyết định cho hưởng phạt đền và kết quả cú đá là hai sự kiện riêng. Khi quyết định bị thu hồi, hệ thống xử lý thông tin đính chính.
+
+Tin mới có trạng thái chưa đọc và được giữ trong 720 giờ kể từ lúc tạo. Bỏ lưu mục yêu thích không xóa các tin đã nhận. Bật lại một loại tin không tạo thông báo cho các sự kiện trước đó.
+
 \section{Yêu cầu phi chức năng}
 \begin{description}[style=nextline,leftmargin=1em]
 \item[Tính nhất quán] Danh sách và trang chi tiết cùng phản ánh trạng thái của trận mô phỏng. Khi chạy lại kịch bản, thứ tự sự kiện được giữ nguyên và bản tin cũ không làm thay đổi kết quả đã đính chính.
@@ -667,6 +813,856 @@ Nếu trận đổi ngày, lịch yêu thích phải theo ngày mới và giữ 
 \item[Khả năng sử dụng] Người xem tra cứu bằng tiếng Việt mà không cần đăng nhập. Giao diện phân biệt trạng thái trận, số liệu bằng 0, dữ liệu thiếu và lỗi tải bằng chữ.
 \item[Kiểm soát truy cập] Máy chủ từ chối yêu cầu của khách khi đọc dấu lưu, lưu hoặc bỏ lưu đội và trận. Các chức năng tra cứu công khai vẫn hoạt động.
 \item[Đồng bộ dữ liệu] Thay đổi đã xác nhận xuất hiện khi mở lại trang liên quan trên phiên khác của cùng tài khoản. Giao diện không tự gửi lại thao tác khi kết nối được khôi phục.
+\item[Quyền riêng tư] Khi kết thúc phiên, ứng dụng ẩn hộp tin, số tin chưa đọc và các dấu ưu tiên cá nhân. Trình duyệt ngừng nhận tin riêng của tài khoản đó.
+\item[Khả năng hiển thị] Giao diện sáng và tối sử dụng nhãn chữ để phân biệt trạng thái. Phông chính Be Vietnam Pro và phông dự phòng Noto Sans hỗ trợ tiếng Việt có dấu.
 \end{description}
+
+\chapter{Thiết kế hệ thống}
+\section{Kiến trúc}
+Sân Cỏ sử dụng \textbf{kiến trúc máy khách -- máy chủ ba tầng} (\textit{three-tier architecture}). Tầng trình bày gồm ứng dụng React và Next.js, tầng xử lý nghiệp vụ là ứng dụng Spring Boot, tầng dữ liệu là PostgreSQL. Trình duyệt truy cập ứng dụng qua một địa chỉ web. Next.js chuyển tiếp các yêu cầu dưới đường dẫn \texttt{/api/v1} đến máy chủ nghiệp vụ.
+
+Ở tầng nghiệp vụ, máy chủ dùng \textbf{Spring MVC} (\textit{Model--View--Controller}) để xử lý HTTP theo kiểu REST. Bộ điều khiển (\textit{Controller}) nhận tham số và gọi các lớp xử lý dữ liệu. Mô hình (\textit{Model}) gồm dữ liệu và quy tắc nghiệp vụ. Spring chuyển đối tượng kết quả thành JSON. Phần hiển thị (\textit{View}) do React và Next.js đảm nhiệm ở ứng dụng khách, tách khỏi bộ điều khiển Java.
+
+Luồng lưu trận minh họa cách phân lớp \textbf{Controller -- Service -- Repository}. Khi người xem nhấn nút yêu thích, \texttt{FavoritesController} nhận yêu cầu PUT. Lớp \texttt{FavoritesService} kiểm tra phiên và điều phối giao dịch. Lớp \texttt{SelectionRepository} ghi lựa chọn vào PostgreSQL. Với truy vấn đơn giản như đọc lịch, \texttt{ScheduleController} gọi trực tiếp \texttt{ScheduleRepository}.
+
+Phần máy chủ được tổ chức theo \textbf{kiến trúc nguyên khối phân mô-đun} (\textit{modular monolith}). Các nhóm chức năng được phân tách bằng gói Java trong cùng dự án Maven. Chúng gọi nhau qua phương thức Java và có thể dùng chung một giao dịch cơ sở dữ liệu. Chẳng hạn, khi lưu một trận, lớp nghiệp vụ của gói \texttt{favorites} gọi lớp quản lý phiên của gói \texttt{security} trước khi thay đổi lựa chọn.
+
+\begin{table}[H]
+\centering\small
+\caption{Phân chia trách nhiệm trong kiến trúc ba tầng}
+\begin{tabularx}{\linewidth}{@{}p{2.8cm}XX@{}}
+\toprule
+\textbf{Tầng} & \textbf{Trách nhiệm} & \textbf{Ví dụ khi xem lịch cá nhân} \\
+\midrule
+Trình bày & Điều hướng, nhập bộ lọc, hiển thị trạng thái và tiếp nhận thao tác. & Trang yêu thích gửi ngày và múi giờ, sau đó hiển thị các lý do một trận được chọn. \\
+Nghiệp vụ & Kiểm tra quyền, xử lý quy tắc, xác định phạm vi giao dịch và tạo phản hồi. & Máy chủ xác định tài khoản từ phiên, kết hợp các lựa chọn và loại trận trùng. \\
+Dữ liệu & Lưu trữ bền vững, thực hiện truy vấn và áp dụng ràng buộc toàn vẹn. & PostgreSQL liên kết trận với đội, giải và các bảng lựa chọn của tài khoản. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection*{Tổ chức thành phần và luồng dữ liệu}
+Ứng dụng Sân Cỏ tách quá trình tiếp nhận dữ liệu bóng đá khỏi việc phục vụ người xem. Khi nhiều người cùng mở lịch ngày Chủ nhật, mỗi lượt tra cứu đọc dữ liệu đã công bố trong PostgreSQL. Việc gọi nhà cung cấp diễn ra theo lịch đồng bộ riêng. Số yêu cầu gửi tới nhà cung cấp vì thế không tăng theo số lần người xem tải lại lịch.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.51\textheight,keepaspectratio]{plantuml/uml-1.pdf}
+\caption{Biểu đồ thành phần của hệ thống theo dõi bóng đá}
+\end{figure}
+
+Trong chế độ Real, bộ nhập đọc từng trang từ Highlightly và kiểm tra liên kết giữa mùa, trận, đội và thống kê. Khi một lần nhập bị gián đoạn, hệ thống có thể tiếp tục từ vị trí đã ghi nhận. Nếu một trận đổi giờ hợp lệ, mã nội bộ được giữ nguyên để mục yêu thích vẫn trỏ đến đúng trận. Thay đổi làm một mã trận chuyển sang mùa khác bị từ chối.
+
+\subsubsection*{Ranh giới giữa dữ liệu công khai và dữ liệu cá nhân}
+Hai người xem cùng một ngày thi đấu dùng chung kết quả trên lịch công khai. Giao diện đối chiếu mã trận, mã đội và mã giải với lựa chọn của tài khoản để hiển thị dấu ưu tiên. Khi người dùng đăng xuất, ứng dụng có thể bỏ các dấu này mà vẫn giữ danh sách trận đang xem. Với trang yêu thích, máy chủ giới hạn phạm vi truy vấn theo tài khoản lấy từ phiên.
+
+Khi có thay đổi đã xác nhận, thành phần xử lý sự kiện xác định các tài khoản cần nhận tin. Hộp tin được lưu trong cơ sở dữ liệu. Tác vụ gửi Web Push chạy trong tiến trình riêng khi bật cấu hình gửi tin và đọc các lượt gửi dành cho thiết bị đủ điều kiện. Việc tách hai kênh này cho phép người dùng tắt thông báo đẩy trên máy tính mà vẫn đọc được tin khi mở ứng dụng.
+
+\section{Thiết kế giao diện}
+Người xem chọn ngày, thu hẹp phạm vi theo giải rồi mở chi tiết trận. Giao diện đặt thanh điều hướng ở đầu trang, tiếp theo là bộ lọc và các nhóm trận. Mỗi dòng thể hiện giờ, trạng thái bằng chữ, hai đội và tỷ số khi có kết quả.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.56\textheight,keepaspectratio]{plantuml/uml-2.pdf}
+\caption{Biểu đồ hoạt động khi tra lịch và quay lại từ chi tiết trận}
+\end{figure}
+
+Khi người xem quay lại, ứng dụng khôi phục ngày, bộ lọc và vị trí cuộn. Nếu trận đã rời danh sách, ứng dụng giữ bộ lọc và trở về đầu danh sách.
+
+Ảnh ở mục này và mục~\ref{sec:implemented} được chụp bằng Playwright trên Next.js cục bộ. Dữ liệu API, tên đội và tỷ số là mẫu minh họa.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.83\linewidth]{figures/schedule.png}
+\caption{Trang lịch thi đấu với bộ lọc ngày, giải và dữ liệu mẫu}
+\end{figure}
+
+Hộp thoại đăng nhập giữ lịch ở phía sau. Sau khi đăng nhập, người dùng xem trạng thái của trận rồi xác nhận lại nếu muốn lưu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.83\linewidth]{figures/login.png}
+\caption{Hộp thoại đăng nhập trên nền lịch thi đấu}
+\end{figure}
+
+\subsubsection*{Bố cục trang chi tiết theo chiều rộng màn hình}
+\begin{figure}[H]
+\centering
+\begin{minipage}[c]{0.34\linewidth}
+\centering
+\includegraphics[height=0.62\textheight,width=\linewidth,keepaspectratio]{figures/detail-phone.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.60\linewidth}
+\textbf{Thông tin ưu tiên.} Tên giải, ngày thi đấu, hai đội và tỷ số nằm trên cùng một thẻ. Kết quả luân lưu được đặt ở dòng riêng để người xem có thể phân biệt với tỷ số sau thời gian thi đấu.
+
+\medskip
+\textbf{Thứ tự đọc.} Trên màn hình hẹp, người xem cuộn từ tỷ số đến diễn biến rồi đến thống kê. Phút thi đấu nằm bên trái sự kiện để các mốc bù giờ như $45+2$ vẫn dễ nhận biết.
+
+\medskip
+\textbf{So sánh số liệu.} Bảng giữ hai đội ở hai bên tên chỉ số. Khi thiếu tỷ lệ kiểm soát bóng, ứng dụng hiển thị nhãn chữ. Hai đội không nhận thẻ đỏ nên hàng cuối hiển thị số 0.
+\end{minipage}
+\caption{Trang chi tiết ở chiều rộng 390 px với dữ liệu trận mẫu}\label{fig:phone}
+\end{figure}
+
+\section{Thiết kế chi tiết lớp}
+Sơ đồ lớp toàn ứng dụng được trình bày qua một hình tổng quan, một hình mô tả các đối tượng bóng đá và mười một hình chi tiết theo nhóm. Mỗi lớp được nhận diện bằng tên gói và tên kiểu. Các hình chi tiết bao quát 87 kiểu Java cấp cao nhất của phần máy chủ, gồm các lớp, bản ghi, kiểu liệt kê và giao diện. Với phần trình bày, báo cáo mô tả các thành phần React và mô-đun JavaScript ở nơi chúng kết nối với máy chủ hoặc trình duyệt.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{plantuml/uml-class-12.pdf}
+\caption{Quan hệ giữa các lớp tra cứu, lựa chọn cá nhân, phiên và hộp tin}\label{fig:class-overview}
+\end{figure}
+
+Hình~\ref{fig:class-overview} cho thấy hai lớp được dùng chung. \texttt{ScheduleRepository} phục vụ lịch công khai và lịch cá nhân. \texttt{SessionRepository} xác nhận danh tính cho thao tác đăng nhập, thay đổi lựa chọn và cập nhật hộp tin.
+
+Trong các hình sau, mỗi ô ghi tên gói, tên kiểu, các thuộc tính chính và các phương thức tiêu biểu. Mũi tên nét đứt chỉ quan hệ phụ thuộc. Đầu tam giác rỗng biểu diễn kế thừa nếu đi với nét liền và thực thi giao diện nếu đi với nét đứt. Các sơ đồ được dựng bằng PlantUML. Tên phương thức được viết gọn, lược bỏ danh sách tham số. Các hình chỉ thể hiện những liên kết chính. Tên lớp lặp lại giữa các hình chỉ cùng một kiểu trong mã nguồn.
+
+\clearpage
+\subsubsection*{Mô hình đối tượng bóng đá}
+Giao diện \texttt{FootballSource} định nghĩa các bản ghi dùng khi đọc dữ liệu đã chuẩn hóa. Hình~\ref{fig:class-domain} mô tả các kiểu lồng trong giao diện này. Mũi tên liền trỏ tới kiểu được tham chiếu. Một đối tượng \texttt{Detail} chứa đúng một trận cùng các danh sách sự kiện và thống kê. Hai vai trò \texttt{home} và \texttt{away} cùng tham chiếu kiểu \texttt{Team}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.54\textheight,keepaspectratio]{plantuml/uml-domain.pdf}
+\caption{Biểu đồ lớp của các đối tượng bóng đá trong FootballSource}\label{fig:class-domain}
+\end{figure}
+
+Hai thuộc tính \texttt{score} và \texttt{penalties} dùng cùng kiểu \texttt{Score} và có thể vắng mặt. Việc tách hai trường giúp ứng dụng thể hiện riêng kết quả luân lưu. Trong bảng xếp hạng, mỗi dòng \texttt{Standing} tham chiếu một đội. Trận đấu, cầu thủ và bảng xếp hạng cùng tham chiếu mùa giải để xác định phạm vi thống kê.
+
+\clearpage
+\subsubsection*{Giao diện và các điểm vào}
+Mỗi thuộc tính được viết theo dạng \texttt{tên: kiểu}. Với React và JavaScript, kiểu mô tả giá trị khi chạy. Dấu \texttt{|} phân cách các kiểu có thể nhận và \texttt{[]} biểu thị mảng. Các thành phần React là hàm. Sơ đồ dùng ký hiệu thành phần và mô-đun để phân biệt chúng với lớp Java. Các yêu cầu gửi tới bộ điều khiển Java đi qua Next.js. Riêng lựa chọn giao diện được lưu ngay trong trình duyệt.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{plantuml/uml-class-1.pdf}
+\caption{Biểu đồ lớp và thành phần --- giao diện và các điểm vào}\label{fig:class-1}
+\end{figure}
+
+\clearpage
+\subsubsection*{Trận đấu, bảng xếp hạng và mô phỏng}
+Lịch, chi tiết và bảng xếp hạng có cấu trúc truy vấn khác nhau nhưng đều cần biết nguồn dữ liệu được phép công bố. Kịch bản mô phỏng lấy trạng thái theo phiên bản và thời gian của lần chạy, tách biệt với các truy vấn này.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{plantuml/uml-class-2.pdf}
+\caption{Biểu đồ lớp và thành phần --- trận đấu, bảng xếp hạng và mô phỏng}\label{fig:class-2}
+\end{figure}
+
+\clearpage
+\subsubsection*{Tìm kiếm, hồ sơ và phong độ}
+Kết quả tìm kiếm mang mã đối tượng để mở đúng hồ sơ dù trùng tên. Khi đọc hồ sơ đội, lớp truy vấn kết hợp lịch và kết quả với phạm vi giải, mùa của đội. Phong độ được tính từ kết quả theo góc nhìn của chính đội đang xem.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{plantuml/uml-class-3.pdf}
+\caption{Biểu đồ lớp và thành phần --- tìm kiếm, hồ sơ và phong độ}\label{fig:class-3}
+\end{figure}
+
+\clearpage
+\subsubsection*{Đăng ký, khôi phục mật khẩu và thư xác minh}
+Đăng ký và khôi phục dùng hai điểm vào khác nhau nhưng cùng sử dụng cơ chế tạo việc gửi thư và tiêu thụ liên kết một lần. Việc gửi thư chạy độc lập với yêu cầu của người dùng. Lớp giới hạn tần suất và lớp ghi nhận sự cố được dùng chung.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{plantuml/uml-class-4.pdf}
+\caption{Biểu đồ lớp và thành phần --- đăng ký, khôi phục mật khẩu và thư xác minh}\label{fig:class-4}
+\end{figure}
+
+\clearpage
+\subsubsection*{Đăng nhập và kiểm soát phiên}
+Bộ lọc kiểm tra yêu cầu trước khi chuyển tới bộ điều khiển. Lớp phát hành mã phiên và lớp truy cập phiên có trách nhiệm riêng. Máy chủ đối chiếu phiên đang hoạt động ngay cả khi trình duyệt vẫn giữ cookie của phiên trước.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{plantuml/uml-class-5.pdf}
+\caption{Biểu đồ lớp và thành phần --- đăng nhập và kiểm soát phiên}\label{fig:class-5}
+\end{figure}
+
+\clearpage
+\subsubsection*{Lịch và lựa chọn cá nhân}
+Lớp dịch vụ là ranh giới giao dịch. Truy vấn lịch cá nhân dùng lại cách xác định ngày của lịch công khai. Các thao tác ghi xác định chủ sở hữu từ phiên đã được kiểm tra, vì vậy mã tài khoản không phải là tham số của nút lưu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{plantuml/uml-class-6.pdf}
+\caption{Biểu đồ lớp và thành phần --- lịch và lựa chọn cá nhân}\label{fig:class-6}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Trách nhiệm của các lớp xử lý mục yêu thích}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Lớp} & \textbf{Trách nhiệm} \\
+\midrule
+FavoritesController & Kiểm tra loại đối tượng, mã, ngày và múi giờ. Chuyển kết quả hoặc lỗi thành phản hồi HTTP. \\
+FavoritesService & Xác định phạm vi giao dịch cho thao tác đọc danh sách, đọc lịch và thay đổi lựa chọn. \\
+SessionRepository & Khóa và kiểm tra lại phiên hiện hành trước khi ghi. \\
+SelectionRepository & Đọc ba nhóm lựa chọn, thêm hoặc bỏ một liên kết của tài khoản. \\
+FavoriteScheduleRepository & Tìm các trận theo tài khoản, ngày và múi giờ. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+{\emergencystretch=3em Phương thức \texttt{summary()} đọc các lựa chọn trong giao dịch chỉ đọc với mức cô lập \texttt{REPEATABLE\_READ}. Các truy vấn đội, giải và trận cùng nhìn thấy một ảnh chụp dữ liệu. Nếu một thiết bị khác thay đổi lựa chọn giữa hai truy vấn, phản hồi vẫn nhất quán. Phương thức \texttt{day()} dùng cùng mức cô lập khi tổng hợp lịch.\par}
+
+Với \texttt{change()}, lớp nghiệp vụ gọi \texttt{lockCurrent()} rồi lấy mã tài khoản từ phiên vừa kiểm tra. Thao tác ghi nằm trong cùng giao dịch. Điều này đặc biệt quan trọng khi một tab đang lưu trận trong lúc tab khác đăng xuất.
+
+\subsubsection*{Dữ liệu trả về của lớp truy vấn lịch cá nhân}
+Để lọc trận theo chủ tài khoản, \texttt{FavoriteScheduleRepository} truyền mã tài khoản cho phương thức \texttt{read} của \texttt{ScheduleRepository}. Kết quả của từng trận được biểu diễn bằng \texttt{Row}. Ba trường \texttt{savedDirectly}, \texttt{savedTeamIds} và \texttt{savedLeagueId} cho biết vì sao trận xuất hiện. Bản ghi \texttt{Day} bao gồm các dòng trận, mã phiên hiển thị và ba tập mã đối tượng đã lưu.
+
+Ví dụ, một người đã lưu riêng trận M và cả đội A tham gia trận đó. Sau khi bỏ lưu M, giá trị \texttt{savedDirectly} chuyển thành \texttt{false}, còn tập \texttt{savedTeamIds} vẫn chứa mã A. Giao diện bỏ nhãn lưu riêng và giữ dòng trận cùng nhãn của đội.
+
+\clearpage
+\subsubsection*{Đồng bộ, hạn mức và chuyển nguồn}
+Bộ lập lịch chọn phần dữ liệu đến hạn. Máy khách Highlightly kiểm tra hạn mức khi gọi nguồn. Lớp kiểm tra phạm vi và lớp chuyển nguồn kiểm soát việc đưa dữ liệu mới vào sử dụng. Quan hệ kế thừa của hai lớp máy khách được vẽ bằng đầu tam giác rỗng.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{plantuml/uml-class-7.pdf}
+\caption{Biểu đồ lớp và thành phần --- đồng bộ, hạn mức và chuyển nguồn}\label{fig:class-7}
+\end{figure}
+
+\clearpage
+\subsubsection*{Nhập và công bố dữ liệu bóng đá}
+Mỗi bộ nhập phụ trách một loại dữ liệu. Mã ngoài được đối chiếu với mã nội bộ trước khi công bố. Giao diện FootballSource tách cách đọc dữ liệu đã chuẩn hóa khỏi cách thu thập dữ liệu của từng nguồn.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{plantuml/uml-class-8.pdf}
+\caption{Biểu đồ lớp và thành phần --- nhập và công bố dữ liệu bóng đá}\label{fig:class-8}
+\end{figure}
+
+\clearpage
+\subsubsection*{Sự kiện, hộp tin và tùy chọn cá nhân}
+Khi dữ liệu được công bố, hệ thống so sánh thay đổi, xác định sự kiện và ghi vào hộp tin. Nhánh nhắc trước giờ bóng lăn cũng dùng lớp ghi hộp tin. Các truy vấn trạng thái đọc và tùy chọn loại tin được xử lý độc lập.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{plantuml/uml-class-9.pdf}
+\caption{Biểu đồ lớp và thành phần --- sự kiện, hộp tin và tùy chọn cá nhân}\label{fig:class-9}
+\end{figure}
+
+\clearpage
+\subsubsection*{Thông báo đẩy và bản tin khách}
+Cấu hình của trình duyệt và nội dung được phép nhận là hai nguồn dữ liệu riêng. Tác vụ gửi lấy các công việc từ kho chuyển tin, sau đó ghi kết quả để quản lý lần gửi tiếp theo. Khi mở thông báo, máy chủ kiểm tra lại quyền đọc nội dung.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{plantuml/uml-class-10.pdf}
+\caption{Biểu đồ lớp và thành phần --- thông báo đẩy và bản tin khách}\label{fig:class-10}
+\end{figure}
+
+\clearpage
+\subsubsection*{Khởi động, nhập kho và dịch vụ dùng chung}
+Điểm vào Spring Boot khởi tạo ngữ cảnh ứng dụng. Chế độ Demo nạp dữ liệu mẫu, còn chế độ Free nhập kho lưu trữ. Các bộ điều khiển dùng kiểu phản hồi chung và cơ chế xử lý ngoại lệ để giao diện nhận biết lỗi tham số hoặc dữ liệu không sẵn sàng.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{plantuml/uml-class-11.pdf}
+\caption{Biểu đồ lớp và thành phần --- khởi động, nhập kho và dịch vụ dùng chung}\label{fig:class-11}
+\end{figure}
+
+\clearpage
+\section{Thiết kế ca sử dụng}
+Các biểu đồ tuần tự dưới đây triển khai 14 ca sử dụng ở Chương~2. Trục thời gian đi từ trên xuống. Các hậu tố a, b và c phân biệt các luồng thuộc cùng một ca sử dụng. Đường sống đầu tiên biểu diễn người dùng, các đường sống còn lại biểu diễn giao diện, lớp Java hoặc tài nguyên tham gia. Mũi tên liền thể hiện yêu cầu hoặc thao tác, mũi tên đứt thể hiện phản hồi. Các khung \texttt{alt}, \texttt{opt} và \texttt{loop} lần lượt chỉ các nhánh loại trừ nhau, nhánh có điều kiện và thao tác lặp.
+
+Các yêu cầu HTTP đi qua Next.js và bộ lọc của Spring Security. Để tập trung vào trách nhiệm nghiệp vụ, biểu đồ lược bỏ các bước chuyển tiếp chung và một số phản hồi trung gian. Mục~3.6 trình bày riêng đường đi của yêu cầu tra lịch qua Next.js. Trong bản PDF, chọn mã ở cột đầu của bảng để mở luồng tương ứng.
+
+\begin{table}[H]
+\centering\small
+\caption{Các luồng nghiệp vụ và điểm kiểm soát chính}
+\begin{tabularx}{\linewidth}{@{}p{3.2cm}XX@{}}
+\toprule
+\textbf{Ca sử dụng} & \textbf{Luồng nghiệp vụ} & \textbf{Điểm kiểm soát} \\
+\midrule
+\hyperref[fig:seq-1]{UC01--UC03} & Tra lịch, chạy mô phỏng và mở trận. & Phân biệt ngày trống, bản tin cũ và dữ liệu của lần chạy khác. \\
+\hyperref[fig:seq-4]{UC04--UC05} & Tra thứ hạng, tìm đối tượng và đọc hồ sơ. & Đối chiếu giải, mùa, bảng, đội và cầu thủ. \\
+\hyperref[fig:seq-7]{UC06--UC08} & Xác minh, đăng nhập và đặt lại mật khẩu. & Kiểm tra liên kết một lần và thời điểm cấp hoặc thu hồi phiên. \\
+\hyperref[fig:seq-10]{UC09--UC11} & Thay đổi lựa chọn, xem lịch cá nhân và đăng xuất. & Xác định chủ tài khoản tại thời điểm ghi. \\
+\hyperref[fig:seq-13]{UC12} & Đọc từng tin hoặc đánh dấu tất cả. & Chốt phạm vi trước khi ghi thời điểm đọc. \\
+\hyperref[fig:seq-15]{UC13--UC14} & Cấu hình thiết bị, loại tin, giờ nhận và giao diện. & Phân biệt lựa chọn tài khoản với dữ liệu lưu tại trình duyệt. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\subsubsection*{UC01 --- Tra lịch và kết quả}
+Giao diện truyền ngày và múi giờ của trình duyệt. Nếu người xem chỉ chọn một giải, yêu cầu có thêm mã giải. Danh sách rỗng của một ngày hợp lệ vẫn là phản hồi thành công. Ngày nằm ngoài phạm vi dữ liệu có thông báo riêng.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-1.pdf}
+\caption{Tuần tự UC01 --- tra lịch và kết quả}\label{fig:seq-1}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC02 --- Chạy và cập nhật mô phỏng}
+Trang danh sách tải kịch bản, còn SimulationLayout quản lý mã lần chạy và thời gian đã trôi qua. Hàm acceptSnapshot bỏ qua phản hồi của lần chạy khác, phiên bản cũ hoặc mốc xác nhận lùi. Khi chạy lại, mã lần chạy mới ngăn phản hồi trước đó ghi đè tỷ số.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-2.pdf}
+\caption{Tuần tự UC02 --- chạy và cập nhật mô phỏng}\label{fig:seq-2}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC03 --- Mở chi tiết và quay lại lịch}
+Trang chi tiết nhận mã trận và đường dẫn quay lại. Thành phần MatchDetail phân biệt giá trị 0 với dữ liệu chưa có. Khi người dùng quay lại, trang danh sách khôi phục vị trí nếu trận vẫn thuộc bộ lọc.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-3.pdf}
+\caption{Tuần tự UC03 --- mở chi tiết và quay lại lịch}\label{fig:seq-3}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC04 --- Xem bảng xếp hạng}
+Mã giải và mùa xác định phạm vi tra cứu. Mã bảng đấu là tùy chọn. Giao diện sử dụng thứ hạng do nguồn công bố, kể cả khi hai đội bằng điểm hoặc có quyết định trừ điểm.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-4.pdf}
+\caption{Tuần tự UC04 --- xem bảng xếp hạng}\label{fig:seq-4}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC05a --- Tìm giải, đội và cầu thủ}
+Hai đường dẫn dùng chung cách kiểm tra từ khóa. Khi có phiên hợp lệ, máy chủ dùng mã tài khoản để ưu tiên kết quả phù hợp. Người xem chọn đội, cầu thủ hoặc giải theo mã định danh thay vì chỉ dựa vào tên.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-5.pdf}
+\caption{Tuần tự UC05a --- tìm giải, đội và cầu thủ}\label{fig:seq-5}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC05b --- Đọc hồ sơ đội và cầu thủ}
+Hồ sơ đội kết hợp lịch và kết quả để tính phong độ. Danh sách cầu thủ chỉ được xác minh từ một phần số trận mang cờ squadPartial. Khi mở hồ sơ cầu thủ, giao diện truyền cả mã đội và mùa để tách thành tích nếu cầu thủ chuyển đội.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-6.pdf}
+\caption{Tuần tự UC05b --- đọc hồ sơ đội và cầu thủ}\label{fig:seq-6}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC06 --- Đăng ký và xác minh email}
+AuthDialog tiếp nhận email và CompleteAccount xử lý liên kết xác minh. Việc gửi thư diễn ra bất đồng bộ qua \texttt{MailWorker} như Hình~\ref{fig:seq-19}. Sau khi xác minh, người dùng thực hiện UC07. Nếu liên kết đã dùng hoặc hết hạn, tài khoản không bị thay đổi.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-7.pdf}
+\caption{Tuần tự UC06 --- đăng ký và xác minh email}\label{fig:seq-7}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC07 --- Đăng nhập và cấp phiên}
+LoginService kiểm tra thông tin đăng nhập và đối chiếu tài khoản trong giao dịch. LoginController gọi JwtService để phát hành mã gắn với phiên. Nếu người dùng đi từ một nút lưu, ứng dụng tải lại dấu lưu trước khi người dùng xác nhận thao tác.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-8.pdf}
+\caption{Tuần tự UC07 --- đăng nhập và cấp phiên}\label{fig:seq-8}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC08 --- Khôi phục mật khẩu}
+Địa chỉ đã đăng ký và địa chỉ chưa đăng ký nhận cùng thông báo trên giao diện. Đối với tài khoản đủ điều kiện, AccountRepository tạo việc gửi thư. Việc tiêu thụ liên kết đặt lại và thu hồi phiên cũ nằm trong cùng giao dịch, các lựa chọn cá nhân được giữ nguyên.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-9.pdf}
+\caption{Tuần tự UC08 --- khôi phục mật khẩu}\label{fig:seq-9}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC09 --- Lưu hoặc bỏ lưu mục yêu thích}
+Mã đối tượng và loại mục được lấy từ đường dẫn. Chủ tài khoản do phiên xác định. Nếu mất phản hồi sau khi gửi, giao diện đối chiếu trạng thái trên máy chủ trước khi cho phép thao tác tiếp. Khách được mời đăng nhập ngay từ nút lưu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-10.pdf}
+\caption{Tuần tự UC09 --- lưu hoặc bỏ lưu mục yêu thích}\label{fig:seq-10}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC10 --- Tra cứu lịch yêu thích}
+Phương thức summary đọc ba nhóm lựa chọn qua SelectionRepository. Lịch theo ngày được dựng riêng để một trận khớp cả đội và giải vẫn chỉ xuất hiện một lần. Ngày không có trận vẫn cho phép xem và bỏ từng lựa chọn.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-11.pdf}
+\caption{Tuần tự UC10 --- tra cứu lịch yêu thích}\label{fig:seq-11}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC11 --- Đăng xuất khỏi thiết bị}
+Máy chủ thu hồi phiên được gửi trong yêu cầu. Khi trả phản hồi, bộ điều khiển xóa cookie tương ứng để tránh ảnh hưởng đến phiên vừa được tạo ở tab khác. Người xem có thể tiếp tục sử dụng lịch công khai.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-12.pdf}
+\caption{Tuần tự UC11 --- đăng xuất khỏi thiết bị}\label{fig:seq-12}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC12a --- Đọc thông báo và mở trận}
+Hình~\ref{fig:seq-20} mô tả quá trình tạo tin. Mở danh sách giữ nguyên số tin chưa đọc. Chọn một tin chưa đọc mới phát sinh yêu cầu ghi. Nếu tin đã được đọc, người dùng đi thẳng tới trang chi tiết của trận.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-13.pdf}
+\caption{Tuần tự UC12a --- đọc thông báo và mở trận}\label{fig:seq-13}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC12b --- Đánh dấu tất cả tin đã đọc}
+Giả sử người dùng chỉ tải 20 trong 35 tin. Máy chủ chốt số thứ tự 35 và cập nhật cả những tin chưa tải. Nếu tin thứ 36 đến trước lần gửi lại, cặp mã phiên và mã thao tác đã tồn tại nên tin thứ 36 vẫn chưa đọc.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-14.pdf}
+\caption{Tuần tự UC12b --- đánh dấu tất cả tin đã đọc}\label{fig:seq-14}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC13a --- Bật thông báo đẩy trên trình duyệt}
+Trang cài đặt chỉ xin quyền khi người dùng chủ động bật. Mã 202 cho biết đăng ký còn chờ xác nhận thiết bị. Khi tắt nhận tin, ứng dụng cập nhật trạng thái thiết bị, hủy đăng ký trên trình duyệt và giữ nguyên lựa chọn loại sự kiện của tài khoản.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-15.pdf}
+\caption{Tuần tự UC13a --- bật thông báo đẩy trên trình duyệt}\label{fig:seq-15}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC13b --- Chọn loại sự kiện theo tài khoản}
+Mỗi lựa chọn mang số phiên bản. Khi hai tab cùng sửa, phiên bản cũ bị từ chối để tránh ghi đè thay đổi mới. Tùy chọn theo tài khoản quyết định loại sự kiện được nhận, còn quyền theo thiết bị chi phối kênh đẩy.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-16.pdf}
+\caption{Tuần tự UC13b --- chọn loại sự kiện theo tài khoản}\label{fig:seq-16}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC13c --- Đặt giờ bản tin kết quả của khách}
+Khi trình duyệt đã đăng ký nhận tin, khách có thể đổi giờ nhận bản tin. DigestScheduler sử dụng giờ mới cho lần tổng hợp tiếp theo và giữ mốc đã gửi để tránh lặp trong ngày. Khi đăng nhập, thiết bị sử dụng chế độ thông báo cá nhân.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-17.pdf}
+\caption{Tuần tự UC13c --- đặt giờ bản tin kết quả của khách}\label{fig:seq-17}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC14 --- Đổi giao diện sáng hoặc tối}
+Khóa football-theme được đọc trước lần hiển thị đầu tiên. Nếu chưa có lựa chọn, ứng dụng dùng giao diện sáng. Thao tác này diễn ra hoàn toàn trong trình duyệt và không tạo yêu cầu tới Spring Boot.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-18.pdf}
+\caption{Tuần tự UC14 --- đổi giao diện sáng hoặc tối}\label{fig:seq-18}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC06/UC08 --- Gửi thư và tiếp nhận liên kết}
+Hàng đợi thư tách thời điểm tiếp nhận yêu cầu khỏi thời điểm gửi. Chỉ khi người dùng chủ động mở liên kết và xác nhận mật khẩu, dịch vụ tài khoản mới yêu cầu tiêu thụ mã. Đường sống dịch vụ tài khoản ở đây đại diện cho RegistrationService hoặc RecoveryService. Các lời gọi từ người dùng được chuyển qua giao diện và bộ điều khiển tương ứng.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-19.pdf}
+\caption{Tuần tự UC06/UC08 --- gửi thư và tiếp nhận liên kết}\label{fig:seq-19}
+\end{figure}
+
+\clearpage
+\subsubsection*{UC12/UC13 --- Từ thay đổi đã công bố đến thông báo}
+Ứng dụng so sánh dữ liệu mới với trạng thái đã công bố trong giao dịch nhập. Sau khi giao dịch hoàn tất, tác vụ gửi mới có thể đọc lượt gửi tương ứng. Việc nhận thông báo không đòi hỏi người dùng phải mở trang lịch.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-seq-20.pdf}
+\caption{Tuần tự UC12/UC13 --- từ thay đổi đã công bố đến thông báo}\label{fig:seq-20}
+\end{figure}
+
+\clearpage
+\section{Thiết kế cơ sở dữ liệu}
+PostgreSQL lưu dữ liệu thi đấu và thông tin cá nhân trong các bảng quan hệ. Flyway quản lý thay đổi cấu trúc bằng các tệp SQL có phiên bản. Sơ đồ thực thể liên kết (ERD) ghi kiểu PostgreSQL sau tên mỗi cột. Kiểu \texttt{timestamptz} biểu diễn thời điểm có múi giờ, còn \texttt{notification\_kind} là miền dữ liệu trên kiểu \texttt{text} giới hạn các loại thông báo hợp lệ. Mũi tên đi từ bảng chứa khóa ngoại (FK) đến bảng được tham chiếu. PK biểu thị khóa chính, UQ biểu thị ràng buộc duy nhất. Ký hiệu $1$ và $*$ lần lượt biểu thị một và nhiều bản ghi. Sơ đồ chỉ liệt kê các trường liên quan đến luồng từ lịch thi đấu đến hộp tin.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{plantuml/uml-5.pdf}
+\caption{Sơ đồ thực thể liên kết của lịch thi đấu, mục yêu thích và hộp tin}
+\end{figure}
+
+Một tài khoản có thể có nhiều phiên đăng nhập và nhiều tin trong hộp thư. Quan hệ nhiều với nhiều giữa tài khoản và trận được tách qua bảng \texttt{favorite\_fixture}. Khóa chính ghép gồm mã tài khoản và mã trận ngăn việc lưu trùng một cặp.
+
+\begin{table}[H]
+\centering\small
+\caption{Các quan hệ và ràng buộc chính}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Bảng} & \textbf{Vai trò và ràng buộc} \\
+\midrule
+league, season & Một giải có nhiều mùa. Mã mùa giới hạn phạm vi lịch và bảng xếp hạng. \\
+fixture, team & Mỗi trận gắn với mùa và hai đội qua \texttt{home\_id}, \texttt{away\_id}. Giờ bắt đầu dùng kiểu thời gian có múi giờ. \\
+user\_account & Mã tài khoản kiểu UUID. Email đã chuẩn hóa là duy nhất. \\
+login\_session & Mỗi phiên có mã riêng, tham chiếu tài khoản và có mã nhận diện phiên hiển thị duy nhất. \\
+favorite\_team, favorite\_league & Khóa ghép liên kết tài khoản với từng đội hoặc giải. \\
+event\_preference & Mỗi cặp tài khoản và loại sự kiện có một lựa chọn bật hoặc tắt cùng số phiên bản. \\
+inbox\_item & Liên kết tài khoản với sự kiện, lưu thứ tự, thời điểm đọc và hạn sử dụng sau 720 giờ. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Khóa ghép chỉ ngăn trùng trong từng bảng. Một trận vẫn có thể xuất hiện qua ba nguồn lựa chọn. Khi dựng lịch cá nhân, hệ thống xét một lần cho mỗi mã trận nếu trận được lưu riêng, thuộc giải yêu thích hoặc có đội yêu thích tham gia.
+
+\subsubsection*{Toàn vẹn dữ liệu thi đấu}
+Bảng \texttt{participation} định danh một lần tham dự bằng cặp mã mùa và mã đội. Hai khóa ngoại ghép của \texttt{fixture} lần lượt kết hợp mã mùa với mã đội nhà và mã đội khách. Nhờ đó, một đội có trong danh mục nhưng không tham dự mùa đang xét không thể được gán vào trận. Ràng buộc \verb|home_id <> away_id| loại trường hợp một đội thi đấu với chính mình. Cặp mã mùa và mã giai đoạn còn phải tham chiếu một giai đoạn hợp lệ trong bảng \texttt{stage}.
+
+Khi dữ liệu đội hình đến từ một phần các trận đã xác minh, bản nhập được đánh dấu bằng trường \texttt{squad\_partial} trong \texttt{import\_run}. Thuộc tính \texttt{squadPartial} trên hồ sơ đội cho phép giao diện giải thích phạm vi của danh sách cầu thủ.
+
+\subsubsection*{Chống trùng sự kiện và quản lý trạng thái đọc}
+Bảng \texttt{football\_event} phân biệt sự kiện theo nguồn, trận, phạm vi và khóa sự kiện. Một đính chính tham chiếu sự kiện gốc trong cùng trận. Bảng \texttt{inbox\_item} đặt ràng buộc duy nhất trên cặp tài khoản và sự kiện, đồng thời giữ số thứ tự riêng cho từng tài khoản. Chỉ mục \texttt{inbox\_unread} chỉ chứa các dòng có thời điểm đọc rỗng để phục vụ truy vấn tin chưa đọc còn hạn.
+
+Bảng \texttt{account\_inbox} lưu số thứ tự cuối của mỗi tài khoản. Bảng \texttt{read\_operation} dùng khóa ghép gồm mã phiên và mã thao tác để lưu mốc đã chốt trong UC12. Hai bảng này cho phép phân biệt một thao tác mới với lần gửi lại của cùng một yêu cầu.
+
+\section{Thiết kế API}
+Giao diện sử dụng đường dẫn tương đối bắt đầu bằng \texttt{/api/v1}. Với lịch theo ngày, hai tham số bắt buộc là \texttt{date} và \texttt{tz}. Tham số \texttt{leagueId} giới hạn kết quả theo giải. Ví dụ sau minh họa yêu cầu theo giờ Việt Nam.
+
+\begin{verbatim}
+GET /api/v1/matches?date=2026-12-28&tz=Asia%2FHo_Chi_Minh
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.55\textheight,keepaspectratio]{plantuml/uml-6.pdf}
+\caption{Biểu đồ tuần tự của API tra lịch theo ngày}
+\end{figure}
+
+Máy chủ kiểm tra ngày, múi giờ và mã giải trước khi truy vấn lịch. Phản hồi thành công chứa \texttt{data} và \texttt{meta}. Danh sách rỗng trong một ngày hợp lệ được xử lý khác với lỗi nguồn dữ liệu.
+
+\begin{table}[H]
+\centering\small
+\caption{Một số API tiêu biểu, lược bỏ tiền tố /api/v1}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Phương thức và đường dẫn} & \textbf{Chức năng} \\
+\midrule
+GET /matches/\{matchId\} & Đọc chi tiết trận. \\
+GET /leagues/\{leagueId\}/standings & Tra bảng xếp hạng. \\
+GET /teams/\{teamId\} & Đọc hồ sơ đội theo mùa. \\
+GET /players/\{playerId\} & Đọc thống kê theo đội và mùa. \\
+GET /search & Tìm giải, đội, cầu thủ. \\
+POST /auth/login & Đăng nhập. \\
+GET /auth/session & Xác nhận phiên. \\
+GET /favorites/matches & Đọc lịch cá nhân. \\
+PUT, DELETE /favorites/\{kind\}/\{id\} & Lưu hoặc bỏ lưu. \\
+GET /notifications & Đọc hộp thông báo. \\
+PUT /notifications/\{id\}/read & Đánh dấu tin đã đọc. \\
+PUT /notifications/read-all & Đánh dấu tất cả là đã đọc. \\
+GET /notifications/preferences & Đọc tùy chọn loại tin. \\
+PUT /push/device & Cập nhật thiết bị. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+API thay đổi mục yêu thích nhận \texttt{kind} thuộc một trong ba giá trị \texttt{matches}, \texttt{teams} và \texttt{leagues}. Giao diện gửi mã chống giả mạo yêu cầu và tiêu đề \texttt{X-Session-View} cho thao tác ghi theo phiên. Mã 204 xác nhận thành công. Các lỗi tham số, thiếu phiên, đối tượng không còn khả dụng và dịch vụ tạm thời không sẵn sàng tương ứng với 400, 401, 404 và 503.
+
+\subsubsection*{Phân trang và xử lý lỗi}
+Với \texttt{GET /notifications}, máy chủ trả mặc định 20 tin. Tham số \texttt{limit} nhận giá trị từ 1 đến 50. Để lấy trang kế tiếp, trình duyệt gửi lại giá trị \texttt{nextCursor} của phản hồi trước trong tham số \texttt{before}. Khi người dùng chọn đánh dấu tất cả đã đọc, trình duyệt gửi một mã UUID trong trường \texttt{operationId} của yêu cầu \texttt{PUT /notifications/read-all}.
+
+{\emergencystretch=3em Với lịch công khai, ứng dụng đọc \texttt{meta.mode}, \texttt{meta.confirmedAt} và \texttt{meta.stale} để xác định nguồn, lần xác nhận và cảnh báo dữ liệu cũ. Khi ngày nằm ngoài phạm vi, lỗi \texttt{DATE\_OUT\_OF\_RANGE} cung cấp các khoảng ngày có thể tra cứu. Nếu hệ thống trả về danh sách rỗng với mã 200, giao diện giữ bộ lọc và thông báo không có trận phù hợp.\par}
+
+\chapter{Xây dựng hệ thống}
+\section{Thư viện và công cụ sử dụng}
+Bảng~\ref{tab:main-tech} tổng hợp các công nghệ chính dùng để xây dựng, kiểm thử và triển khai Sân Cỏ.
+
+\begin{table}[H]
+\centering\small
+\caption{Các công nghệ chính và vai trò trong hệ thống}\label{tab:main-tech}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Công nghệ} & \textbf{Phiên bản} & \textbf{Vai trò trong hệ thống} \\
+\midrule
+React & 19.3.1 & Hiển thị lịch thi đấu và cập nhật giao diện khi người xem đổi bộ lọc hoặc lưu trận. \\
+Next.js & 16.5.3 & Định tuyến các trang và chuyển tiếp yêu cầu API đến máy chủ Spring Boot. \\
+Node.js & 24.24.0 & Cung cấp môi trường dựng và chạy ứng dụng Next.js. \\
+\midrule
+Java & 21 & Cài đặt các quy tắc nghiệp vụ và xử lý dữ liệu bóng đá. \\
+Spring Boot & 4.2.1 & Cung cấp REST API qua Spring MVC và quản lý giao dịch khi cập nhật dữ liệu. \\
+Spring Security & 7.2.1 & Xác thực yêu cầu và kiểm soát quyền truy cập lịch cá nhân, mục yêu thích và hộp tin. \\
+PostgreSQL & 19.0 & Lưu kết quả thi đấu, tài khoản và thông báo, đồng thời bảo đảm toàn vẹn dữ liệu. \\
+Flyway & 12.11.0 & Áp dụng các thay đổi lược đồ cơ sở dữ liệu theo thứ tự phiên bản. \\
+\midrule
+JUnit Jupiter & 6.1.3 & Kiểm thử quy tắc nghiệp vụ và phản hồi API của máy chủ. \\
+Vitest & 4.1.12 & Kiểm thử các hàm JavaScript và thành phần React. \\
+Playwright & 1.66.1 & Tự động kiểm tra các luồng thao tác của người dùng trên trình duyệt. \\
+Docker Compose & 5.2.0 & Khởi chạy đồng bộ giao diện, máy chủ nghiệp vụ và cơ sở dữ liệu trong các container. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Phiên bản Node.js theo tệp \texttt{.nvmrc}. Phiên bản Docker Compose được ghi nhận trên máy triển khai thử nghiệm.
+
+\section{Kết quả đạt được}\label{sec:implemented}
+\subsubsection*{Các thành phần mã nguồn}
+Mã nguồn gồm hai ứng dụng, các tập lệnh cơ sở dữ liệu và cấu hình chạy chung. Các đường dẫn dưới đây tính từ thư mục gốc của dự án.
+
+\begin{table}[H]
+\centering\small
+\caption{Cấu trúc mã nguồn và trách nhiệm của từng thành phần}
+\begin{tabularx}{\linewidth}{@{}p{0.38\linewidth}X@{}}
+\toprule
+\textbf{Đường dẫn} & \textbf{Nội dung và trách nhiệm} \\
+\midrule
+\texttt{frontend/app} & Định nghĩa bố cục và các trang lịch, trận đấu, đội, cầu thủ, mục yêu thích và thông báo. \\
+\texttt{frontend/components} & Chứa các thành phần dùng lại như lịch thi đấu, thẻ trận, nút yêu thích và hộp thoại đăng nhập. \\
+\texttt{frontend/lib} & Gọi API công khai và API theo phiên, quản lý lựa chọn, hộp tin và giao diện sáng tối. \\
+\texttt{frontend/public/sw.js} & Tiếp nhận thông báo đẩy và xử lý thao tác mở thông báo. \\
+\texttt{backend/src/main/java/}\newline\texttt{vn/football} & Chứa điểm khởi động \texttt{FootballApplication} và các gói Java xử lý nghiệp vụ. \\
+\texttt{backend/src/main/resources} & Chứa cấu hình, các bản cập nhật lược đồ trong \texttt{db/migration}, dữ liệu minh họa, mẫu thư và kịch bản mô phỏng. \\
+\texttt{db/init} & Khởi tạo cơ sở dữ liệu khi tạo vùng lưu trữ mới. \\
+\texttt{frontend/tests}\newline\texttt{backend/src/test} & Kiểm thử giao diện, luồng trình duyệt, API và các giao dịch cơ sở dữ liệu. \\
+\texttt{compose.yaml}, \texttt{scripts} & Cấu hình các dịch vụ, chuẩn bị môi trường và chạy các kịch bản kiểm tra. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong máy chủ, gói \texttt{ingestion} tiếp nhận dữ liệu bóng đá. Các gói \texttt{catalog}, \texttt{matches} và \texttt{standings} phục vụ tra cứu hồ sơ, trận đấu và bảng xếp hạng. Gói \texttt{simulation} cung cấp các kịch bản mô phỏng. Hai gói \texttt{account} và \texttt{security} quản lý tài khoản và phiên truy cập. Các gói \texttt{favorites} và \texttt{notifications} xử lý lựa chọn cá nhân và thông báo. Gói \texttt{api} quy định cấu trúc phản hồi dùng chung.
+\subsubsection*{Tra cứu và so sánh hai đội}
+Ứng dụng Sân Cỏ cung cấp lịch thi đấu, kết quả, diễn biến, thống kê, BXH và hồ sơ đội, cầu thủ. Trên trang lịch, thành phần \texttt{Schedule} quản lý ngày và giải đang chọn. Mỗi \texttt{MatchCard} thể hiện một cặp đấu. Người xem có thể chuyển từ lịch sang trang chi tiết và trở lại vị trí vừa xem.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/detail-example.png}
+\caption{Chi tiết trận Hà Nội gặp Hải Phòng trên giao diện mẫu rộng 1.280 px}\label{fig:wide}
+\end{figure}
+
+Ở Hình~\ref{fig:wide}, hai đội hòa 1--1 trước khi Hà Nội thắng luân lưu 4--3. Bàn bị hủy ở phút 79 vẫn xuất hiện trong diễn biến để giải thích vì sao tỷ số không tăng. Hà Nội sút trúng đích 6 trong 14 lần dứt điểm, còn Hải Phòng sút trúng đích 3 trong 9 lần. So với Hình~\ref{fig:phone}, cùng bộ dữ liệu được trình bày trên hai cột để người xem có thể đọc diễn biến và so sánh số liệu cùng lúc.
+
+\subsubsection*{Tùy chỉnh hiển thị và nhận tin}
+Khi người xem chọn Tối, nền trang, thanh điều hướng và các vùng nhập liệu cùng thay đổi. Dấu chọn bên cạnh tên giao diện giúp nhận biết lựa chọn đang áp dụng. Phần cài đặt thông báo hiển thị trạng thái dịch vụ trên thiết bị và giờ nhận bản tin của khách theo giờ Việt Nam.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.81\linewidth]{figures/dark.png}
+\caption{Trang Cài đặt sau khi chuyển sang giao diện tối trên trình duyệt}
+\end{figure}
+
+Khi mở lại lịch ngày 28/12/2026 trên cùng trình duyệt, ứng dụng giữ giao diện tối. Ngày, thứ tự đội và tỷ số trận đầu vẫn giống ảnh ở mục 3.2.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.81\linewidth]{figures/night.png}
+\caption{Lịch thi đấu khi mở lại trang sau khi chọn giao diện tối}
+\end{figure}
+
+\subsubsection*{Lịch và hộp tin cá nhân}
+Người dùng đăng ký và xác minh địa chỉ email qua liên kết dùng một lần. Sau khi đăng nhập, người dùng có thể lưu đội, trận và giải. Khi nhiều lựa chọn cùng dẫn tới một trận, lịch cá nhân chỉ hiển thị một dòng. Việc khôi phục mật khẩu kết thúc các phiên cũ nhưng giữ lại lựa chọn.
+
+Hộp thông báo sắp xếp tin mới nhất trước. Người dùng có thể đánh dấu một tin hoặc toàn bộ tin đã đọc. Cài đặt loại sự kiện gắn với tài khoản, còn quyền nhận thông báo đẩy gắn với trình duyệt. Trong kịch bản thử quyết định phạt đền, hệ thống phân biệt quyết định của trọng tài với kết quả thực hiện cú đá và xử lý riêng việc thu hồi quyết định.
+
+\section{Triển khai}
+Trong cấu hình Demo, Docker Compose tạo mạng nội bộ cho các dịch vụ. Người xem mở ứng dụng qua cổng 3000 và đọc thư thử qua cổng 8025 trên máy cục bộ. Next.js chuyển tiếp yêu cầu tới \texttt{backend:8080}. Máy chủ sử dụng \texttt{db:5432} cho PostgreSQL và gửi thư thử qua cổng 1025 của Mailpit.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.6\textheight,keepaspectratio]{plantuml/uml-7.pdf}
+\caption{Biểu đồ triển khai UML của môi trường Docker Compose cục bộ}
+\end{figure}
+
+Compose khởi động máy chủ sau khi PostgreSQL và Mailpit báo sẵn sàng, đồng thời tác vụ tạo khóa đã kết thúc thành công. Giao diện chờ máy chủ sẵn sàng trước khi phục vụ trang. Thứ tự này giúp phân biệt một tác vụ khởi tạo đã kết thúc đúng với một dịch vụ cần tiếp tục chạy.
+
+Dịch vụ \texttt{keygen} chuẩn bị khóa rồi kết thúc. Dữ liệu PostgreSQL được lưu trên vùng lưu trữ riêng để tồn tại sau khi dừng các container. Dịch vụ \texttt{sender} được kích hoạt theo cấu hình Web Push. Khóa riêng dùng để gửi thông báo chỉ được cấp cho thành phần gửi.
+
+\begin{table}[H]
+\centering\small
+\caption{Phân biệt ba cấu hình triển khai}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Chế độ} & \textbf{Dữ liệu và mục đích} \\
+\midrule
+Demo & Sử dụng cơ sở dữ liệu \texttt{football\_demo} với dữ liệu mẫu và hộp thư cục bộ. Không cần khóa nhà cung cấp bóng đá. \\
+Free & Đọc kho API-Football của hai mùa 2023/24 và 2024/25 trong lược đồ \texttt{free\_archive} của cơ sở dữ liệu \texttt{football}. \\
+Real & Sử dụng lược đồ \texttt{public} của \texttt{football}. Bộ nhập Highlightly kiểm tra dữ liệu trước khi chuyển sang phiên bản mới. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các chế độ tách biệt tài khoản và khóa phiên. Cấu hình triển khai công khai yêu cầu HTTPS, phân quyền cơ sở dữ liệu, khóa ký và dịch vụ gửi thư riêng. Việc nhập dữ liệu Real được điều khiển độc lập với dịch vụ phục vụ người xem.
+
+\chapter{Kiểm thử và đánh giá}
+\section{Phạm vi và phương pháp kiểm thử}
+Ba nhóm rủi ro được kiểm tra gồm sai ngày hoặc kết quả trận, nhầm dữ liệu giữa các tài khoản và sai trạng thái thông báo.
+
+Ở mức đơn vị, các đầu vào cố định giúp kiểm tra quy tắc xử lý thời gian, trạng thái và loại sự kiện. Ở mức tích hợp, Testcontainers tạo PostgreSQL riêng để kiểm tra ràng buộc, di trú và giao dịch. Ở mức giao diện, Vitest kiểm tra thành phần và Playwright điều khiển các phiên trình duyệt độc lập. Với nguồn ngoài, bộ phản hồi mẫu cho phép tái hiện thiếu dữ liệu và gián đoạn giữa các trang mà không phụ thuộc lịch thi đấu.
+
+Với trang chi tiết, cùng một phản hồi mẫu được đưa vào hai cửa sổ Chromium có chiều rộng 390 và 1.280 px. Phép kiểm tra đọc trực tiếp số sự kiện, giá trị các ô thống kê và chiều rộng nội dung của trang. Cách này cho phép kiểm tra đồng thời kết quả hiển thị và khả năng đọc trên điện thoại.
+
+\begin{table}[H]
+\centering\small
+\caption{Liên hệ giữa rủi ro nghiệp vụ và bộ kiểm thử trong mã nguồn}
+\begin{tabularx}{\linewidth}{@{}p{4.2cm}X@{}}
+\toprule
+\textbf{Rủi ro} & \textbf{Cách kiểm tra và tệp đối chiếu} \\
+\midrule
+Lọc sai hoặc mất vị trí & \texttt{schedule.spec.js} và \texttt{match-detail.spec.js} đối chiếu số trận, bộ lọc và vị trí khi quay lại. \\
+Bản tin cũ ghi đè tỷ số & \texttt{simulation.spec.js} điều khiển đồng hồ trình duyệt để phát lại kịch bản. \\
+Nhầm chủ tài khoản & \texttt{privacy.spec.js} và \texttt{favorites.spec.js} theo dõi trạng thái giữa các phiên độc lập. \\
+Sai loại sự kiện & \texttt{HighlightlyPenaltyIT} tách quyết định cho hưởng phạt đền khỏi cú đá và sự kiện thu hồi. \\
+Gửi lặp bản tin khách & \texttt{DeliveryTest} thay đổi giờ nhận và kiểm tra khoảng thời gian được tổng hợp. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Các kịch bản nghiệp vụ}
+\begin{table}[H]
+\centering\small
+\singlespacing
+\caption{Kịch bản kiểm thử theo luồng sử dụng}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Kịch bản} & \textbf{Thao tác và kết quả đối chiếu} \\
+\midrule
+KT01. Lọc lịch & Chọn ngày 28/12/2026 trên bộ Demo chuẩn. Kiểm tra năm trận trước lọc và ba trận sau khi chọn Giải mẫu Bắc. \\
+KT02. Đính chính & Phát bản tin ghi bàn, hủy bàn rồi phát lại bản tin cũ. Tỷ số đã sửa được giữ ở danh sách và chi tiết. \\
+KT03. Lưu trùng & Lưu cả đội và trận, sau đó bỏ lưu trận. Lịch vẫn còn một dòng qua đội. Bỏ đội cuối cùng thì dòng này biến mất. \\
+KT04. Đổi phiên & Thu hồi phiên A rồi đăng nhập B khi yêu cầu của A vẫn đang chờ. Phản hồi cũ không được thay đổi lựa chọn của B. \\
+KT05. Phạt đền & Phát quyết định cho hưởng phạt đền, lặp lại và thu hồi. Tài khoản bật nhận một tin quyết định và một tin đính chính. Tài khoản tắt không nhận tin. \\
+KT06. Bản tin khách & Đổi giờ từ 07:00 sang 09:00 sau lần gửi đầu tiên. Kiểm tra không có bản tin thứ hai trong cùng ngày. \\
+KT07. Chuyển nguồn & Đổi ngày hợp lệ và thử đưa cùng mã trận sang mùa khác. Thay đổi ngày giữ mã trận, thay đổi sai mùa bị từ chối. \\
+KT08. Hai kích thước & Mở cùng trận mẫu trên hai độ rộng. Kiểm tra năm sự kiện, luân lưu 4--3, số cú sút trúng đích 6 và 3, số thẻ đỏ bằng 0 và nhãn thiếu dữ liệu kiểm soát bóng. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kết quả kiểm thử}
+Bảng dưới đây tổng hợp các phép thử đã ghi trong thư mục \texttt{specs} cùng hai phép kiểm tra trực tiếp trên giao diện. Các dòng thuộc những lần chạy có phạm vi khác nhau và có thể dùng chung ca kiểm thử. Vì vậy, báo cáo trình bày từng bộ riêng để tránh tính trùng.
+
+\begin{table}[H]
+\centering\small
+\caption{Kết quả kiểm thử tự động theo bộ và môi trường}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Bộ kiểm thử} & \textbf{Kết quả ghi nhận} \\
+\midrule
+Highlightly, 30/12/2026 & Maven trên JDK 21 đạt 69/69 ca đơn vị và 44/44 ca tích hợp với PostgreSQL 19. Kịch bản PowerShell kiểm tra phạm vi dữ liệu đạt 15/15 với mẫu kiểm soát. \\
+Mục yêu thích & 6/6 yêu cầu của khách bị từ chối đúng, 4/4 kịch bản danh sách đúng và 8/8 thao tác đồng bộ hai chiều được phản ánh ở lần mở đầu tiên. \\
+Thông báo và cài đặt & Nhóm Playwright chọn lọc đạt 20/20 ca về hộp tin, ưu tiên, thông báo đẩy, cài đặt, giao diện, khả năng truy cập và phông tiếng Việt. \\
+Thành phần giao diện & Chạy lại \texttt{npm run test:unit} với Vitest 4.1.12 đạt 36/36 ca thuộc 10 tệp kiểm thử. \\
+Chi tiết trận mẫu & Cả hai độ rộng đều hiển thị đúng năm sự kiện và các giá trị đối chiếu của KT08. Không xuất hiện cuộn ngang. \\
+Hồi quy ngày 01/01/2027 & Lượt Maven lúc 19 giờ 06 đạt 20/20 ca chọn lọc về sự kiện, gửi tin, di trú, phiên và hộp thông báo. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong KT08, vùng diễn biến và thống kê có độ rộng lần lượt 448 và 560 px trên màn hình lớn. Ở chiều rộng 390 px, hai phần xếp theo chiều dọc trong một cột rộng 362 px. Kết quả này được đo trên giao diện Next.js với phản hồi mẫu. Các kết quả tích hợp và hồi quy được đối chiếu với ba biên bản trong thư mục \texttt{specs} của dự án.
+\begin{itemize}[leftmargin=*,nosep]
+\item \path{001-track-football/highlightly-regression.md}
+\item \path{002-restrict-favorites/acceptance.md}
+\item \path{003-add-notification-settings/validation.md}
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\caption{Thời gian ẩn dữ liệu cá nhân sau khi thu hồi phiên từ xa}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Màn hình} & \textbf{Thời gian ghi nhận} \\
+\midrule
+Lịch thi đấu & 19,720 giây \\
+Hồ sơ đội & 19,749 giây \\
+Chi tiết trận & 19,826 giây \\
+Mục yêu thích & 29,808 giây \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\section{Đánh giá}
+Trong phép thử thu hồi phiên, cả bốn màn hình đều ẩn thông tin trong giới hạn 30 giây. Trang yêu thích chỉ còn khoảng dự phòng 192 mili giây. Kết quả này cho thấy cần chú ý riêng đến trường hợp phản hồi bị treo khi đánh giá độ trễ. Thời gian trên đo lúc giao diện ẩn thông tin, còn máy chủ kiểm tra hiệu lực phiên khi tiếp nhận yêu cầu.
+
+Ở kịch bản phạt đền, bộ kiểm thử hợp đồng dùng dữ liệu dựng theo cấu trúc Highlightly và đầu nhận đẩy mô phỏng. Kết quả chứng minh cách hệ thống phân loại sự kiện, loại trùng và áp dụng tùy chọn trong điều kiện thử. Độ trễ từ sân đấu đến thiết bị thực còn phụ thuộc thời điểm nhà cung cấp công bố sự kiện và dịch vụ chuyển tin.
+
+Số ca kiểm thử đạt phản ánh các đầu vào đã chọn. Chẳng hạn, hai ảnh ở Hình~\ref{fig:phone} và Hình~\ref{fig:wide} cho phép xác nhận cùng một trận được thể hiện nhất quán ở hai kích thước. Để đánh giá mức độ thuận tiện khi tra cứu, cần một phép đo khác, chẳng hạn thời gian người xem tìm được tỷ số luân lưu và phân biệt được số liệu thiếu với số 0.
+
+Đối với KT03 và KT04, hai phép kiểm tra bổ sung cho nhau. KT03 phát hiện lỗi loại trùng ngay trong một tài khoản. KT04 kiểm tra tình huống phức tạp hơn khi trình duyệt đã đổi người dùng nhưng phản hồi của tài khoản trước vẫn đang trên đường về. Trong trường hợp này, chỉ kiểm tra số dòng trên lịch là chưa đủ. Cần đối chiếu cả mã phiên và dấu lưu sau khi tải lại.
+
+Đối với dữ liệu thi đấu, KT07 phân biệt thay đổi hợp lệ với thay đổi làm mất danh tính trận. Nếu hệ thống tạo mã mới cho mỗi lần đổi giờ, người xem sẽ mất liên kết đã lưu. Ngược lại, nếu chấp nhận cùng mã trận ở một mùa khác, lịch có thể gắn lựa chọn với sai đối tượng. Hai đầu vào đối lập giúp kiểm tra cả hai hướng sai lệch.
+
+\chapter{Kết luận}
+\section{Ưu điểm và hạn chế}
+Đề tài kết nối quá trình tìm trận, đọc diễn biến và theo dõi dài hạn trong cùng ứng dụng tiếng Việt. Người xem tra cứu công khai trước khi quyết định tạo tài khoản. Khi đã có tài khoản, cùng một lựa chọn có thể được sử dụng để ưu tiên lịch, lọc trận và xác định sự kiện cần thông báo.
+
+Việc tách dữ liệu đã công bố khỏi quá trình đồng bộ giúp lịch vẫn có thể phục vụ từ bản lưu. Đổi lại, thời điểm hiển thị có thể chậm hơn nguồn. Chất lượng thống kê phụ thuộc dữ liệu từng giải. Cơ chế mô phỏng giúp tái hiện chính xác thứ tự sự kiện nhưng không phản ánh đầy đủ độ trễ mạng ngoài thực tế. Thông báo đẩy còn phụ thuộc quyền trình duyệt và cấu hình thiết bị.
+
+\section{Bài học kinh nghiệm}
+Bài học thứ nhất là cần phân biệt danh tính của đối tượng với các thuộc tính có thể thay đổi. Một trận bị dời ngày vẫn là cùng một trận. Nếu dùng giờ thi đấu làm căn cứ duy nhất để nhận diện, lựa chọn đã lưu có thể mất liên kết sau lần nhập tiếp theo.
+
+Bài học thứ hai là cần xác định mốc thời gian cho từng thao tác. Khi người dùng đánh dấu tất cả tin đã đọc, thao tác phải gắn với một mốc cụ thể để lần thử lại không đánh dấu cả tin vừa đến. Tương tự, việc đổi giờ nhận bản tin khách cần giữ mốc lần gửi trước để tránh gửi lặp.
+
+Bài học thứ ba là cần kiểm tra cả thứ tự phản hồi. Với hai tab dùng chung trình duyệt, phản hồi hợp lệ lúc gửi có thể trở nên lỗi thời khi người dùng đổi tài khoản. Kiểm thử bằng cách chủ động giữ và trả phản hồi giúp tái hiện tình huống này.
+
+\section{Hướng phát triển}
+Có thể đo riêng ba mốc gồm lúc nguồn công bố, lúc máy chủ tiếp nhận và lúc trình duyệt hiển thị để xác định nguyên nhân nhận tin chậm. Với trang yêu thích, thông báo thay đổi phiên chủ động có thể giảm thời gian chờ xác nhận.
+
+Khi bổ sung giải đấu, cần đối chiếu quy tắc phân hạng và độ đầy đủ của thống kê. Có thể thử bộ lọc theo khung giờ và đo số thao tác tìm trận trên điện thoại.
+
+\clearpage
+\chapter*{Phụ lục: Hướng dẫn cài đặt}
+\phantomsection
+\addcontentsline{toc}{chapter}{Phụ lục: Hướng dẫn cài đặt}
+\markboth{Hướng dẫn cài đặt}{}
+\section*{Chuẩn bị môi trường}
+Hướng dẫn sử dụng PowerShell trên Windows và Docker Desktop với Docker Compose v2 hỗ trợ \texttt{!override} và \texttt{!reset}. Mở Docker Desktop, chuyển đến thư mục chứa \texttt{compose.yaml} và kiểm tra môi trường.
+
+\begin{verbatim}
+docker version
+docker compose version
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+\end{verbatim}
+
+{\emergencystretch=3em Trong tệp \texttt{.env}, đặt \texttt{POSTGRES\_PASSWORD} thành mật khẩu cục bộ khác rỗng và giữ \texttt{POSTGRES\_DB=football}. Nếu dùng lại vùng dữ liệu đã khởi tạo, sử dụng thông tin đăng nhập tương ứng. Giữ trống hai cổng 3000 và 8025. Chế độ Demo không yêu cầu khóa Highlightly.\par}
+
+\section*{Khởi động và kiểm tra}
+Chạy hai lệnh sau từ thư mục gốc. Tập lệnh sử dụng dự án Compose \texttt{football-personal} và vùng dữ liệu \texttt{football\_personal\_pg19}.
+
+\begin{verbatim}
+.\scripts\demo.ps1
+.\scripts\demo.ps1 ps
+\end{verbatim}
+
+\begin{enumerate}[leftmargin=*]
+\item Mở \url{http://localhost:3000/?date=2026-12-28} để xem lịch mẫu. Chọn một trận để xem chi tiết.
+\item Mở \url{http://localhost:3000/simulations}, chọn kịch bản và bắt đầu mô phỏng.
+\item Chọn Yêu thích, đăng ký bằng email thử rồi mở \url{http://127.0.0.1:8025} để lấy liên kết xác minh trong Mailpit. Đặt mật khẩu, đăng nhập và chọn lại thao tác lưu.
+\item Mở \url{http://localhost:3000/favorites?date=2026-12-28} để đối chiếu lịch cá nhân. Vào Cài đặt để chuyển giao diện. Mô phỏng không phát thông báo cá nhân.
+\end{enumerate}
+
+\section*{Kiểm tra sau khi cài đặt}
+Trong kết quả của \verb|.\scripts\demo.ps1 ps|, kiểm tra các dịch vụ \texttt{db}, \texttt{mailpit}, \texttt{backend} và \texttt{frontend}. Tác vụ \texttt{keygen} kết thúc với mã 0 là trạng thái bình thường. Khi lịch hôm nay trống, mở ngày mẫu đã nêu ở trên trước khi kiểm tra kết nối dữ liệu.
+
+Để thử hộp thông báo, đăng nhập rồi mở \url{http://localhost:3000/notifications}. Trên trang Cài đặt, người dùng có thể đổi giao diện và chọn các loại tin cần nhận.
+
+\subsubsection*{Bật thông báo đẩy trên trình duyệt}
+Để dùng kênh đẩy, chuẩn bị cặp khóa VAPID theo hướng dẫn trong tệp sau.
+\begin{verbatim}
+specs/003-add-notification-settings/quickstart.md
+\end{verbatim}
+Sau khi thiết lập khóa trong môi trường cục bộ, đặt \texttt{PUSH\_ENABLED=true} rồi khởi động cấu hình có dịch vụ gửi tin.
+\begin{verbatim}
+.\scripts\demo.ps1 push
+\end{verbatim}
+Mở \url{http://localhost:3000/settings}, chọn bật thông báo đẩy và cấp quyền cho trình duyệt. Khi thử với tài khoản thành viên, lưu một trận, đội hoặc giải và bật loại sự kiện tương ứng.
+
+\section*{Xem nhật ký và dừng ứng dụng}
+Nếu ứng dụng chưa sẵn sàng, kiểm tra trạng thái dịch vụ và nhật ký. Lệnh cuối dừng môi trường Demo cá nhân và giữ lại dữ liệu.
+
+\begin{verbatim}
+.\scripts\demo.ps1 logs
+.\scripts\demo.ps1 down
+\end{verbatim}
 
 \end{document}

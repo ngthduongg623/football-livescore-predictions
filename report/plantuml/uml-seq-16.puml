@@ -1,0 +1,33 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Thành viên" as L100
+boundary "EventPreferences" as L300
+participant "Preference\nController" as L500
+participant "Session\nRepository" as L700
+participant "Preference\nRepository" as L900
+L100 -> L300 : Mở cài đặt
+L300 -> L500 : GET preferences
+L500 -> L900 : list(accountId)
+L900 --> L500 : Lựa chọn và phiên bản
+L500 --> L300 : Danh sách loại tin
+L100 -> L300 : Bật hoặc tắt một loại
+L300 -> L500 : PUT …/{kind}
+L500 -> L700 : lockCurrent(s)
+L700 --> L500 : Phiên hợp lệ
+L500 -> L900 : save(owner, kind, enabled, version)
+alt Phiên bản khớp
+L900 --> L500 : true
+L500 --> L300 : 204 No Content
+L300 --> L100 : Hiện lựa chọn mới
+else Đã thay đổi ở nơi khác
+L900 --> L500 : false
+L500 --> L300 : 409 · xung đột
+L300 --> L100 : Yêu cầu tải lại
+end
+@enduml

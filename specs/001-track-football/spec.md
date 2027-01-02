@@ -199,7 +199,8 @@ triển khai sau các luồng tra cứu và phân tích.
   số cú sút, sút trúng đích, phạt góc và số thẻ vàng, đỏ. Ghi “Chưa có dữ liệu”
   cho từng giá trị thiếu. Giá trị 0 đã xác nhận phải hiện là 0.
   Trong mỗi giải và mùa, phải có ít nhất một trận thật đã kết thúc có diễn biến,
-  số cú sút và số cú sút trúng đích của cả hai đội trên cùng trận.
+  số cú sút trúng đích của cả hai đội trên cùng trận. Tổng sút có thể thiếu ở từng đội
+  nếu nguồn không cung cấp trực tiếp. Không cộng các thành phần để suy ra tổng.
 - **FR-008**: Cho chọn giải, mùa và bảng nếu có. Hiển thị thời điểm cập nhật,
   thứ hạng chính thức, đội, số trận, thắng, hòa, thua, bàn thắng, bàn thua, hiệu số
   và điểm. Dùng bảng được công bố gần nhất, kể cả khi có án trừ điểm.
@@ -213,6 +214,9 @@ triển khai sau các luồng tra cứu và phân tích.
 - **FR-010**: Hồ sơ đội phải có tên, giải, mùa, đội hình, lịch sắp tới, kết quả
   và phong độ. Đội hình theo mùa gồm cầu thủ đăng ký cho đội trong giải đó
   từ đầu mùa đến mốc xác nhận, kể cả người đã chuyển đội và chưa ra sân.
+  Khi thiếu danh sách đăng ký, cho phép hiển thị những cầu thủ đã xác minh bằng
+  ID trong đội hình xuất phát hoặc dự bị của trận đã kết thúc đúng đội, giải và mùa.
+  Ghi rõ “Đội hình chưa đầy đủ”, kể cả khi đội chưa có mẫu. Không suy ra số lần ra sân.
   Cho mở hồ sơ cầu thủ từ đội hình và chi tiết trận từ lịch hoặc kết quả.
 - **FR-011**: Tính phong độ bằng tối đa năm trận hoàn tất gần nhất trong giải và mùa
   đã chọn, xếp mới nhất trước. Tính thắng, hòa, thua theo kết quả cuối cùng của đội,
@@ -265,7 +269,7 @@ và chỉ kết luận đạt khi hoàn thành mọi phần áp dụng cho tiêu
 - **SC-004**: Ít nhất 8 trong 10 người dùng thử xác định đúng đội sút trúng đích
   nhiều hơn và phân biệt được một chỉ số thiếu với giá trị 0 trong vòng một phút.
   Cả 10 tổ hợp giải và mùa đều phải có một trận đạt mức tối thiểu ở FR-007.
-  Đối chiếu diễn biến và bốn giá trị về cú sút với nguồn thật.
+  Đối chiếu diễn biến, hai số sút trúng đích và từng tổng sút nếu có với nguồn thật.
 - **SC-005**: Cả bốn trường hợp bằng điểm, trừ điểm, đổi mùa và đổi bảng đều khớp
   với bảng đối chiếu. Kiểm tra chuyển mùa ở cả năm giải bằng bảng chính thức.
   Trường hợp chuyển bảng dùng mẫu kiểm thử riêng, không yêu cầu thêm giải đấu.

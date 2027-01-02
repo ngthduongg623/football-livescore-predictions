@@ -1,0 +1,23 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Khách" as L100
+boundary "PushSettings" as L300
+participant "push.js" as L500
+participant "DeviceController" as L700
+participant "DeviceService" as L900
+L100 -> L300 : Chọn giờ Việt Nam
+L300 -> L500 : save(…, guestTime, …)
+L500 -> L700 : PUT /push/device
+L700 -> L900 : identify(…)
+L700 -> L900 : save(…)
+L900 --> L700 : Giờ và trạng thái
+L700 --> L500 : Cấu hình thiết bị
+L500 --> L300 : Đã lưu
+L300 --> L100 : Hiện giờ nhận tin
+@enduml

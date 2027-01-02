@@ -1,0 +1,27 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Thành viên" as L83
+boundary "AuthProvider" as L250
+participant "LoginController" as L417
+participant "LoginService" as L583
+participant "Session\nRepository" as L750
+database "PostgreSQL" as L917
+L83 -> L250 : Chọn đăng xuất
+L250 -> L417 : POST logout
+L417 -> L583 : logout(session)
+L583 -> L750 : logout(session)
+L750 -> L917 : Khóa và kiểm tra phiên
+L917 --> L750 : Phiên hợp lệ
+L750 -> L917 : Ghi revoked_at
+L917 --> L750 : Đã cập nhật
+L750 --> L583 : Hoàn tất
+L583 --> L417 : Đã đăng xuất
+L417 --> L250 : 204 · xóa cookie phiên
+L250 --> L83 : Ẩn dữ liệu riêng
+@enduml

@@ -111,12 +111,12 @@ Thiếu bằng chứng thì chặn công bố. Không lấy trận cuối trang 
 
 Đối chiếu từng giải và mùa theo [quy tắc chứng cứ](contracts/highlightly.md).
 Lưu mã trận, đường dẫn trường trả tổng, đơn vị, hai đội và mốc lấy. Nếu
-không tìm được tổng trực tiếp, ghi thiếu FR-007 ngay cả khi hai cách cộng
-khớp nhau. Với FR-010, dùng danh sách đăng ký và các đợt cập nhật do ban
+không tìm được tổng trực tiếp, ghi thiếu riêng tổng sút ngay cả khi hai cách cộng
+khớp nhau. Với FR-010, ưu tiên danh sách đăng ký và các đợt cập nhật do ban
 tổ chức từng giải công bố. Danh sách CLB hiện tại và đội hình ra sân không
 bao quát người đã rời đội hoặc chưa ra sân. Không giả định tài liệu công khai
 tồn tại cho tất cả các mùa. Nếu thiếu nguồn hoặc không thể đối chiếu ID,
-ghi rõ đội, mùa và lý do. Không giảm chuẩn nghiệm thu để đạt đủ số cặp.
+ghi rõ đội, mùa và lý do. Khi không có tệp đăng ký, dùng đội hình trận đã đối chiếu ID và ghi rõ phạm vi mẫu.
 
 ### Lịch, hạn mức và độ tin cậy
 

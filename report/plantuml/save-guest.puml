@@ -1,0 +1,19 @@
+@startuml
+!include style.puml
+start
+:Khách chọn lưu;
+:Mở lời mời đăng nhập;
+if (Tiếp tục?) then (Có)
+:Đăng nhập thành công;
+:Trở lại trang cũ và tải dấu lưu;
+if (Xác nhận lưu?) then (Có)
+:Máy chủ ghi nhận lựa chọn;
+:Cập nhật dấu lưu;
+else (Không)
+:Giữ lựa chọn hiện có;
+endif
+else (Hủy)
+:Quay lại trang cũ;
+endif
+stop
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+!include style.puml
+|Người xem|
+start
+repeat
+:Chọn ngày và giải;
+|Giao diện React|
+:Gửi bộ lọc và múi giờ;
+|Spring MVC|
+:Tra lịch đã công bố;
+|Giao diện React|
+:Hiển thị kết quả;
+
+repeat while (Danh sách trống?) is (Có, đổi bộ lọc) not (Không)
+|Người xem|
+:Chọn trận;
+|Giao diện React|
+:Lưu vị trí và bộ lọc;
+|Spring MVC|
+:Đọc chi tiết trận;
+|Giao diện React|
+:Hiện diễn biến và thống kê;
+|Người xem|
+:Quay lại lịch;
+|Giao diện React|
+:Khôi phục ngữ cảnh;
+stop
+@enduml

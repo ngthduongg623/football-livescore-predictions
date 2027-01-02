@@ -97,7 +97,7 @@ docker compose @probe stop db
 Đọc từng cặp trong báo cáo theo [hợp đồng](contracts/highlightly.md).
 Hồ sơ probe không kích hoạt đồng bộ. Dừng tại đây khi làm T144.
 
-Khi cần khảo sát bổ sung T182, dùng cùng DB đang quản lý hạn mức, không
+Khi cần khảo sát bổ sung đội hình trận, dùng cùng DB đang quản lý hạn mức, không
 chạy đồng thời hai project. Với DB thăm dò đã sẵn sàng và ảnh mới, thay
 lệnh run ở trên bằng lệnh sau. Dự trù 60 lượt trước retry cho 10 cặp.
 
@@ -139,7 +139,35 @@ $ErrorActionPreference = 'Stop'
 .\scripts\test-highlightly-coverage.ps1
 ```
 
-Chuẩn bị `backend/target/reports/registrations/<leagueId>-<season>.json` theo
+Tạo batch mới sau khi áp dụng V24 nếu batch cũ dùng schema trước V24.
+Không bắt buộc chuẩn bị tệp đăng ký. Khi thiếu tệp, kiểm tra `mode=MATCH`
+và `matchId` trùng trận mẫu lịch, ID hai đội, hồ sơ có số liệu và nhãn
+“Đội hình chưa đầy đủ”. Không bỏ qua tệp có lỗi hoặc thay bản đầy đủ bằng mẫu.
+
+Nếu đã lưu phản hồi standings và matches trong `backend/target/highlightly-check`,
+chạy `node scripts/prepare-registrations.mjs` từ gốc dự án để tạo bản nháp ở
+`backend/target/registration-drafts`. Lệnh chạy ngoại tuyến và giữ nguyên tệp đã có.
+Các trang lịch có thể thiếu đội play-off. Kiểm tra đủ đội, bí danh dùng trong thống kê,
+đợt đăng ký, bổ sung, liên kết ID và thời điểm nguồn trước khi đưa vào thư mục
+registrations. Bản nháp chưa đủ điều kiện chạy coverage. Sao lưu chứng từ ngoài
+`target` trước khi chạy Maven clean.
+
+Các nguồn đối chiếu đã tìm ngày 01/01/2027
+
+- Premier League công bố [đầu mùa 2025/26](https://www.premierleague.com/en/news/4407896),
+  [cập nhật 2025/26](https://www.premierleague.com/en/news/4580687) và
+  [đầu mùa 2026/27](https://www.premierleague.com/en/news/4706139/consulta-todos-los-planteles-de-la-premier-league-202627/).
+  Kiểm tra cả danh sách U21.
+- [La Liga](https://www.laliga.com/fichajes/laliga-easports) và
+  [Ligue 1](https://ligue1.com/fr/articles/l1_article_5130-mercato-le-tour-des-effectifs)
+  có dữ liệu chuyển nhượng. [Serie A](https://img.legaseriea.it/vimages/68e3d123/C.S.%2034%20-%20NUMERAZIONI%20SERIE%20A%20ENILIVE%2025-26.pdf)
+  công bố số áo. [Bundesliga](https://www.bundesliga.com/en/bundesliga/player/)
+  có danh mục cầu thủ. Các trang này chưa chứng minh đủ mọi đợt đăng ký.
+- [Tra cứu cầu thủ Highlightly](https://highlightly.net/football-api/documentation/players/)
+  để tìm ứng viên. Cần chứng từ cho từng liên kết sourceId với id.
+  Không suy ra từ tên, số áo hoặc việc thi đấu.
+
+Để nhập đủ mùa, chuẩn bị `backend/target/reports/registrations/<leagueId>-<season>.json` theo
 [mẫu bằng chứng đăng ký](../../backend/src/test/resources/provider/highlightly/README.md).
 Với dữ liệu cũ, đặt `identities.json` cùng cấp thư mục registrations. Mỗi phần tử
 trong mảng có `kind` (TEAM hoặc PLAYER), `internal` (ID nội bộ cũ), `external`
@@ -148,8 +176,7 @@ biên từng mùa trong `backend/src/main/resources/highlightly/seasons.json` tr
 
 Để tiết kiệm lượt, coverage kiểm tra đầu vào của cả 10 cặp trước khi gửi
 yêu cầu đầu tiên. Khi báo `REGISTRATION_INCOMPLETE`, xem lỗi riêng trong
-`rows[].checks.roster.error`. `REGISTRATION_REQUIRED` nghĩa là thiếu tệp của
-cặp tương ứng. Sửa đủ đầu vào rồi tiếp tục cùng batch OPEN với runId mới
+`rows[].checks.roster.error`. Sửa đủ đầu vào rồi tiếp tục cùng batch OPEN với runId mới
 nếu danh mục và DB gốc chưa thay đổi. Bộ nhập vẫn phải đối chiếu chính xác
 ID đội và cầu thủ khi có phản hồi. Một bộ tệp hợp lệ về cấu trúc chưa đủ để PASS.
 
@@ -183,7 +210,7 @@ trước khi dùng lượt API và đối chiếu lại dưới khóa khi kích 
 `FUTURE_EVIDENCE` và `EXPIRED_EVIDENCE` yêu cầu xác minh lại mốc nguồn.
 Xem `checks.details.attempts` để tìm ID trận và danh sách trường thiếu
 của từng lần thử. Đối chiếu `requiredTeamIds` với `registeredTeamIds` trong
-bằng chứng roster. Đội chỉ đá play-off vẫn cần hồ sơ đăng ký và không được
+bằng chứng roster. Khi nhập đủ mùa, đội chỉ đá play-off vẫn cần hồ sơ đăng ký và không được
 tính vào bảng chính. Không dùng báo cáo cũ thiếu các tập ID này.
 
 Giữ 5 lượt dự phòng, tối đa 100 lượt trong 24 giờ và tuân thủ Retry-After.
@@ -432,7 +459,7 @@ với nguồn và báo cáo độ phủ. Ghi mã đối tượng, thời điểm
 |---|---|
 | SC-001 | Tra được lịch và khớp ít nhất một kết quả đã công bố cho mỗi cặp. |
 | SC-002 | Đối chiếu lịch và kết quả với nguồn trước và sau khi chạy mô phỏng. Kiểm tra cả ngày mở mô phỏng và trận đã có kết quả. Mọi thay đổi phải truy được về nguồn thật. |
-| SC-004 | Đối chiếu diễn biến và bốn số về cú sút của cả hai đội trên cùng một trận đã kết thúc cho mỗi cặp. |
+| SC-004 | Đối chiếu diễn biến, hai số sút trúng đích và tổng sút nếu có của cả hai đội trên cùng một trận đã kết thúc cho mỗi cặp. |
 | SC-005 | Chuyển mùa ở cả năm giải và đối chiếu thứ tự, điểm với từng bảng chính thức. |
 | SC-006 | Đối chiếu số lần ra sân và số bàn của ít nhất một cầu thủ đúng đội cho mỗi cặp. |
 

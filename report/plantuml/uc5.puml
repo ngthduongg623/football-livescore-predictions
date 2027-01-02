@@ -1,0 +1,16 @@
+@startuml
+!include style.puml
+left to right direction
+skinparam nodesep 20
+skinparam usecaseFontSize 17
+actor "Người xem" as A
+actor "Thành viên" as B
+rectangle "Thông báo và cài đặt" {
+  usecase "UC12 · Xem và quản lý thông báo" as U12
+  usecase "UC13 · Cài đặt nhận tin" as U13
+  usecase "UC14 · Đổi giao diện" as U14
+}
+U12 -- B
+A -- U13
+A -- U14
+@enduml

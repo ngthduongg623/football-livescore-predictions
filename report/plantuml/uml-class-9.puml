@@ -1,0 +1,81 @@
+@startuml
+!include style.puml
+hide circle
+skinparam nodesep 32
+skinparam ranksep 35
+skinparam classFontSize 16
+class "ImportPublisher" as C0 <<ingestion>> {
+  provider: String
+  begin()
+  publish()
+}
+class "EventDiff" as C1 <<notifications>> {
+  db: JdbcTemplate
+  compare()
+  capture()
+}
+class "NotificationMetrics" as C3 <<notifications>> {
+  LOG: org.slf4j.Logger
+  sample()
+  failure()
+}
+class "InboxWriter" as C4 <<notifications>> {
+  db: JdbcTemplate
+  publish()
+}
+class "ReminderScheduler" as C5 <<notifications>> {
+  db: JdbcTemplate
+  tick()
+  run()
+}
+class "InboxController" as C6 <<notifications>> {
+  inbox: InboxRepository
+  list()
+  all()
+}
+class "InboxRepository" as C7 <<notifications>> {
+  db: JdbcTemplate
+  list()
+  readAll()
+}
+class "SessionRepository" as C8 <<security>> {
+  db: JdbcTemplate
+  issue()
+  lockCurrent()
+}
+class "PreferenceController" as C9 <<notifications>> {
+  prefs: PreferenceRepository
+  list()
+  update()
+}
+class "PreferenceRepository" as C10 <<notifications>> {
+  db: JdbcTemplate
+  list()
+  save()
+}
+enum "EventKind" as C11 <<notifications>> {
+  label: String
+  label()
+  coverage()
+}
+class "NotificationErrors" as C12 <<notifications>> {
+  invalid()
+  expired()
+}
+C0 .right.> C1
+C0 .down.> C3
+C1 .down.> C4
+C4 .left.> C3
+C5 .left.> C4
+C6 .right.> C7
+C7 .right.> C8
+C9 .right.> C10
+C12 .up.> C9
+C10 .right.> C11
+C3 -[hidden]down-> C6
+C4 -[hidden]down-> C7
+C5 -[hidden]down-> C8
+C6 -[hidden]down-> C9
+C7 -[hidden]down-> C10
+C8 -[hidden]down-> C11
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+!include style.puml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 7
+skinparam MaxMessageSize 175
+skinparam SequenceMessageFontSize 16
+skinparam ParticipantFontSize 16
+actor "Khách" as L83
+boundary "AuthDialog" as L250
+participant "LoginController" as L417
+participant "LoginService" as L583
+participant "Account\nRepository" as L750
+participant "Session\nRepository" as L917
+L83 -> L250 : Nhập thông tin
+L250 -> L417 : POST login
+L417 -> L583 : login(…)
+L583 -> L750 : find(email)
+L750 --> L583 : Tài khoản
+alt Thông tin hợp lệ
+L583 -> L750 : lock(id)
+L750 --> L583 : Tài khoản đã khóa
+L583 -> L917 : issue(id, now)
+L917 --> L583 : Phiên mới
+L583 --> L417 : Session
+L417 --> L250 : Cookie và viewId
+L250 --> L83 : Về trang ban đầu
+else Thông tin không hợp lệ
+L583 --> L417 : Từ chối
+L417 --> L250 : Lỗi đăng nhập
+L250 --> L83 : Cho nhập lại
+end
+@enduml

@@ -1,39 +1,40 @@
 \babel@toc {vietnamese}{}\relax 
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {1.1}{\ignorespaces Kết quả phát triển theo nhóm chức năng}}{2}{table.caption.11}%
+\contentsline {table}{\numberline {1.1}{\ignorespaces Kết quả phát triển theo nhóm chức năng}}{2}{table.caption.13}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {2.1}{\ignorespaces Ưu điểm và hạn chế của ba ứng dụng theo dõi bóng đá}}{5}{table.caption.13}%
-\contentsline {table}{\numberline {2.2}{\ignorespaces Các ca sử dụng của người xem}}{12}{table.caption.22}%
-\contentsline {table}{\numberline {2.3}{\ignorespaces Đặc tả UC01 -- Tra cứu lịch thi đấu và kết quả}}{13}{table.caption.23}%
-\contentsline {table}{\numberline {2.4}{\ignorespaces Đặc tả UC02 -- Theo dõi trận đấu mô phỏng}}{13}{table.caption.24}%
-\contentsline {table}{\numberline {2.5}{\ignorespaces Đặc tả UC03 -- Xem diễn biến và so sánh hai đội}}{14}{table.caption.25}%
-\contentsline {table}{\numberline {2.6}{\ignorespaces Đặc tả UC04 -- Tra cứu bảng xếp hạng}}{14}{table.caption.26}%
-\contentsline {table}{\numberline {2.7}{\ignorespaces Đặc tả UC05 -- Tìm kiếm và tra cứu hồ sơ}}{15}{table.caption.27}%
-\contentsline {table}{\numberline {2.8}{\ignorespaces Đặc tả UC06 -- Đăng ký và xác minh email}}{15}{table.caption.28}%
-\contentsline {table}{\numberline {2.9}{\ignorespaces Đặc tả UC07 -- Đăng nhập}}{16}{table.caption.29}%
-\contentsline {table}{\numberline {2.10}{\ignorespaces Đặc tả UC08 -- Khôi phục mật khẩu}}{16}{table.caption.30}%
-\contentsline {table}{\numberline {2.11}{\ignorespaces Đặc tả UC09 -- Lưu và bỏ lưu trận, đội hoặc giải}}{17}{table.caption.31}%
-\contentsline {table}{\numberline {2.12}{\ignorespaces Đặc tả UC10 -- Xem lịch và danh sách yêu thích}}{17}{table.caption.32}%
-\contentsline {table}{\numberline {2.13}{\ignorespaces Đặc tả UC11 -- Đăng xuất}}{18}{table.caption.33}%
-\contentsline {table}{\numberline {2.14}{\ignorespaces Đặc tả UC12 -- Xem và quản lý thông báo}}{18}{table.caption.34}%
-\contentsline {table}{\numberline {2.15}{\ignorespaces Đặc tả UC13 -- Cài đặt nhận tin}}{19}{table.caption.35}%
-\contentsline {table}{\numberline {2.16}{\ignorespaces Đặc tả UC14 -- Thay đổi giao diện}}{19}{table.caption.36}%
-\contentsline {table}{\numberline {2.17}{\ignorespaces Xử lý các trường hợp đặc biệt khi tra lịch}}{20}{table.caption.37}%
-\contentsline {table}{\numberline {2.18}{\ignorespaces Ảnh hưởng của từng lựa chọn đến lịch yêu thích}}{21}{table.caption.38}%
+\contentsline {table}{\numberline {2.1}{\ignorespaces Ưu điểm và hạn chế của ba ứng dụng theo dõi bóng đá}}{5}{table.caption.15}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Các ca sử dụng của người xem}}{12}{table.caption.24}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Đặc tả UC01 -- Tra cứu lịch thi đấu và kết quả}}{13}{table.caption.25}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Đặc tả UC02 -- Theo dõi trận đấu mô phỏng}}{13}{table.caption.26}%
+\contentsline {table}{\numberline {2.5}{\ignorespaces Đặc tả UC03 -- Xem diễn biến và so sánh hai đội}}{14}{table.caption.27}%
+\contentsline {table}{\numberline {2.6}{\ignorespaces Đặc tả UC04 -- Tra cứu bảng xếp hạng}}{14}{table.caption.28}%
+\contentsline {table}{\numberline {2.7}{\ignorespaces Đặc tả UC05 -- Tìm kiếm và tra cứu hồ sơ}}{15}{table.caption.29}%
+\contentsline {table}{\numberline {2.8}{\ignorespaces Đặc tả UC06 -- Đăng ký và xác minh email}}{15}{table.caption.30}%
+\contentsline {table}{\numberline {2.9}{\ignorespaces Đặc tả UC07 -- Đăng nhập}}{16}{table.caption.31}%
+\contentsline {table}{\numberline {2.10}{\ignorespaces Đặc tả UC08 -- Khôi phục mật khẩu}}{16}{table.caption.32}%
+\contentsline {table}{\numberline {2.11}{\ignorespaces Đặc tả UC09 -- Lưu và bỏ lưu trận, đội hoặc giải}}{17}{table.caption.33}%
+\contentsline {table}{\numberline {2.12}{\ignorespaces Đặc tả UC10 -- Xem lịch và danh sách yêu thích}}{17}{table.caption.34}%
+\contentsline {table}{\numberline {2.13}{\ignorespaces Đặc tả UC11 -- Đăng xuất}}{18}{table.caption.35}%
+\contentsline {table}{\numberline {2.14}{\ignorespaces Đặc tả UC12 -- Xem và quản lý thông báo}}{18}{table.caption.36}%
+\contentsline {table}{\numberline {2.15}{\ignorespaces Đặc tả UC13 -- Cài đặt nhận tin}}{19}{table.caption.37}%
+\contentsline {table}{\numberline {2.16}{\ignorespaces Đặc tả UC14 -- Thay đổi giao diện}}{19}{table.caption.38}%
+\contentsline {table}{\numberline {2.17}{\ignorespaces Xử lý các trường hợp đặc biệt khi tra lịch}}{20}{table.caption.39}%
+\contentsline {table}{\numberline {2.18}{\ignorespaces Ảnh hưởng của từng lựa chọn đến lịch yêu thích}}{21}{table.caption.40}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {3.1}{\ignorespaces Phân chia trách nhiệm trong kiến trúc ba tầng}}{23}{table.caption.39}%
-\contentsline {table}{\numberline {3.2}{\ignorespaces Trách nhiệm của các lớp xử lý mục yêu thích}}{35}{table.caption.53}%
-\contentsline {table}{\numberline {3.3}{\ignorespaces Các luồng nghiệp vụ và điểm kiểm soát chính}}{42}{table.caption.59}%
-\contentsline {table}{\numberline {3.4}{\ignorespaces Các quan hệ và ràng buộc chính}}{64}{table.caption.81}%
-\contentsline {table}{\numberline {3.5}{\ignorespaces Một số API tiêu biểu, lược bỏ tiền tố /api/v1}}{66}{table.caption.83}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces Phân chia trách nhiệm trong kiến trúc ba tầng}}{23}{table.caption.41}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Trách nhiệm của các lớp xử lý mục yêu thích}}{35}{table.caption.55}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Các luồng nghiệp vụ và điểm kiểm soát chính}}{42}{table.caption.61}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Các quan hệ và ràng buộc chính}}{64}{table.caption.83}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces Một số API tiêu biểu, lược bỏ tiền tố /api/v1}}{66}{table.caption.85}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces Các công nghệ chính và vai trò trong hệ thống}}{67}{table.caption.84}%
-\contentsline {table}{\numberline {4.2}{\ignorespaces Cấu trúc mã nguồn và trách nhiệm của từng thành phần}}{68}{table.caption.85}%
-\contentsline {table}{\numberline {4.3}{\ignorespaces Phân biệt ba cấu hình triển khai}}{72}{table.caption.90}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Các công nghệ chính và vai trò trong hệ thống}}{67}{table.caption.86}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Cấu trúc mã nguồn và trách nhiệm của từng thành phần}}{68}{table.caption.87}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Phân biệt ba cấu hình triển khai}}{72}{table.caption.92}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {5.1}{\ignorespaces Liên hệ giữa rủi ro nghiệp vụ và bộ kiểm thử trong mã nguồn}}{73}{table.caption.91}%
-\contentsline {table}{\numberline {5.2}{\ignorespaces Kịch bản kiểm thử theo luồng sử dụng}}{74}{table.caption.92}%
-\contentsline {table}{\numberline {5.3}{\ignorespaces Kết quả kiểm thử tự động theo bộ và môi trường}}{74}{table.caption.93}%
-\contentsline {table}{\numberline {5.4}{\ignorespaces Thời gian ẩn dữ liệu cá nhân sau khi thu hồi phiên từ xa}}{75}{table.caption.94}%
+\contentsline {table}{\numberline {5.1}{\ignorespaces Liên hệ giữa rủi ro nghiệp vụ và bộ kiểm thử trong mã nguồn}}{73}{table.caption.93}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Kịch bản nghiệp vụ, kết quả mong đợi và bằng chứng cần thu thập}}{74}{table.caption.94}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Kết quả theo hạng mục và giới hạn đánh giá}}{75}{table.caption.95}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces Thời gian ẩn dữ liệu cá nhân so với ngưỡng 30 giây}}{76}{table.caption.96}%
+\contentsline {table}{\numberline {5.5}{\ignorespaces Mức kiểm thử, nội dung và kết quả từng lượt chạy}}{77}{table.caption.97}%
 \addvspace {10\p@ }
 \contentsfinish 

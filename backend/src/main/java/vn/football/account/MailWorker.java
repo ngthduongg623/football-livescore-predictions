@@ -34,7 +34,7 @@ class MailWorker {
             var message=new SimpleMailMessage();
             message.setFrom(from);
             message.setTo(delivery.email());
-            message.setSubject(verify?"Sân Cỏ · Xác minh email":"Sân Cỏ · Đặt lại mật khẩu");
+            message.setSubject(verify?"Scoreboard · Xác minh email":"Scoreboard · Đặt lại mật khẩu");
             message.setText(template.replace("{link}",link));
             if(!challenges.stillLeased(delivery)) return;
             mail.send(message);

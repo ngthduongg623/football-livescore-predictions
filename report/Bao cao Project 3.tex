@@ -115,6 +115,26 @@ urlcolor=blue
 \hypersetup{pageanchor=true}
 \pagestyle{plain}
 \setcounter{tocdepth}{2}
+\chapter*{Lời cảm ơn}
+\phantomsection
+\addcontentsline{toc}{chapter}{Lời cảm ơn}
+
+Em xin chân thành cảm ơn TS. Ngô Văn Linh đã tận tình hướng dẫn và hỗ trợ em trong suốt học phần Project III. Những nhận xét, góp ý của thầy về cách đặt vấn đề, lựa chọn bài toán, thiết kế, xây dựng hệ thống và việc sử dụng các công cụ phát triển phần mềm đã giúp em hoàn thành đề tài này.
+
+Em cũng xin cảm ơn các thầy cô tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội đã trang bị cho em kiến thức về lập trình, cơ sở dữ liệu và kỹ thuật phần mềm để em có thể vận dụng trong quá trình thực hiện đề tài.
+
+Tuy nhiên, báo cáo này không tránh khỏi những hạn chế hay thiếu sót. Em rất mong nhận được sự nhận xét và góp ý của thầy để em có thể tiếp tục hoàn thiện và phát triển sản phẩm.
+
+Em xin chân thành cảm ơn!
+
+\begin{flushright}
+\begin{tabular}{c}
+\text{Sinh viên thực hiện}\\[1em]
+\textbf{Nguyễn Thanh Dương}
+\end{tabular}
+\end{flushright}
+
+\clearpage
 \chapter*{Tóm tắt}
 \phantomsection
 \addcontentsline{toc}{chapter}{Tóm tắt}
@@ -819,7 +839,7 @@ Tin mới có trạng thái chưa đọc và được giữ trong 720 giờ kể
 
 \chapter{Thiết kế hệ thống}
 \section{Kiến trúc}
-Sân Cỏ sử dụng \textbf{kiến trúc máy khách -- máy chủ ba tầng} (\textit{three-tier architecture}). Tầng trình bày gồm ứng dụng React và Next.js, tầng xử lý nghiệp vụ là ứng dụng Spring Boot, tầng dữ liệu là PostgreSQL. Trình duyệt truy cập ứng dụng qua một địa chỉ web. Next.js chuyển tiếp các yêu cầu dưới đường dẫn \texttt{/api/v1} đến máy chủ nghiệp vụ.
+Scoreboard sử dụng \textbf{kiến trúc máy khách -- máy chủ ba tầng} (\textit{three-tier architecture}). Tầng trình bày gồm ứng dụng React và Next.js, tầng xử lý nghiệp vụ là ứng dụng Spring Boot, tầng dữ liệu là PostgreSQL. Trình duyệt truy cập ứng dụng qua một địa chỉ web. Next.js chuyển tiếp các yêu cầu dưới đường dẫn \texttt{/api/v1} đến máy chủ nghiệp vụ.
 
 Ở tầng nghiệp vụ, máy chủ dùng \textbf{Spring MVC} (\textit{Model--View--Controller}) để xử lý HTTP theo kiểu REST. Bộ điều khiển (\textit{Controller}) nhận tham số và gọi các lớp xử lý dữ liệu. Mô hình (\textit{Model}) gồm dữ liệu và quy tắc nghiệp vụ. Spring chuyển đối tượng kết quả thành JSON. Phần hiển thị (\textit{View}) do React và Next.js đảm nhiệm ở ứng dụng khách, tách khỏi bộ điều khiển Java.
 
@@ -842,7 +862,7 @@ Dữ liệu & Lưu trữ bền vững, thực hiện truy vấn và áp dụng r
 \end{table}
 
 \subsubsection*{Tổ chức thành phần và luồng dữ liệu}
-Ứng dụng Sân Cỏ tách quá trình tiếp nhận dữ liệu bóng đá khỏi việc phục vụ người xem. Khi nhiều người cùng mở lịch ngày Chủ nhật, mỗi lượt tra cứu đọc dữ liệu đã công bố trong PostgreSQL. Việc gọi nhà cung cấp diễn ra theo lịch đồng bộ riêng. Số yêu cầu gửi tới nhà cung cấp vì thế không tăng theo số lần người xem tải lại lịch.
+Ứng dụng Scoreboard tách quá trình tiếp nhận dữ liệu bóng đá khỏi việc phục vụ người xem. Khi nhiều người cùng mở lịch ngày Chủ nhật, mỗi lượt tra cứu đọc dữ liệu đã công bố trong PostgreSQL. Việc gọi nhà cung cấp diễn ra theo lịch đồng bộ riêng. Số yêu cầu gửi tới nhà cung cấp vì thế không tăng theo số lần người xem tải lại lịch.
 
 \begin{figure}[H]
 \centering
@@ -1377,7 +1397,7 @@ Với \texttt{GET /notifications}, máy chủ trả mặc định 20 tin. Tham s
 
 \chapter{Xây dựng hệ thống}
 \section{Thư viện và công cụ sử dụng}
-Bảng~\ref{tab:main-tech} tổng hợp các công nghệ chính dùng để xây dựng, kiểm thử và triển khai Sân Cỏ.
+Bảng~\ref{tab:main-tech} tổng hợp các công nghệ chính dùng để xây dựng, kiểm thử và triển khai Scoreboard.
 
 \begin{table}[H]
 \centering\small
@@ -1432,7 +1452,7 @@ Mã nguồn gồm hai ứng dụng, các tập lệnh cơ sở dữ liệu và c
 
 Trong máy chủ, gói \texttt{ingestion} tiếp nhận dữ liệu bóng đá. Các gói \texttt{catalog}, \texttt{matches} và \texttt{standings} phục vụ tra cứu hồ sơ, trận đấu và bảng xếp hạng. Gói \texttt{simulation} cung cấp các kịch bản mô phỏng. Hai gói \texttt{account} và \texttt{security} quản lý tài khoản và phiên truy cập. Các gói \texttt{favorites} và \texttt{notifications} xử lý lựa chọn cá nhân và thông báo. Gói \texttt{api} quy định cấu trúc phản hồi dùng chung.
 \subsubsection*{Tra cứu và so sánh hai đội}
-Ứng dụng Sân Cỏ cung cấp lịch thi đấu, kết quả, diễn biến, thống kê, BXH và hồ sơ đội, cầu thủ. Trên trang lịch, thành phần \texttt{Schedule} quản lý ngày và giải đang chọn. Mỗi \texttt{MatchCard} thể hiện một cặp đấu. Người xem có thể chuyển từ lịch sang trang chi tiết và trở lại vị trí vừa xem.
+Ứng dụng Scoreboard cung cấp lịch thi đấu, kết quả, diễn biến, thống kê, BXH và hồ sơ đội, cầu thủ. Trên trang lịch, thành phần \texttt{Schedule} quản lý ngày và giải đang chọn. Mỗi \texttt{MatchCard} thể hiện một cặp đấu. Người xem có thể chuyển từ lịch sang trang chi tiết và trở lại vị trí vừa xem.
 
 \begin{figure}[H]
 \centering
@@ -1517,104 +1537,197 @@ Gửi lặp bản tin khách & \texttt{DeliveryTest} thay đổi giờ nhận v�
 \end{tabularx}
 \end{table}
 
+\clearpage
 \section{Các kịch bản nghiệp vụ}
+Tám kịch bản dưới đây kiểm tra ba nhóm rủi ro ở mục 5.1. Mỗi kịch bản có thể cần nhiều ca tự động. Khi đối chiếu kết quả, cần ghi lại bộ dữ liệu, môi trường, thời điểm chạy và bằng chứng trong cột cuối. Với dữ liệu cá nhân, chỉ dùng bí danh tài khoản và mã phiên đã che.
+
 \begin{table}[H]
-\centering\small
-\singlespacing
-\caption{Kịch bản kiểm thử theo luồng sử dụng}
-\begin{tabularx}{\linewidth}{@{}lX@{}}
+\centering\small\singlespacing
+\caption{Kịch bản nghiệp vụ, kết quả mong đợi và bằng chứng cần thu thập}\label{tab:business-tests}
+\begin{tabularx}{\linewidth}{@{}p{0.28\linewidth}XX@{}}
 \toprule
-\textbf{Kịch bản} & \textbf{Thao tác và kết quả đối chiếu} \\
+\textbf{Kịch bản và thao tác} & \textbf{Kết quả mong đợi} & \textbf{Bằng chứng cần thu thập} \\
 \midrule
-KT01. Lọc lịch & Chọn ngày 28/12/2026 trên bộ Demo chuẩn. Kiểm tra năm trận trước lọc và ba trận sau khi chọn Giải mẫu Bắc. \\
-KT02. Đính chính & Phát bản tin ghi bàn, hủy bàn rồi phát lại bản tin cũ. Tỷ số đã sửa được giữ ở danh sách và chi tiết. \\
-KT03. Lưu trùng & Lưu cả đội và trận, sau đó bỏ lưu trận. Lịch vẫn còn một dòng qua đội. Bỏ đội cuối cùng thì dòng này biến mất. \\
-KT04. Đổi phiên & Thu hồi phiên A rồi đăng nhập B khi yêu cầu của A vẫn đang chờ. Phản hồi cũ không được thay đổi lựa chọn của B. \\
-KT05. Phạt đền & Phát quyết định cho hưởng phạt đền, lặp lại và thu hồi. Tài khoản bật nhận một tin quyết định và một tin đính chính. Tài khoản tắt không nhận tin. \\
-KT06. Bản tin khách & Đổi giờ từ 07:00 sang 09:00 sau lần gửi đầu tiên. Kiểm tra không có bản tin thứ hai trong cùng ngày. \\
-KT07. Chuyển nguồn & Đổi ngày hợp lệ và thử đưa cùng mã trận sang mùa khác. Thay đổi ngày giữ mã trận, thay đổi sai mùa bị từ chối. \\
-KT08. Hai kích thước & Mở cùng trận mẫu trên hai độ rộng. Kiểm tra năm sự kiện, luân lưu 4--3, số cú sút trúng đích 6 và 3, số thẻ đỏ bằng 0 và nhãn thiếu dữ liệu kiểm soát bóng. \\
+\textbf{KT01. Lọc lịch.} Mở ngày 28/12/2026 ở chế độ Demo và chọn Giải mẫu Bắc. &
+Lịch có 5 trận trước khi lọc. Sau khi lọc còn đúng 3 trận thuộc giải đã chọn. &
+Ngày, múi giờ, mã giải, danh sách mã trận trong phản hồi và số thẻ trận trước, sau khi lọc. \\
+\addlinespace
+\textbf{KT02. Đính chính tỷ số.} Phát tin ghi bàn, hủy bàn rồi phát lại tin cũ. &
+Danh sách và chi tiết cùng hiển thị tỷ số đã sửa. Tin cũ không làm bàn thắng xuất hiện lại. &
+Thứ tự và phiên bản các bản tin, tỷ số trên hai màn hình sau mỗi lần phát. \\
+\addlinespace
+\textbf{KT03. Lưu trùng.} Lưu đội và một trận của đội, lần lượt bỏ trận rồi bỏ đội. &
+Số dòng của trận trong lịch cá nhân lần lượt là 1, 1 và 0. Lịch công khai vẫn giữ trận. &
+Phản hồi ghi, mã trận, lý do xuất hiện và trạng thái nút lưu sau mỗi lần đọc lại. \\
+\addlinespace
+\textbf{KT04. Đổi phiên.} Giữ phản hồi của A, thu hồi phiên A, đăng nhập B rồi trả phản hồi cũ. &
+Dữ liệu A bị ẩn trong 30 giây ở phiên bị thu hồi. Lựa chọn của B giữ nguyên cả sau khi tải lại. &
+Mốc thu hồi và mốc ẩn dữ liệu, thứ tự phản hồi, mã phiên và lựa chọn của B trước, sau khi tải lại. \\
+\addlinespace
+\textbf{KT05. Phạt đền.} Phát quyết định, phát lặp rồi thu hồi với hai tài khoản bật và tắt nhận tin. &
+Tài khoản bật nhận một tin quyết định và một tin đính chính. Tài khoản tắt không nhận tin. &
+Mã sự kiện, số phiên bản, tùy chọn hai tài khoản, các dòng hộp tin và nhật ký đầu nhận mô phỏng. \\
+\addlinespace
+\textbf{KT06. Bản tin khách.} Sau lần gửi lúc 07:00, đổi giờ sang 09:00 cùng ngày. &
+Không gửi lặp trong ngày. Bản tin kế tiếp chỉ lấy kết quả thuộc khoảng tổng hợp mới. &
+Giờ địa phương, mốc chốt, danh sách kết quả và số lần gửi theo ngày của thiết bị thử. \\
+\addlinespace
+\textbf{KT07. Đổi lịch.} Đổi ngày hợp lệ rồi đưa cùng mã trận sang mùa khác. &
+Lần đầu giữ mã nội bộ. Lần sau bị từ chối và trận vẫn thuộc mùa ban đầu. &
+Mã ngoài, mã nội bộ, mùa và giờ đấu trước, sau mỗi lần nhập cùng nhật ký từ chối. \\
+\addlinespace
+\textbf{KT08. Hiển thị chi tiết.} Mở cùng trận mẫu ở độ rộng 390 và 1.280 px. &
+Có 5 sự kiện, luân lưu 4--3, sút trúng đích 6 và 3, thẻ đỏ bằng 0. Kiểm soát bóng thiếu có nhãn riêng. Trang không cuộn ngang. &
+Phản hồi mẫu, ảnh hai màn hình, giá trị từng ô, chiều rộng vùng hiển thị và nội dung trang. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\clearpage
 \section{Kết quả kiểm thử}
-Bảng dưới đây tổng hợp các phép thử đã ghi trong thư mục \texttt{specs} cùng hai phép kiểm tra trực tiếp trên giao diện. Các dòng thuộc những lần chạy có phạm vi khác nhau và có thể dùng chung ca kiểm thử. Vì vậy, báo cáo trình bày từng bộ riêng để tránh tính trùng.
+Các kết quả dưới đây được tổng hợp từ nhật ký chạy tự động và biên bản đối chiếu giao diện. Cột giới hạn xác định phạm vi có thể kết luận từ từng phép thử. Mã KT liên kết kết quả với Bảng~\ref{tab:business-tests}.
 
 \begin{table}[H]
-\centering\small
-\caption{Kết quả kiểm thử tự động theo bộ và môi trường}
-\begin{tabularx}{\linewidth}{@{}lX@{}}
+\centering\small\singlespacing
+\caption{Kết quả theo hạng mục và giới hạn đánh giá}
+\begin{tabularx}{\linewidth}{@{}p{2.1cm}X p{0.31\linewidth}@{}}
 \toprule
-\textbf{Bộ kiểm thử} & \textbf{Kết quả ghi nhận} \\
+\textbf{Hạng mục} & \textbf{Kết quả ghi nhận} & \textbf{Giới hạn đánh giá} \\
 \midrule
-Highlightly, 30/12/2026 & Maven trên JDK 21 đạt 69/69 ca đơn vị và 44/44 ca tích hợp với PostgreSQL 19. Kịch bản PowerShell kiểm tra phạm vi dữ liệu đạt 15/15 với mẫu kiểm soát. \\
-Mục yêu thích & 6/6 yêu cầu của khách bị từ chối đúng, 4/4 kịch bản danh sách đúng và 8/8 thao tác đồng bộ hai chiều được phản ánh ở lần mở đầu tiên. \\
-Thông báo và cài đặt & Nhóm Playwright chọn lọc đạt 20/20 ca về hộp tin, ưu tiên, thông báo đẩy, cài đặt, giao diện, khả năng truy cập và phông tiếng Việt. \\
-Thành phần giao diện & Chạy lại \texttt{npm run test:unit} với Vitest 4.1.12 đạt 36/36 ca thuộc 10 tệp kiểm thử. \\
-Chi tiết trận mẫu & Cả hai độ rộng đều hiển thị đúng năm sự kiện và các giá trị đối chiếu của KT08. Không xuất hiện cuộn ngang. \\
-Hồi quy ngày 01/01/2027 & Lượt Maven lúc 19 giờ 06 đạt 20/20 ca chọn lọc về sự kiện, gửi tin, di trú, phiên và hộp thông báo. \\
+Lịch đấu (KT01) & Ca lọc lịch trong \texttt{schedule.spec.js} đạt. Trên dữ liệu Demo, số trận giảm từ 5 xuống 3 khi chọn Giải mẫu Bắc. & Số trận là giá trị của bộ mẫu tại ngày đã chọn. Kết quả không đo độ đầy đủ của lịch thực. \\
+\addlinespace
+Tỷ số (KT02) & Các ca mô phỏng bản tin trùng, bản tin cũ và lỗi mạng đến muộn sau đính chính đều đạt ở lượt chạy Demo. Tỷ số đã sửa được giữ trên danh sách và chi tiết. & Đồng hồ và thứ tự bản tin được điều khiển. Độ trễ ngoài thực tế chưa thể suy ra từ phép thử này. \\
+\addlinespace
+Yêu thích (KT03) & Đạt 4/4 tình huống danh sách, bao gồm loại trùng và giữ trận qua đội. Cả 8/8 thay đổi giữa hai phiên trả mã 204 và xuất hiện ngay lần mở đầu ở phiên kia. & Hai ngữ cảnh Chromium độc lập kiểm tra đọc sau ghi. Phép thử không đo xung đột khi nhiều thiết bị cùng ghi. \\
+\addlinespace
+Phân quyền (KT04) & Cả 6/6 yêu cầu của khách trả mã 401. Đạt 10/10 vòng chuyển từ A sang khách, sang B rồi về A. Cả bốn màn hình ẩn dữ liệu trong 30 giây. & Mười vòng dùng tài khoản thử. Thời gian ẩn trên trình duyệt và thời điểm máy chủ từ chối phiên là hai đại lượng khác nhau. \\
+\addlinespace
+Sự kiện (KT05) & Ca phạt đền đạt trong bộ hồi quy. Quyết định và đính chính được phân biệt với cú đá. Tin lặp bị loại và tùy chọn tắt nhận tin được áp dụng. & Dữ liệu theo hợp đồng Highlightly và đầu nhận đẩy mô phỏng chỉ xác nhận xử lý nội bộ. \\
+\addlinespace
+Bản tin (KT06) & Hai ca đổi giờ hoặc bật lại sau đăng xuất đều loại kết quả cách 25 giờ, giữ kết quả cách 23 giờ. Đổi từ 07:00 sang 09:00 không làm gửi lặp. & Các mốc thời gian được dựng trước. Việc thiết bị thực hiển thị tin đúng giờ còn phụ thuộc dịch vụ đẩy. \\
+\addlinespace
+Nhập liệu (KT07) & Đổi ngày giữ mã trận và sai mùa bị từ chối. Lượt kiểm tra lại nhóm nhập liệu ngày 02/01 đạt 56 ca đơn vị và 7 ca tích hợp. & Số ca tính cho cả nhóm nhập liệu. Mẫu kiểm soát không phản ánh mọi biến thể dữ liệu của nhà cung cấp. \\
+\addlinespace
+Giao diện (KT08) & Cả hai độ rộng đều khớp 5 sự kiện, luân lưu 4--3 và số cú sút trúng đích 6 và 3. Giá trị 0 và dữ liệu thiếu được phân biệt. Không có cuộn ngang. & Hai kích thước trên Chromium dùng cùng phản hồi mẫu. Kết quả không đo mức độ dễ sử dụng trên thiết bị thật. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Trong KT08, vùng diễn biến và thống kê có độ rộng lần lượt 448 và 560 px trên màn hình lớn. Ở chiều rộng 390 px, hai phần xếp theo chiều dọc trong một cột rộng 362 px. Kết quả này được đo trên giao diện Next.js với phản hồi mẫu. Các kết quả tích hợp và hồi quy được đối chiếu với ba biên bản trong thư mục \texttt{specs} của dự án.
+\subsubsection*{Thời gian ẩn dữ liệu sau khi thu hồi phiên}
+Với KT04, thời gian được tính từ lúc thu hồi phiên từ xa đến lúc giao diện ẩn dữ liệu cá nhân. Khoảng dự phòng bằng 30 giây trừ thời gian quan sát được.
+
+\begin{table}[H]
+\centering\small
+\caption{Thời gian ẩn dữ liệu cá nhân so với ngưỡng 30 giây}\label{tab:revoke-time}
+\begin{tabularx}{\linewidth}{@{}Xrrl@{}}
+\toprule
+\textbf{Màn hình} & \textbf{Thời gian (s)} & \textbf{Dự phòng (s)} & \textbf{Kết quả} \\
+\midrule
+Lịch thi đấu & 19,720 & 10,280 & Đạt \\
+Hồ sơ đội & 19,749 & 10,251 & Đạt \\
+Chi tiết trận & 19,826 & 10,174 & Đạt \\
+Mục yêu thích & 29,808 & 0,192 & Đạt \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trang yêu thích còn 192 mili giây trước ngưỡng. Đây là giá trị sát ngưỡng nhất trong bốn lần đo. Mỗi màn hình chỉ có một giá trị ghi nhận nên chưa thể ước lượng tỷ lệ vượt ngưỡng khi mạng chậm hoặc yêu cầu bị treo.
+
+\subsubsection*{Đối chiếu giao diện và nguồn bằng chứng}
+Với KT08, ở độ rộng 1.280 px, vùng diễn biến rộng 448 px và vùng thống kê rộng 560 px. Ở độ rộng 390 px, hai vùng xếp dọc trong một cột rộng 362 px. Hình~\ref{fig:phone} và Hình~\ref{fig:wide} minh họa hai bố cục.
+
+Tập lệnh kiểm tra báo cáo phạm vi dữ liệu Highlightly đạt 15/15 ca với mẫu kiểm soát ngày 30/12/2026. Kết quả này xác nhận quy tắc kiểm tra báo cáo, không xác nhận mức độ bao phủ của nguồn thực tế.
+
+Các biên bản trong thư mục \texttt{specs} ghi điều kiện thử và kết quả theo nhóm chức năng.
 \begin{itemize}[leftmargin=*,nosep]
-\item \path{001-track-football/highlightly-regression.md}
-\item \path{002-restrict-favorites/acceptance.md}
-\item \path{003-add-notification-settings/validation.md}
+\item \path{001-track-football/highlightly-regression.md} ghi kết quả nhập liệu và hồi quy trên PostgreSQL 19.
+\item \path{002-restrict-favorites/acceptance.md} ghi các phép đo phân quyền, chuyển phiên và đồng bộ lựa chọn.
+\item \path{003-add-notification-settings/validation.md} ghi các ca thông báo, tùy chọn và kiểm tra hợp đồng với nguồn dữ liệu.
 \end{itemize}
 
-\begin{table}[H]
-\centering\small
-\caption{Thời gian ẩn dữ liệu cá nhân sau khi thu hồi phiên từ xa}
-\begin{tabularx}{\linewidth}{@{}lX@{}}
-\toprule
-\textbf{Màn hình} & \textbf{Thời gian ghi nhận} \\
-\midrule
-Lịch thi đấu & 19,720 giây \\
-Hồ sơ đội & 19,749 giây \\
-Chi tiết trận & 19,826 giây \\
-Mục yêu thích & 29,808 giây \\
-\bottomrule
-\end{tabularx}
-\end{table}
+Trong thư mục \texttt{backend/target}, tệp \texttt{e2e8.log} ghi các ca lịch và mô phỏng. Các tệp \texttt{unit184.log}, \texttt{pw184.log} và \texttt{quota-resume.log} lần lượt ghi kết quả Vitest, kiểm thử trình duyệt cho hồ sơ và chi tiết trận, cùng lượt kiểm tra lại nhóm nhập liệu.
 
 \clearpage
 \section{Đánh giá}
-Trong phép thử thu hồi phiên, cả bốn màn hình đều ẩn thông tin trong giới hạn 30 giây. Trang yêu thích chỉ còn khoảng dự phòng 192 mili giây. Kết quả này cho thấy cần chú ý riêng đến trường hợp phản hồi bị treo khi đánh giá độ trễ. Thời gian trên đo lúc giao diện ẩn thông tin, còn máy chủ kiểm tra hiệu lực phiên khi tiếp nhận yêu cầu.
+Ba nhóm rủi ro ở mục 5.1 được cụ thể hóa thành tám kịch bản ở mục 5.2. Kết quả ở mục 5.3 cho thấy các phép thử với dữ liệu mẫu giữ đúng lịch và tỷ số sau đính chính, tách được lựa chọn giữa các tài khoản và loại được thông báo lặp. Bảng~\ref{tab:test-levels} phân loại các lượt chạy theo mức kiểm thử và nêu rõ phạm vi của từng bộ.
 
-Ở kịch bản phạt đền, bộ kiểm thử hợp đồng dùng dữ liệu dựng theo cấu trúc Highlightly và đầu nhận đẩy mô phỏng. Kết quả chứng minh cách hệ thống phân loại sự kiện, loại trùng và áp dụng tùy chọn trong điều kiện thử. Độ trễ từ sân đấu đến thiết bị thực còn phụ thuộc thời điểm nhà cung cấp công bố sự kiện và dịch vụ chuyển tin.
+\begin{table}[H]
+\centering\small\singlespacing
+\caption{Mức kiểm thử, nội dung và kết quả từng lượt chạy}\label{tab:test-levels}
+\begin{tabularx}{\linewidth}{@{}p{2.95cm}Xrl@{}}
+\toprule
+\textbf{Mức kiểm thử} & \textbf{Nội dung và phạm vi} & \textbf{Số ca} & \textbf{Kết quả} \\
+\midrule
+Đơn vị máy chủ & Maven ngày 30/12/2026, kiểm tra các quy tắc xử lý dữ liệu và nghiệp vụ Java. & 69 & 69/69 đạt \\
+Thành phần & Vitest chạy 10 tệp kiểm tra hàm JavaScript, trạng thái và thành phần React. & 36 & 36/36 đạt \\
+Tích hợp & Maven ngày 30/12/2026, kiểm tra di trú, ràng buộc và giao dịch trên PostgreSQL 19 qua Testcontainers. & 44 & 44/44 đạt \\
+Hệ thống & Playwright trên Chromium ở chế độ Demo, kiểm tra các luồng công khai và cá nhân trong đợt hồi quy ngày 30/12/2026. & 52 & 52/52 đạt \\
+\midrule
+Hệ thống & Playwright chọn lọc cho hộp tin, thông báo đẩy, cài đặt, giao diện và khả năng truy cập. & 20 & 20/20 đạt \\
+Hệ thống & Playwright chọn lọc cho hồ sơ đội, cầu thủ và chi tiết trận trên Docker. & 15 & 15/15 đạt \\
+Đơn vị và tích hợp & Maven lúc 19:06 ngày 01/01/2027, hồi quy sự kiện, bản tin khách, phiên, hộp tin và di trú. & 20 & 20/20 đạt \\
+Đơn vị máy chủ & Lượt ngày 02/01/2027 kiểm tra phạm vi dữ liệu, máy khách Highlightly và lịch đồng bộ. & 56 & 56/56 đạt \\
+Tích hợp & Cùng lượt ngày 02/01, kiểm tra cầu thủ, đội hình, chuyển nguồn, chi tiết trận và bảng xếp hạng. & 7 & 7/7 đạt \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-Số ca kiểm thử đạt phản ánh các đầu vào đã chọn. Chẳng hạn, hai ảnh ở Hình~\ref{fig:phone} và Hình~\ref{fig:wide} cho phép xác nhận cùng một trận được thể hiện nhất quán ở hai kích thước. Để đánh giá mức độ thuận tiện khi tra cứu, cần một phép đo khác, chẳng hạn thời gian người xem tìm được tỷ số luân lưu và phân biệt được số liệu thiếu với số 0.
+Bốn dòng đầu trình bày các bộ kiểm thử theo mức. Năm dòng sau là các lượt chạy chọn lọc có thể dùng lại ca của bộ trước. Vì vậy, mỗi mẫu số chỉ tính các ca trong một lượt chạy. Các thao tác đồng bộ, vòng đổi phiên, màn hình và độ rộng ở mục 5.3 là đơn vị quan sát riêng, không cộng vào số ca tự động.
 
-Đối với KT03 và KT04, hai phép kiểm tra bổ sung cho nhau. KT03 phát hiện lỗi loại trùng ngay trong một tài khoản. KT04 kiểm tra tình huống phức tạp hơn khi trình duyệt đã đổi người dùng nhưng phản hồi của tài khoản trước vẫn đang trên đường về. Trong trường hợp này, chỉ kiểm tra số dòng trên lịch là chưa đủ. Cần đối chiếu cả mã phiên và dấu lưu sau khi tải lại.
+Kết quả có giá trị rõ nhất với các quy tắc tái hiện được bằng đầu vào xác định, như giữ mã trận khi đổi ngày, loại trùng và phân biệt số 0 với dữ liệu thiếu. Với dữ liệu cá nhân, phép đo ở Bảng~\ref{tab:revoke-time} cho thấy trang yêu thích nhạy nhất với độ trễ. Với thông báo, các ca hợp đồng xác nhận hệ thống xử lý đúng bản tin đã nhận. Để đánh giá thời gian từ sự kiện trên sân tới thiết bị, cần đối chiếu thêm mốc công bố của nhà cung cấp và mốc nhận trên thiết bị thực.
 
-Đối với dữ liệu thi đấu, KT07 phân biệt thay đổi hợp lệ với thay đổi làm mất danh tính trận. Nếu hệ thống tạo mã mới cho mỗi lần đổi giờ, người xem sẽ mất liên kết đã lưu. Ngược lại, nếu chấp nhận cùng mã trận ở một mùa khác, lịch có thể gắn lựa chọn với sai đối tượng. Hai đầu vào đối lập giúp kiểm tra cả hai hướng sai lệch.
+\chapter{Kết luận và hướng phát triển}
+\section{Kết luận}
+Đề tài đã xây dựng Scoreboard, ứng dụng web tiếng Việt hỗ trợ tra cứu lịch thi đấu, tỷ số, diễn biến trận đấu, bảng xếp hạng và hồ sơ đội bóng, cầu thủ. Người dùng có thể tạo lịch cá nhân bằng cách lưu đội, giải hoặc trận đấu và chọn loại thông báo muốn nhận. Trong các kịch bản kiểm thử, hệ thống giữ được liên kết với trận đã lưu khi đổi lịch, cập nhật đúng tỷ số sau đính chính và loại bỏ thông báo trùng.
 
-\chapter{Kết luận}
-\section{Ưu điểm và hạn chế}
-Đề tài kết nối quá trình tìm trận, đọc diễn biến và theo dõi dài hạn trong cùng ứng dụng tiếng Việt. Người xem tra cứu công khai trước khi quyết định tạo tài khoản. Khi đã có tài khoản, cùng một lựa chọn có thể được sử dụng để ưu tiên lịch, lọc trận và xác định sự kiện cần thông báo.
+Tuy nhiên, ứng dụng vẫn còn những hạn chế cần được khắc phục để có thể sử dụng được trong thực tế:
 
-Việc tách dữ liệu đã công bố khỏi quá trình đồng bộ giúp lịch vẫn có thể phục vụ từ bản lưu. Đổi lại, thời điểm hiển thị có thể chậm hơn nguồn. Chất lượng thống kê phụ thuộc dữ liệu từng giải. Cơ chế mô phỏng giúp tái hiện chính xác thứ tự sự kiện nhưng không phản ánh đầy đủ độ trễ mạng ngoài thực tế. Thông báo đẩy còn phụ thuộc quyền trình duyệt và cấu hình thiết bị.
-
-\section{Bài học kinh nghiệm}
-Bài học thứ nhất là cần phân biệt danh tính của đối tượng với các thuộc tính có thể thay đổi. Một trận bị dời ngày vẫn là cùng một trận. Nếu dùng giờ thi đấu làm căn cứ duy nhất để nhận diện, lựa chọn đã lưu có thể mất liên kết sau lần nhập tiếp theo.
-
-Bài học thứ hai là cần xác định mốc thời gian cho từng thao tác. Khi người dùng đánh dấu tất cả tin đã đọc, thao tác phải gắn với một mốc cụ thể để lần thử lại không đánh dấu cả tin vừa đến. Tương tự, việc đổi giờ nhận bản tin khách cần giữ mốc lần gửi trước để tránh gửi lặp.
-
-Bài học thứ ba là cần kiểm tra cả thứ tự phản hồi. Với hai tab dùng chung trình duyệt, phản hồi hợp lệ lúc gửi có thể trở nên lỗi thời khi người dùng đổi tài khoản. Kiểm thử bằng cách chủ động giữ và trả phản hồi giúp tái hiện tình huống này.
+\begin{itemize}[leftmargin=*,nosep]
+\item Hệ thống chưa được kiểm thử đầy đủ trên dữ liệu và người dùng thật.
+\item Hệ thống mới chỉ được triển khai trên máy cục bộ, chưa được triển khai trên môi trường vận hành thực tế.
+\item So với các ứng dụng được khảo sát ở mục~2.1, Scoreboard còn hạn chế về khả năng cá nhân hóa và phân tích trận đấu. Người dùng chưa thể theo dõi riêng cầu thủ như trên Flashscore. Các thống kê tổng hợp cũng chưa thể hiện vị trí và chất lượng cơ hội như bản đồ cú sút và chỉ số bàn thắng kỳ vọng (xG) của FotMob, hay phạm vi hoạt động của cầu thủ như bản đồ nhiệt của Sofascore.
+\end{itemize}
 
 \section{Hướng phát triển}
-Có thể đo riêng ba mốc gồm lúc nguồn công bố, lúc máy chủ tiếp nhận và lúc trình duyệt hiển thị để xác định nguyên nhân nhận tin chậm. Với trang yêu thích, thông báo thay đổi phiên chủ động có thể giảm thời gian chờ xác nhận.
+Trong phạm vi dự án, có thể tận dụng lịch thi đấu, kết quả và dữ liệu cầu thủ để phát triển ba chức năng sau.
 
-Khi bổ sung giải đấu, cần đối chiếu quy tắc phân hạng và độ đầy đủ của thống kê. Có thể thử bộ lọc theo khung giờ và đo số thao tác tìm trận trên điện thoại.
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Dự đoán tỷ số.} Người dùng gửi dự đoán trước giờ bóng lăn. Khi kết quả được xác nhận, hệ thống cộng 3 điểm nếu đúng tỷ số hoặc 1 điểm nếu chỉ đoán đúng đội thắng hay kết quả hòa, sau đó xếp hạng người chơi theo vòng đấu.
+\item \textbf{Quản lý đội hình fantasy.} Người chơi chọn 11 cầu thủ trong một giải trước mỗi vòng đấu. Hệ thống tính điểm theo số bàn thắng và kiến tạo. Phiên bản đầu có thể giới hạn ở một giải có đủ dữ liệu để đối chiếu điểm của từng cầu thủ.
+\item \textbf{Theo dõi cầu thủ.} Người dùng lưu cầu thủ từ trang hồ sơ và nhận thông báo khi cầu thủ ghi bàn. Nếu người dùng đã theo dõi cả đội và cầu thủ, hệ thống chỉ gửi một tin cho cùng bàn thắng.
+\end{itemize}
+
+Để triển khai thực tế, nên thử nghiệm trước với một nhóm người dùng trong vài vòng đấu. Cần đối chiếu tỷ số với kết quả chính thức, đo độ trễ thông báo trên thiết bị thật và kiểm tra tải khi nhiều trận diễn ra đồng thời. Phản hồi của người dùng và kết quả đo sẽ giúp xác định những chức năng cần điều chỉnh trước khi mở rộng dịch vụ.
 
 \clearpage
-\chapter*{Phụ lục: Hướng dẫn cài đặt}
-\phantomsection
-\addcontentsline{toc}{chapter}{Phụ lục: Hướng dẫn cài đặt}
-\markboth{Hướng dẫn cài đặt}{}
+\appendix
+\newcommand{\reportappendix}[1]{%
+  \clearpage
+  \stepcounter{chapter}%
+  \chapter*{Phụ lục \thechapter. #1}%
+  \addcontentsline{toc}{chapter}{Phụ lục \thechapter. #1}%
+  \markboth{Phụ lục \thechapter. #1}{}%
+}
+\reportappendix{Kho mã nguồn}
+
+Mã nguồn của dự án được đăng tải và quản lý trên GitHub tại địa chỉ:
+\begin{center}
+\small\url{https://github.com/ngthduongg623/football-livescore-predictions}
+\end{center}
+
+\newcommand{\repobase}{https://github.com/ngthduongg623/football-livescore-predictions}
+\newcommand{\reporev}{4129472a91a30d61eb9c82e20dd8030b67a50b42}
+\newcommand{\repodir}[2]{\href{\repobase/tree/\reporev/#1}{#2}}
+\newcommand{\repofile}[2]{\href{\repobase/blob/\reporev/#1}{#2}}
+Các liên kết dưới đây trỏ đến phiên bản \href{\repobase/commit/\reporev}{\texttt{4129472}} để người đọc có thể đối chiếu cùng một bộ mã nguồn và minh chứng khi nhánh chính thay đổi:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \repodir{frontend}{\texttt{frontend}} chứa các trang, thành phần giao diện và mã gọi API.
+\item \repodir{backend}{\texttt{backend}} chứa mã xử lý nghiệp vụ, các tệp cập nhật cơ sở dữ liệu và bộ kiểm thử Java.
+\item \repofile{compose.yaml}{\texttt{compose.yaml}} và \repodir{scripts}{\texttt{scripts}} cung cấp cấu hình dịch vụ và các tập lệnh dùng trong Phụ lục~B.
+\end{itemize}
+
+\reportappendix{Hướng dẫn cài đặt}
 \section*{Chuẩn bị môi trường}
 Hướng dẫn sử dụng PowerShell trên Windows và Docker Desktop với Docker Compose v2 hỗ trợ \texttt{!override} và \texttt{!reset}. Mở Docker Desktop, chuyển đến thư mục chứa \texttt{compose.yaml} và kiểm tra môi trường.
 

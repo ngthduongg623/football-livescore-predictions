@@ -97,7 +97,7 @@ class PushSmokeTest {
                         return;
                     }
                     var note = new Notification(url,sub.at("/keys/p256dh").asString(),sub.at("/keys/auth").asString(),
-                            "Sân Cỏ".getBytes(UTF_8),60);
+                            "Scoreboard".getBytes(UTF_8),60);
                     exchange.sendResponseHeaders(202,-1);
                     Thread.startVirtualThread(()->{
                         try {
@@ -118,16 +118,16 @@ class PushSmokeTest {
                 String content = worker ? """
                     const report=path=>fetch(path,{method:'POST',headers:{'X-Smoke':'NONCE'}})
                     self.onpush=e=>e.waitUntil((async()=>{
-                      if(e.data?.text()!=='Sân Cỏ') return report('/missing')
+                      if(e.data?.text()!=='Scoreboard') return report('/missing')
                       const tabs=await clients.matchAll({type:'window',includeUncontrolled:true})
                       if(tabs.length) return self.registration.showNotification('Hãy đóng tab rồi thử lại')
-                      await self.registration.showNotification('Sân Cỏ • T003',{tag:'T003-NONCE',requireInteraction:true,body:'Bấm để xác nhận đã nhận thông báo.'})
+                      await self.registration.showNotification('Scoreboard • T003',{tag:'T003-NONCE',requireInteraction:true,body:'Bấm để xác nhận đã nhận thông báo.'})
                       await report('/shown')
                       if (VERIFY_DISPLAY) {
                         let item
                         for(let i=0;i<10 && !item;i++){
                           const visible=await self.registration.getNotifications({tag:'T003-NONCE'})
-                          item=visible.find(n=>n.title==='Sân Cỏ • T003')
+                          item=visible.find(n=>n.title==='Scoreboard • T003')
                           if(!item) await new Promise(resolve=>setTimeout(resolve,300))
                         }
                         if(!item) return report('/missing')
@@ -149,7 +149,7 @@ class PushSmokeTest {
                     """ : """
                     <!doctype html><meta charset="utf-8"><title>Thử thông báo</title>
                     <main style="font:18px system-ui;max-width:34em;margin:10vh auto">
-                    <h1>Sân Cỏ · T003</h1><p>Chỉ gửi một tin thử sau 15 giây. Khi nhận được, bấm vào thông báo để xác nhận.</p>
+                    <h1>Scoreboard · T003</h1><p>Chỉ gửi một tin thử sau 15 giây. Khi nhận được, bấm vào thông báo để xác nhận.</p>
                     <button id="go">Cho phép và thử</button><p id="msg"></p></main>
                     <script>
                     go.onclick=async()=>{try{

@@ -1,8 +1,9 @@
 \babel@toc {vietnamese}{}\relax 
-\contentsline {chapter}{Tóm tắt}{i}{section*.3}%
-\contentsline {chapter}{Danh mục hình vẽ}{ii}{section*.4}%
-\contentsline {chapter}{Danh mục bảng}{iv}{section*.6}%
-\contentsline {chapter}{Danh mục thuật ngữ và từ viết tắt}{vii}{section*.10}%
+\contentsline {chapter}{Lời cảm ơn}{i}{section*.3}%
+\contentsline {chapter}{Tóm tắt}{ii}{section*.5}%
+\contentsline {chapter}{Danh mục hình vẽ}{iii}{section*.6}%
+\contentsline {chapter}{Danh mục bảng}{v}{section*.8}%
+\contentsline {chapter}{Danh mục thuật ngữ và từ viết tắt}{viii}{section*.12}%
 \contentsline {chapter}{\numberline {1}Tổng quan đề tài}{1}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Đặt vấn đề}{1}{section.1.1}%
 \contentsline {section}{\numberline {1.2}Mục tiêu của đề tài}{1}{section.1.2}%
@@ -31,11 +32,11 @@
 \contentsline {chapter}{\numberline {5}Kiểm thử và đánh giá}{73}{chapter.5}%
 \contentsline {section}{\numberline {5.1}Phạm vi và phương pháp kiểm thử}{73}{section.5.1}%
 \contentsline {section}{\numberline {5.2}Các kịch bản nghiệp vụ}{74}{section.5.2}%
-\contentsline {section}{\numberline {5.3}Kết quả kiểm thử}{74}{section.5.3}%
-\contentsline {section}{\numberline {5.4}Đánh giá}{76}{section.5.4}%
-\contentsline {chapter}{\numberline {6}Kết luận}{77}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Ưu điểm và hạn chế}{77}{section.6.1}%
-\contentsline {section}{\numberline {6.2}Bài học kinh nghiệm}{77}{section.6.2}%
-\contentsline {section}{\numberline {6.3}Hướng phát triển}{77}{section.6.3}%
-\contentsline {chapter}{Phụ lục: Hướng dẫn cài đặt}{78}{section*.96}%
+\contentsline {section}{\numberline {5.3}Kết quả kiểm thử}{75}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Đánh giá}{77}{section.5.4}%
+\contentsline {chapter}{\numberline {6}Kết luận và hướng phát triển}{78}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Kết luận}{78}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Hướng phát triển}{78}{section.6.2}%
+\contentsline {chapter}{Phụ lục A. Kho mã nguồn}{79}{appendix*.98}%
+\contentsline {chapter}{Phụ lục B. Hướng dẫn cài đặt}{80}{appendix*.99}%
 \contentsfinish 

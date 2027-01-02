@@ -1,4 +1,4 @@
-# Biểu đồ PlantUML của Sân Cỏ
+# Biểu đồ PlantUML của Scoreboard
 
 Tệp `style.puml` quy định màu sắc và kiểu chữ chung. Mỗi tệp `.puml` còn lại tương ứng với một hình cùng tên trong báo cáo. Các tệp `uc*` mô tả ca sử dụng, `uml-class-*` mô tả lớp và `uml-seq-*` mô tả trình tự tương tác. Báo cáo dùng trực tiếp các tệp PDF đã xuất.
 
@@ -20,7 +20,7 @@ npm.cmd install --no-save playwright
 npx.cmd playwright install chromium
 ```
 
-Chạy `node render.cjs` để chuyển các SVG mới sang PDF và ghép 12 hình lớp thành `../Classes-San-Co.pdf`. Trong gói LaTeX, biên dịch báo cáo từ thư mục cha để cập nhật mục lục và số trang.
+Chạy `node render.cjs` để chuyển các SVG mới sang PDF và ghép 12 hình lớp thành `../Classes-Scoreboard.pdf`. Trong gói LaTeX, biên dịch báo cáo từ thư mục cha để cập nhật mục lục và số trang.
 
 ```powershell
 Set-Location ..

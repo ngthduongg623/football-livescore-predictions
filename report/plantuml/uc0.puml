@@ -5,7 +5,7 @@ skinparam nodesep 20
 skinparam usecaseFontSize 17
 actor "Khách" as A
 actor "Thành viên" as B
-rectangle "Sân Cỏ" {
+rectangle "Scoreboard" {
   usecase "Theo dõi trận đấu" as U1
   usecase "Tra cứu thành tích" as U2
   usecase "Quản lý tài khoản" as U3

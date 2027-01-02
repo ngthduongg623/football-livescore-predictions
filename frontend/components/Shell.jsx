@@ -61,7 +61,7 @@ export default function Shell({ sim = false, back = '/', zone, children }) {
         <div className="wrap bar">
           <Link href={back} className="brand">
             <Ball />
-            Sân Cỏ
+            Scoreboard
           </Link>
           <nav><Bell />
             <Link href="/search" aria-current={path === '/search' ? 'page' : undefined}>
